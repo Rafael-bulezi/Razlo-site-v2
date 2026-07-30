@@ -1,0 +1,1 @@
+- [Cloudinary video thumbnails](cloudinary-video-thumbnails.md) — video assets need a `video/upload/so_0/...jpg` transformation when used as hero images.

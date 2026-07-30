@@ -3,7 +3,7 @@ import { motion } from 'motion/react';
 import { ArrowRight } from 'lucide-react';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import Button from './ui/Button';
+import Button from './ui/razlo-button';
 import { useCurtain } from './Curtain';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -44,7 +44,7 @@ const Hero = () => {
       {/* Background */}
       <div ref={heroBgRef} className="absolute inset-0 -z-10 overflow-hidden">
         <img
-          src="https://res.cloudinary.com/dv9jpkgrs/image/upload/q_auto,f_auto,w_1920/v1773607961/lykon_for_razlos_c4abve.jpg"
+          src="https://res.cloudinary.com/dv9jpkgrs/video/upload/so_0/q_auto,f_auto,w_1920/lykon_for_razlos_c4abve.jpg"
           alt="Hero background"
           className="w-full h-full object-cover scale-110"
           loading="eager"

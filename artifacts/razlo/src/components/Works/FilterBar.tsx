@@ -1,6 +1,7 @@
 import { motion } from 'motion/react';
 import { cn } from '../../lib/utils';
-import { Category, CATEGORIES } from '../../data/projects';
+import { CATEGORIES } from '../../data/projects';
+import { Category } from '../../types/project';
 
 interface FilterBarProps {
   activeCategory: Category;

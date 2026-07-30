@@ -51,18 +51,18 @@ const Button: React.FC<ButtonProps> = ({
     lg: 'px-8 py-4 text-base rounded-full',
   };
 
-  const disabledStyles = disabled
-    ? 'opacity-50 cursor-not-allowed pointer-events-none'
-    : '';
-
-  const finalClassName = cn(baseStyles, variants[variant], sizes[size], disabledStyles, className);
-
-  const content = children;
+  const finalClassName = cn(
+    baseStyles,
+    variants[variant],
+    sizes[size],
+    disabled ? 'opacity-50 cursor-not-allowed pointer-events-none' : '',
+    className,
+  );
 
   if (to) {
     return (
       <Link to={to} className={finalClassName} title={title} aria-label={ariaLabel}>
-        {content}
+        {children}
       </Link>
     );
   }
@@ -77,7 +77,7 @@ const Button: React.FC<ButtonProps> = ({
         title={title}
         aria-label={ariaLabel}
       >
-        {content}
+        {children}
       </a>
     );
   }
@@ -91,7 +91,7 @@ const Button: React.FC<ButtonProps> = ({
       title={title}
       aria-label={ariaLabel}
     >
-      {content}
+      {children}
     </button>
   );
 };

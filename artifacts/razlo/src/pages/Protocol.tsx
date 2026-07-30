@@ -1,6 +1,6 @@
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
-import Button from '../components/ui/Button';
+import Button from '../components/ui/razlo-button';
 import { ArrowRight } from 'lucide-react';
 import { useDocumentMeta } from '../lib/useDocumentMeta';
 

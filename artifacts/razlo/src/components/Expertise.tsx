@@ -3,7 +3,7 @@ import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { motion } from 'motion/react';
 import { ArrowUpRight } from 'lucide-react';
-import Button from './ui/Button';
+import Button from './ui/razlo-button';
 
 gsap.registerPlugin(ScrollTrigger);
 

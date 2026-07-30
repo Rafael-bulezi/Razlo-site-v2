@@ -2,7 +2,7 @@ import { useRef, useEffect } from 'react';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { ArrowRight } from 'lucide-react';
-import Button from './ui/Button';
+import Button from './ui/razlo-button';
 import SmoothImage from './SmoothImage';
 import { PROJECTS } from '../data/projects';
 import { useCurtain } from './Curtain';

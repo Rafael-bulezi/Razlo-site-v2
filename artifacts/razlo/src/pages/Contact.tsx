@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Send, MessageCircle } from 'lucide-react';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
-import Button from '../components/ui/Button';
+import Button from '../components/ui/razlo-button';
 import { useDocumentMeta } from '../lib/useDocumentMeta';
 
 const SERVICES = ['Web Development', 'AI SEO', 'Video Production', 'Brand Identity', 'AI Media', 'Other'];

@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Check, ArrowRight } from 'lucide-react';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
-import Button from '../components/ui/Button';
+import Button from '../components/ui/razlo-button';
 import { useDocumentMeta } from '../lib/useDocumentMeta';
 import { cn } from '../lib/utils';
 

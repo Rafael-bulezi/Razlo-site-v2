@@ -51,9 +51,8 @@ export function CurtainProvider({ children }: CurtainProviderProps) {
           <motion.div
             key="curtain"
             className="fixed inset-0 z-[9000] bg-[#0E0E0E] pointer-events-none"
-            initial={{ scaleY: 0, originY: phase === 'in' ? 0 : 1 }}
-            animate={{ scaleY: 1 }}
-            exit={{ scaleY: 0, originY: 1 }}
+            initial={{ scaleY: phase === 'in' ? 0 : 1, originY: phase === 'in' ? 0 : 1 }}
+            animate={{ scaleY: phase === 'in' ? 1 : 0, originY: phase === 'in' ? 0 : 1 }}
             transition={{ duration: 0.55, ease: [0.77, 0, 0.18, 1] }}
             onAnimationComplete={handleAnimationComplete}
           />
