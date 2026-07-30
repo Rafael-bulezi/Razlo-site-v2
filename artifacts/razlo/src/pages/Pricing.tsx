@@ -1,284 +1,148 @@
 import { useState } from 'react';
-import { Check, ArrowRight } from 'lucide-react';
+import { AnimatePresence, motion } from 'motion/react';
+import { Check, ArrowUpRight } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
 import Button from '../components/ui/razlo-button';
 import { useDocumentMeta } from '../lib/useDocumentMeta';
 import { cn } from '../lib/utils';
 
-type PricingPeriod = 'one-time' | 'retainer';
+type Currency = 'USD' | 'AOA';
+type PricingCategory = 'Web' | 'AI Media' | 'Video' | 'Graphic Design' | 'Partnership';
 
-interface PlanFeature {
-  text: string;
-  included: boolean;
-}
-
-interface Plan {
+interface PricingPlan {
   name: string;
-  price: string;
-  priceNote: string;
-  description: string;
-  highlight?: boolean;
-  features: PlanFeature[];
-  cta: string;
-  ctaHref?: string;
+  priceUSD: number;
+  features: string[];
+  note: string;
+  isFeatured?: boolean;
+  badgeLabel?: string;
 }
 
-const ONE_TIME_PLANS: Plan[] = [
-  {
-    name: 'Starter',
-    price: '$999',
-    priceNote: 'one-time',
-    description: 'Perfect for small businesses that need a clean, fast web presence.',
-    features: [
-      { text: '5-page responsive website', included: true },
-      { text: 'Mobile-first design', included: true },
-      { text: 'SEO foundations', included: true },
-      { text: 'Contact form', included: true },
-      { text: 'Custom animations', included: false },
-      { text: 'CMS integration', included: false },
-    ],
-    cta: 'Get started',
-  },
-  {
-    name: 'Studio',
-    price: '$3,500',
-    priceNote: 'one-time',
-    description: 'Immersive digital experience for brands that want to stand out.',
-    highlight: true,
-    features: [
-      { text: 'Up to 12-page website', included: true },
-      { text: 'Custom animations (GSAP / Motion)', included: true },
-      { text: 'On-page AI SEO', included: true },
-      { text: 'CMS integration', included: true },
-      { text: 'Performance optimization', included: true },
-      { text: 'Video production (1 hero reel)', included: false },
-    ],
-    cta: 'Most popular',
-  },
-  {
-    name: 'Signature',
-    price: 'Custom',
-    priceNote: 'let\'s talk',
-    description: 'End-to-end digital identity — web, video, SEO, and brand strategy.',
-    features: [
-      { text: 'Full-scale web platform', included: true },
-      { text: 'Custom motion & 3D design', included: true },
-      { text: 'AI SEO strategy + execution', included: true },
-      { text: 'Video production included', included: true },
-      { text: 'Brand identity system', included: true },
-      { text: 'Dedicated account manager', included: true },
-    ],
-    cta: 'Book a call',
-  },
-];
-
-const RETAINER_PLANS: Plan[] = [
-  {
-    name: 'Maintenance',
-    price: '$299',
-    priceNote: '/month',
-    description: 'Keep your existing site fast, secure, and up to date.',
-    features: [
-      { text: 'Monthly content updates', included: true },
-      { text: 'Performance monitoring', included: true },
-      { text: 'Security patches', included: true },
-      { text: 'Priority support', included: false },
-      { text: 'New feature development', included: false },
-      { text: 'SEO reporting', included: false },
-    ],
-    cta: 'Get started',
-  },
-  {
-    name: 'Growth',
-    price: '$999',
-    priceNote: '/month',
-    description: 'Continuous SEO, content, and development to grow your digital presence.',
-    highlight: true,
-    features: [
-      { text: 'AI SEO management', included: true },
-      { text: 'Monthly blog content (4 posts)', included: true },
-      { text: 'Development hours (10h/mo)', included: true },
-      { text: 'Analytics reporting', included: true },
-      { text: 'Priority support', included: true },
-      { text: 'Video content', included: false },
-    ],
-    cta: 'Most popular',
-  },
-  {
-    name: 'Partner',
-    price: '$2,500',
-    priceNote: '/month',
-    description: 'Full-stack digital partnership — your growth is our KPI.',
-    features: [
-      { text: 'Full SEO suite', included: true },
-      { text: 'Unlimited content updates', included: true },
-      { text: 'Development hours (30h/mo)', included: true },
-      { text: 'Monthly video content', included: true },
-      { text: 'Dedicated team', included: true },
-      { text: 'Weekly strategy calls', included: true },
-    ],
-    cta: 'Book a call',
-  },
-];
-
-const PlanCard = ({ plan }: { plan: Plan }) => {
-  return (
-    <div
-      className={cn(
-        'relative flex flex-col rounded-2xl p-8 border transition-all duration-300',
-        plan.highlight
-          ? 'bg-[#0E0E0E] dark:bg-noir-lowest border-[#B15D2E] shadow-lg scale-[1.02]'
-          : 'bg-[#F5F3EF] dark:bg-noir-surface border-[#0E0E0E]/10 dark:border-white/10 hover:border-[#0E0E0E]/25 dark:hover:border-white/25'
-      )}
-    >
-      {plan.highlight && (
-        <span className="absolute -top-3 left-1/2 -translate-x-1/2 text-[0.65rem] font-semibold tracking-widest uppercase bg-gradient-to-r from-[#FFB692] to-[#B15D2E] text-white px-4 py-1 rounded-full">
-          Popular
-        </span>
-      )}
-
-      <div className="mb-6">
-        <h3
-          className={cn(
-            'font-serif text-xl mb-1',
-            plan.highlight ? 'text-white' : 'text-[#0E0E0E] dark:text-white'
-          )}
-        >
-          {plan.name}
-        </h3>
-        <div className="flex items-baseline gap-1.5 my-3">
-          <span
-            className={cn(
-              'text-4xl font-bold',
-              plan.highlight ? 'text-white' : 'text-[#0E0E0E] dark:text-white'
-            )}
-          >
-            {plan.price}
-          </span>
-          <span
-            className={cn(
-              'text-xs',
-              plan.highlight ? 'text-white/50' : 'text-[#0E0E0E]/40 dark:text-white/40'
-            )}
-          >
-            {plan.priceNote}
-          </span>
-        </div>
-        <p className={cn('text-sm leading-relaxed', plan.highlight ? 'text-white/60' : 'text-[#0E0E0E]/55 dark:text-white/55')}>
-          {plan.description}
-        </p>
-      </div>
-
-      <ul className="space-y-3 mb-8 flex-1">
-        {plan.features.map((f) => (
-          <li key={f.text} className="flex items-center gap-3">
-            <Check
-              size={14}
-              className={cn(
-                f.included
-                  ? plan.highlight
-                    ? 'text-[#FFB692]'
-                    : 'text-[#B15D2E] dark:text-[#FFB692]'
-                  : 'text-[#0E0E0E]/15 dark:text-white/15'
-              )}
-            />
-            <span
-              className={cn(
-                'text-sm',
-                f.included
-                  ? plan.highlight
-                    ? 'text-white/85'
-                    : 'text-[#0E0E0E]/75 dark:text-white/75'
-                  : plan.highlight
-                  ? 'text-white/25 line-through'
-                  : 'text-[#0E0E0E]/25 dark:text-white/25 line-through'
-              )}
-            >
-              {f.text}
-            </span>
-          </li>
-        ))}
-      </ul>
-
-      <Button
-        variant={plan.highlight ? 'copper' : 'secondary'}
-        size="md"
-        to="/contact"
-        className="w-full justify-center"
-        // Bug fix for Button.tsx: the onClick type now accepts (e?: React.MouseEvent) => void
-        onClick={(e) => { e?.stopPropagation(); }}
-      >
-        {plan.cta} <ArrowRight size={14} />
-      </Button>
-    </div>
-  );
+const EXCHANGE_RATE = 950;
+const PRICING_DATA: Record<PricingCategory, PricingPlan[]> = {
+  Web: [
+    { name: 'Starter', priceUSD: 130, note: 'Hawkers, vendors, individual pros', features: ['1-page landing site', 'Mobile responsive', 'WhatsApp + contact button', 'Google Maps embed', '1 revision round'] },
+    { name: 'Essential', priceUSD: 450, note: 'Small businesses, clinics, cafés', features: ['Up to 5 pages', 'CMS (self-editable)', 'Basic SEO setup', 'Contact form', '2 revision rounds'] },
+    { name: 'Professional', priceUSD: 1100, note: 'Growing SMEs, restaurants, NGOs', isFeatured: true, badgeLabel: 'Most popular', features: ['Up to 15 pages', 'Motion / animations', 'Booking or catalog system', 'Full SEO + Analytics', '4 revision rounds'] },
+    { name: 'Enterprise', priceUSD: 3000, note: 'Corporates, banks, large brands', features: ['Unlimited pages', 'E-commerce or dashboard', 'API integrations', 'Multilingual (PT/EN)', '3-month support'] },
+  ],
+  'AI Media': [
+    { name: 'Spark', priceUSD: 200, note: 'Instagram / TikTok starters', features: ['5 AI short-form videos', 'AI voiceover (PT or EN)', 'Branded captions', '1 revision per video'] },
+    { name: 'Social', priceUSD: 500, note: 'Active brand social channels', features: ['12 AI videos (mixed formats)', 'AI-generated imagery pack', 'Trend-aligned formats', '2 revision rounds'] },
+    { name: 'Campaign', priceUSD: 1200, note: 'Product launches, activations', isFeatured: true, badgeLabel: 'Best value', features: ['30 mixed content pieces', '1 hero AI film (60–90s)', 'Content calendar + strategy', 'Platform formatting included', '3 revision rounds'] },
+    { name: 'Production', priceUSD: 2800, note: 'Agencies, major brands', features: ['60+ pieces (full month)', '3 hero films up to 3 min', 'AI brand universe build', 'Full distribution strategy', 'Unlimited revisions'] },
+  ],
+  Video: [
+    { name: 'Cut', priceUSD: 150, note: 'Raw footage that needs polish', features: ['Up to 3 min final cut', 'Color grading', 'Basic audio cleanup', '1 export format'] },
+    { name: 'Edit', priceUSD: 400, note: 'Brand videos, event recaps', features: ['Up to 8 min final runtime', 'Pro color grading', 'Sound design', 'VFX cleanup (10 shots)', '2 export formats'] },
+    { name: 'Shoot', priceUSD: 1500, note: 'Brand films, product films', isFeatured: true, badgeLabel: 'Most popular', features: ['1-day shoot in Luanda', 'Location scouting', 'Full post-production', 'BTS content pack', 'Delivery in 10 days'] },
+    { name: 'Feature', priceUSD: 3500, note: 'Documentaries, corporate films', features: ['Multi-day production', 'Drone coverage', 'AI-enhanced VFX', 'Original / licensed score', 'Full rights transfer'] },
+  ],
+  'Graphic Design': [
+    { name: 'Mark', priceUSD: 100, note: 'Startups needing something fast', features: ['1 logo concept', '2 color variants', 'PNG + SVG files', '1 revision round'] },
+    { name: 'Identity', priceUSD: 250, note: 'New businesses, personal brands', features: ['Logo suite (3 variants)', 'Typography system', 'Color palette', 'Business card design', 'All source files'] },
+    { name: 'System', priceUSD: 500, note: 'Scaling businesses, retail', isFeatured: true, badgeLabel: 'Most complete', features: ['Full brand guidelines PDF', 'Logo suite (5 variants)', 'Stationery set', 'Social template kit (12)', 'Brand voice guide', '3 revision rounds'] },
+    { name: 'Rebrand', priceUSD: 700, note: 'Established brands needing a refresh', features: ['Brand audit + competitor analysis', 'Full identity overhaul', 'Digital + print asset library', 'Signage / environmental design', '3-month consistency support'] },
+  ],
+  Partnership: [],
 };
 
-const Pricing = () => {
-  useDocumentMeta(
-    'Pricing — Razlo Digital Studio',
-    'Transparent pricing for web development, AI SEO, video production, and retainer packages.'
-  );
+const CATEGORIES = Object.keys(PRICING_DATA) as PricingCategory[];
 
-  const [period, setPeriod] = useState<PricingPeriod>('one-time');
-  const plans = period === 'one-time' ? ONE_TIME_PLANS : RETAINER_PLANS;
+function PlanCard({ plan, currency, category }: { plan: PricingPlan; currency: Currency; category: PricingCategory }) {
+  const navigate = useNavigate();
+  const price = new Intl.NumberFormat('en-US', { style: 'currency', currency, maximumFractionDigits: 0 }).format(
+    currency === 'USD' ? plan.priceUSD : plan.priceUSD * EXCHANGE_RATE,
+  );
+  return (
+    <motion.article
+      layout
+      initial={{ opacity: 0, y: 25 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.55 }}
+      className={cn(
+        'group relative flex min-h-[410px] flex-col justify-between overflow-hidden rounded-sm border p-6 transition-all duration-300',
+        plan.isFeatured
+          ? 'border-[#B15D2E] bg-white shadow-[0_18px_60px_rgba(177,93,46,0.12)] dark:bg-noir-lowest'
+          : 'border-black/10 bg-white/60 hover:border-[#B15D2E]/60 dark:border-white/10 dark:bg-noir-lowest/60',
+      )}
+    >
+      {plan.isFeatured && <span className="absolute right-4 top-4 rounded-full bg-[#FFB692] px-3 py-1 text-[9px] font-bold uppercase tracking-[0.18em] text-black">{plan.badgeLabel}</span>}
+      <div>
+        <h2 className="font-serif text-3xl tracking-tight text-black/90 dark:text-white/90">{plan.name}</h2>
+        <p className="mt-3 text-xl font-bold tracking-tight text-black/75 dark:text-white/70">{price}</p>
+        <div className="my-6 h-px w-8 bg-[#B15D2E]/50" />
+        <ul className="space-y-3">
+          {plan.features.map((feature) => (
+            <li key={feature} className="flex items-start gap-3 text-xs leading-snug text-black/60 dark:text-white/45">
+              <Check size={13} className="mt-0.5 shrink-0 text-[#B15D2E]" />
+              {feature}
+            </li>
+          ))}
+        </ul>
+      </div>
+      <div className="mt-8">
+        <p className="mb-4 text-[10px] italic text-black/45 dark:text-white/30">{plan.note}</p>
+        <Button
+          variant="primary"
+          size="sm"
+          className="w-full justify-center"
+          onClick={() => navigate(`/contact?plan=${encodeURIComponent(plan.name)}&category=${encodeURIComponent(category)}`)}
+        >
+          Initiate Protocol <ArrowUpRight size={13} />
+        </Button>
+      </div>
+    </motion.article>
+  );
+}
+
+export default function Pricing() {
+  useDocumentMeta('Pricing — Affordable Web Design & Branding in Angola | Razlo.digital', 'Transparent web design and branding pricing for businesses in Angola. Starting from $100 for brand identity and $130 for a landing page. No hidden fees.');
+  const [currency, setCurrency] = useState<Currency>('USD');
+  const [category, setCategory] = useState<PricingCategory>('Web');
+  const navigate = useNavigate();
 
   return (
-    <>
+    <div className="min-h-screen bg-[#F5F3EF] text-black dark:bg-noir-surface dark:text-white">
       <Navbar />
-      <main className="min-h-screen pt-28 pb-20 px-5 md:px-12 lg:px-20 max-w-[1400px] mx-auto">
-        {/* Header */}
-        <div className="text-center mb-14">
-          <p className="text-[#B15D2E] dark:text-[#FFB692] text-xs font-medium tracking-[0.2em] uppercase mb-4">
-            Pricing
-          </p>
-          <h1 className="font-serif text-5xl md:text-6xl text-[#0E0E0E] dark:text-white leading-tight mb-5">
-            Transparent investment
-          </h1>
-          <p className="text-[#0E0E0E]/55 dark:text-white/55 text-base max-w-xl mx-auto mb-10">
-            No surprises. Every project gets a fixed scope and price upfront.
-          </p>
+      <main className="mx-auto max-w-7xl px-5 pb-28 pt-32 md:px-8">
+        <div className="mb-20 max-w-4xl">
+          <motion.p initial={{ opacity: 0, x: -40 }} animate={{ opacity: 1, x: 0 }} className="mb-5 text-[10px] font-bold uppercase tracking-[0.3em] text-[#B15D2E]">Razlo.digital / Investment</motion.p>
+          <motion.h1 initial={{ opacity: 0, x: -55 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.1 }} className="font-serif text-5xl leading-[0.92] tracking-tight md:text-8xl">Simple,<br /><em className="text-[#B15D2E]">Transparent</em><br />Pricing.</motion.h1>
+          <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.35 }} className="mt-8 max-w-2xl text-sm leading-relaxed text-black/60 dark:text-white/50">Clear pricing built for growing brands — no hidden fees, no surprises. Plans start from $100 for brand identity and $130 for a professional landing page, and scale up to full website and production packages.</motion.p>
+        </div>
 
-          {/* Toggle */}
-          <div className="inline-flex items-center gap-1 p-1 rounded-full bg-[#0E0E0E]/6 dark:bg-white/6">
-            {(['one-time', 'retainer'] as PricingPeriod[]).map((p) => (
-              <button
-                key={p}
-                onClick={() => setPeriod(p)}
-                className={cn(
-                  'px-5 py-2 text-sm font-medium rounded-full transition-all capitalize',
-                  period === p
-                    ? 'bg-[#0E0E0E] dark:bg-white text-white dark:text-[#0E0E0E]'
-                    : 'text-[#0E0E0E]/60 dark:text-white/60 hover:text-[#0E0E0E] dark:hover:text-white'
-                )}
-              >
-                {p === 'one-time' ? 'One-time' : 'Retainer'}
-              </button>
+        <div className="mb-10 flex flex-col gap-6 border-b border-black/10 pb-6 dark:border-white/10 md:flex-row md:items-end md:justify-between">
+          <div className="flex flex-wrap gap-2">
+            {CATEGORIES.map((item) => (
+              <button key={item} type="button" onClick={() => setCategory(item)} className={cn('rounded-full px-4 py-2 text-[10px] font-bold uppercase tracking-[0.14em] transition-colors', category === item ? 'bg-black text-white dark:bg-white dark:text-black' : 'text-black/45 hover:bg-black/5 dark:text-white/45 dark:hover:bg-white/5')}>{item}</button>
             ))}
+          </div>
+          <div className="flex items-center gap-4 rounded-full border border-black/10 px-4 py-2 dark:border-white/10">
+            <span className={cn('text-[10px] font-bold tracking-[0.18em]', currency === 'USD' ? 'text-black dark:text-white' : 'text-black/25 dark:text-white/25')}>USD</span>
+            <button type="button" onClick={() => setCurrency((value) => value === 'USD' ? 'AOA' : 'USD')} className="relative h-5 w-10 rounded-full bg-black/10 px-1 dark:bg-white/10" aria-label="Toggle currency">
+              <motion.span animate={{ x: currency === 'USD' ? 0 : 20 }} className="block h-3 w-3 rounded-full bg-[#B15D2E]" />
+            </button>
+            <span className={cn('text-[10px] font-bold tracking-[0.18em]', currency === 'AOA' ? 'text-black dark:text-white' : 'text-black/25 dark:text-white/25')}>AOA</span>
           </div>
         </div>
 
-        {/* Plans grid */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-5 items-start">
-          {plans.map((plan) => (
-            <PlanCard key={plan.name} plan={plan} />
-          ))}
-        </div>
-
-        {/* Bottom CTA */}
-        <div className="mt-20 text-center">
-          <p className="text-[#0E0E0E]/40 dark:text-white/40 text-sm mb-5">
-            Not sure which plan fits? Let's figure it out together.
-          </p>
-          <Button variant="secondary" size="lg" to="/contact">
-            Book a free discovery call <ArrowRight size={14} />
-          </Button>
-        </div>
+        <AnimatePresence mode="wait">
+          {category === 'Partnership' ? (
+            <motion.section key="partnership" initial={{ opacity: 0, x: -40 }} animate={{ opacity: 1, x: 0 }} className="grid gap-12 border-l-4 border-[#B15D2E] py-5 pl-6 md:grid-cols-2 md:pl-10">
+              <div><h2 className="font-serif text-4xl md:text-6xl">The Partner Plan</h2><p className="mt-3 text-[10px] font-bold uppercase tracking-[0.2em] text-[#B15D2E]">No upfront cost. We build together, we grow together.</p><p className="mt-6 max-w-lg text-sm leading-relaxed text-black/60 dark:text-white/50">The Partner Plan is Razlo.digital's equity-based option for founders and business owners across Angola who have a great idea but limited startup budget. We build your complete digital presence — website, brand identity, and launch content — at no upfront cost, in exchange for an agreed equity share or revenue commission. We take on two to three partner projects per quarter.</p><Button variant="primary" size="md" onClick={() => navigate('/contact?plan=Partner&category=Partnership')}>Apply for Partnership <ArrowUpRight size={14} /></Button></div>
+              <div className="space-y-5"><div className="border border-black/10 bg-white p-6 dark:border-white/10 dark:bg-noir-lowest"><h3 className="mb-4 font-medium">What we build for you</h3><ul className="space-y-2 text-xs text-black/60 dark:text-white/45">{['Full website (Professional tier equivalent)', 'Complete brand identity system', 'Launch content pack (AI media)', '6-month maintenance & consulting'].map((item) => <li key={item} className="flex gap-2"><span className="text-[#B15D2E]">→</span>{item}</li>)}</ul></div><div className="border border-black/10 bg-white p-6 dark:border-white/10 dark:bg-noir-lowest"><h3 className="mb-4 font-medium">What we ask in return</h3><ul className="space-y-2 text-xs text-black/60 dark:text-white/45">{['Equity stake: 5–15% negotiated upfront', 'OR revenue share: 8–20% of monthly revenue', 'Business legally registered in Angola'].map((item) => <li key={item} className="flex gap-2"><span className="text-[#B15D2E]">→</span>{item}</li>)}</ul></div></div>
+            </motion.section>
+          ) : (
+            <motion.div key={category} className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+              {PRICING_DATA[category].map((plan) => <PlanCard key={plan.name} plan={plan} currency={currency} category={category} />)}
+            </motion.div>
+          )}
+        </AnimatePresence>
       </main>
       <Footer />
-    </>
+    </div>
   );
-};
-
-export default Pricing;
+}

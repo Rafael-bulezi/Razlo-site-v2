@@ -1,139 +1,137 @@
-import { useRef, useEffect } from 'react';
-import { motion } from 'motion/react';
-import { ArrowRight } from 'lucide-react';
-import { gsap } from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { useEffect, useRef, useState } from 'react';
+import { motion, useScroll, useTransform } from 'motion/react';
+import { ArrowUpRight, Volume2, VolumeX } from 'lucide-react';
 import Button from './ui/razlo-button';
 import { useCurtain } from './Curtain';
 
-gsap.registerPlugin(ScrollTrigger);
+const HERO_VIDEO = 'https://res.cloudinary.com/dv9jpkgrs/video/upload/q_auto:good,f_auto,vc_auto/v1773607961/lykon_for_razlos_c4abve.mp4';
+const HERO_POSTER = 'https://res.cloudinary.com/dv9jpkgrs/video/upload/so_0/q_auto,f_auto,w_1920/lykon_for_razlos_c4abve.jpg';
+const WA_LINK = `https://wa.me/244952584360?text=${encodeURIComponent("Hello Razlo, I'm interested in your services.")}`;
 
-const MARQUEE_ITEMS = [
-  'AI SEO', '·', 'Web Development', '·', 'Video Production', '·',
-  'Brand Identity', '·', 'Motion Design', '·', 'AI Media', '·',
+const RAIL_PHRASES = [
+  'RAZLO DIGITAL STUDIO',
+  'BUILDING DIGITAL BRANDS',
+  'LUANDA, ANGOLA',
+  'AI-POWERED SALES TOOLS',
+  'PREMIUM WEB DESIGN',
 ];
 
-const Hero = () => {
+export default function Hero() {
   const { navigate } = useCurtain();
-  const heroBgRef = useRef<HTMLDivElement>(null);
   const sectionRef = useRef<HTMLElement>(null);
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const [muted, setMuted] = useState(true);
+  const [railIndex, setRailIndex] = useState(0);
+  const { scrollYProgress } = useScroll({ target: sectionRef, offset: ['start start', 'end start'] });
+  const titleY = useTransform(scrollYProgress, [0, 1], [0, -90]);
+  const mediaScale = useTransform(scrollYProgress, [0, 1], [1.03, 1.14]);
+  const contentOpacity = useTransform(scrollYProgress, [0, 0.72], [1, 0]);
 
   useEffect(() => {
-    if (!heroBgRef.current || !sectionRef.current) return;
-    const ctx = gsap.context(() => {
-      gsap.fromTo(
-        heroBgRef.current,
-        { yPercent: 0 },
-        {
-          yPercent: 20,
-          ease: 'none',
-          scrollTrigger: {
-            trigger: sectionRef.current,
-            start: 'top top',
-            end: 'bottom top',
-            scrub: true,
-          },
-        }
-      );
-    });
-    return () => ctx.revert();
+    const timer = window.setInterval(() => setRailIndex((index) => (index + 1) % RAIL_PHRASES.length), 4000);
+    return () => window.clearInterval(timer);
   }, []);
 
+  const toggleSound = () => {
+    if (!videoRef.current) return;
+    videoRef.current.muted = !videoRef.current.muted;
+    setMuted(videoRef.current.muted);
+  };
+
   return (
-    <section ref={sectionRef} className="relative min-h-screen flex flex-col overflow-hidden">
-      {/* Background */}
-      <div ref={heroBgRef} className="absolute inset-0 -z-10 overflow-hidden">
-        <img
-          src="https://res.cloudinary.com/dv9jpkgrs/video/upload/so_0/q_auto,f_auto,w_1920/lykon_for_razlos_c4abve.jpg"
-          alt="Hero background"
-          className="w-full h-full object-cover scale-110"
-          loading="eager"
+    <section ref={sectionRef} className="relative h-[100svh] min-h-[680px] overflow-hidden bg-[#050505] text-white">
+      <motion.div style={{ scale: mediaScale }} className="absolute inset-0">
+        <video
+          ref={videoRef}
+          src={HERO_VIDEO}
+          poster={HERO_POSTER}
+          autoPlay
+          loop
+          muted
+          playsInline
+          preload="metadata"
+          className="h-full w-full object-cover opacity-70"
         />
-        <div className="absolute inset-0 bg-[#050505]/60" />
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,transparent_12%,rgba(0,0,0,0.28)_60%,rgba(0,0,0,0.9)_100%)]" />
+        <div className="absolute inset-0 bg-gradient-to-t from-[#050505] via-transparent to-[#050505]/40" />
+      </motion.div>
+
+      <div className="absolute left-5 top-1/2 z-20 hidden -translate-y-1/2 -rotate-90 origin-left items-center gap-4 xl:flex">
+        <span className="h-px w-10 bg-[#FFB692]/60" />
+        <motion.span
+          key={railIndex}
+          initial={{ opacity: 0, x: 18 }}
+          animate={{ opacity: 1, x: 0 }}
+          className="text-[10px] font-bold uppercase tracking-[0.45em] text-[#FFB692]"
+        >
+          {RAIL_PHRASES[railIndex]}
+        </motion.span>
       </div>
 
-      {/* Main content */}
-      <div className="flex-1 flex flex-col justify-center px-5 md:px-12 lg:px-20 pt-28 pb-16 max-w-[1400px] mx-auto w-full">
-        {/* Tagline */}
-        <motion.p
-          initial={{ opacity: 0, y: 16 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, delay: 0.1 }}
-          className="text-[#FFB692]/70 text-xs md:text-sm font-medium tracking-[0.2em] uppercase mb-6"
-        >
-          Creative Technology Studio · Luanda
-        </motion.p>
-
-        {/* Headline */}
-        <motion.h1
-          initial={{ opacity: 0, y: 30 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8, delay: 0.2, ease: [0.22, 1, 0.36, 1] }}
-          className="font-serif text-[2.8rem] sm:text-[4rem] md:text-[5.5rem] lg:text-[7rem] leading-[0.92] tracking-tight text-white mb-8 max-w-[14ch]"
-        >
-          We make the{' '}
-          <em className="not-italic text-transparent bg-clip-text bg-gradient-to-r from-[#FFB692] to-[#B15D2E]">
-            digital
-          </em>{' '}
-          world look good.
-        </motion.h1>
-
-        {/* Sub-copy */}
-        <motion.p
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, delay: 0.4 }}
-          className="text-white/55 text-sm md:text-base max-w-md mb-10 leading-relaxed"
-        >
-          AI SEO, immersive web experiences and cinematic video production —
-          all under one roof.
-        </motion.p>
-
-        {/* CTAs */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, delay: 0.55 }}
-          className="flex flex-wrap gap-3"
-        >
-          <Button
-            variant="copper"
-            size="lg"
-            onClick={() => navigate('/works')}
-          >
-            View Our Work <ArrowRight size={16} />
-          </Button>
-          {/* Bug fix: renamed "Protocol" → "Get in Touch" since this opens WhatsApp, not /protocol */}
-          <Button
-            variant="ghost"
-            size="lg"
-            href="https://wa.me/244926183068"
-            className="text-white border border-white/20 hover:bg-white/10"
-          >
-            Get in Touch
-          </Button>
-        </motion.div>
-      </div>
-
-      {/* Marquee strip */}
-      <div className="relative overflow-hidden border-t border-white/10 py-4 bg-[#0E0E0E]/50 backdrop-blur-sm">
-        <div className="marquee-track-v2">
-          {[...MARQUEE_ITEMS, ...MARQUEE_ITEMS].map((item, i) => (
-            <span
-              key={i}
-              className={
-                item === '·'
-                  ? 'text-[#B15D2E] text-lg'
-                  : 'text-white/50 text-xs font-medium tracking-[0.15em] uppercase whitespace-nowrap'
-              }
+      <motion.div style={{ opacity: contentOpacity }} className="absolute inset-x-5 bottom-8 z-20 md:inset-x-10 md:bottom-10 lg:inset-x-16">
+        <div className="mx-auto flex max-w-[1400px] items-end justify-between gap-8">
+          <div className="max-w-xl">
+            <motion.p
+              initial={{ opacity: 0, x: -45 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ duration: 1, delay: 0.35, ease: [0.16, 1, 0.3, 1] }}
+              className="mb-3 text-[10px] font-medium uppercase tracking-[0.3em] text-[#FFB692]"
             >
-              {item}
-            </span>
-          ))}
+              Creative technology studio · Luanda
+            </motion.p>
+            <div className="overflow-hidden">
+              <motion.h1
+                style={{ y: titleY }}
+                initial={{ y: '100%' }}
+                animate={{ y: 0 }}
+                transition={{ duration: 1.15, delay: 0.45, ease: [0.16, 1, 0.3, 1] }}
+                className="font-serif text-[clamp(2.5rem,7vw,6.8rem)] leading-[0.86] tracking-[-0.055em]"
+              >
+                DIGITAL <em className="text-[#FFB692]">CRAFTS.</em>
+              </motion.h1>
+            </div>
+            <motion.p
+              initial={{ opacity: 0, x: -35 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ duration: 0.8, delay: 0.9, ease: [0.16, 1, 0.3, 1] }}
+              className="mt-5 max-w-sm text-xs leading-relaxed text-white/60 md:text-sm"
+            >
+              Web design, AI media, visual identity, and cinematic production for brands ready to be remembered.
+            </motion.p>
+          </div>
+
+          <motion.div
+            initial={{ opacity: 0, x: 45 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ duration: 0.8, delay: 1.1, ease: [0.16, 1, 0.3, 1] }}
+            className="flex shrink-0 flex-col items-end gap-3"
+          >
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={toggleSound}
+                className="flex h-8 w-8 items-center justify-center rounded-full border border-white/20 text-white/70 transition-colors hover:border-[#FFB692] hover:text-[#FFB692]"
+                aria-label={muted ? 'Unmute hero video' : 'Mute hero video'}
+              >
+                {muted ? <VolumeX size={13} /> : <Volume2 size={13} />}
+              </button>
+              <span className="text-[9px] uppercase tracking-[0.25em] text-white/40">Motion archive / 01</span>
+            </div>
+            <div className="flex gap-2">
+              <Button href={WA_LINK} variant="outline" size="sm" className="border-white/25 px-4 py-2 text-[10px] text-white hover:bg-white/10">
+                Start a project <ArrowUpRight size={12} />
+              </Button>
+              <Button onClick={() => navigate('/works')} variant="primary" size="sm" className="px-4 py-2 text-[10px]">
+                Archive <ArrowUpRight size={12} />
+              </Button>
+            </div>
+          </motion.div>
         </div>
+      </motion.div>
+
+      <div className="absolute bottom-0 left-0 right-0 z-20 h-px bg-white/15">
+        <motion.div style={{ scaleX: scrollYProgress }} className="h-full origin-left bg-[#FFB692]" />
       </div>
     </section>
   );
-};
-
-export default Hero;
+}

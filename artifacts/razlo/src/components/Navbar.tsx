@@ -1,170 +1,144 @@
-import { useState, useEffect, useRef } from 'react';
-import { Menu, X, Sun, Moon } from 'lucide-react';
-import { motion, AnimatePresence } from 'motion/react';
+import { useEffect, useState } from 'react';
+import { Menu, Moon, Sun, X } from 'lucide-react';
+import { AnimatePresence, motion, useMotionValueEvent, useScroll } from 'motion/react';
+import { useLocation } from 'react-router-dom';
 import { useTheme } from '../contexts/ThemeContext';
 import { useCurtain } from './Curtain';
-import { useLocation } from 'react-router-dom';
 import { cn } from '../lib/utils';
 
 const NAV_LINKS = [
-  { label: 'Works', path: '/works' },
-  { label: 'About', path: '/about' },
+  { label: 'Projects', path: '/works' },
   { label: 'Protocol', path: '/protocol' },
+  { label: 'About', path: '/about' },
   { label: 'Pricing', path: '/pricing' },
   { label: 'Contact', path: '/contact' },
 ];
 
-const Navbar = () => {
+export default function Navbar() {
+  const { scrollY } = useScroll();
   const { theme, toggleTheme } = useTheme();
   const { navigate } = useCurtain();
   const location = useLocation();
-  // Bug fix: use lazy initializer to safely access window during SSR/hydration
-  const [isMobile, setIsMobile] = useState(() =>
-    typeof window !== 'undefined' ? window.innerWidth < 768 : false
-  );
-  const [menuOpen, setMenuOpen] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
-  const menuRef = useRef<HTMLDivElement>(null);
+  const [isScrolled, setIsScrolled] = useState(false);
+  const [expanded, setExpanded] = useState(false);
+  const [visible, setVisible] = useState(true);
+  const [isMobile, setIsMobile] = useState(() => typeof window !== 'undefined' && window.innerWidth < 768);
+
+  useMotionValueEvent(scrollY, 'change', (value) => setIsScrolled(value > 40));
 
   useEffect(() => {
-    const handleResize = () => setIsMobile(window.innerWidth < 768);
-    const handleScroll = () => setScrolled(window.scrollY > 40);
-    window.addEventListener('resize', handleResize);
-    window.addEventListener('scroll', handleScroll, { passive: true });
-    return () => {
-      window.removeEventListener('resize', handleResize);
-      window.removeEventListener('scroll', handleScroll);
+    const onResize = () => setIsMobile(window.innerWidth < 768);
+    let timeout: ReturnType<typeof setTimeout>;
+    const showOnActivity = () => {
+      setVisible(true);
+      clearTimeout(timeout);
+      timeout = setTimeout(() => {
+        if (!expanded && window.scrollY > 80) setVisible(false);
+      }, 1800);
     };
-  }, []);
+    window.addEventListener('resize', onResize);
+    window.addEventListener('scroll', showOnActivity, { passive: true });
+    window.addEventListener('mousemove', showOnActivity, { passive: true });
+    window.addEventListener('touchstart', showOnActivity, { passive: true });
+    return () => {
+      clearTimeout(timeout);
+      window.removeEventListener('resize', onResize);
+      window.removeEventListener('scroll', showOnActivity);
+      window.removeEventListener('mousemove', showOnActivity);
+      window.removeEventListener('touchstart', showOnActivity);
+    };
+  }, [expanded]);
 
-  // Close menu when route changes
   useEffect(() => {
-    setMenuOpen(false);
+    setExpanded(false);
   }, [location.pathname]);
 
-  // Close menu on outside click
-  useEffect(() => {
-    if (!menuOpen) return;
-    const handler = (e: MouseEvent) => {
-      if (menuRef.current && !menuRef.current.contains(e.target as Node)) {
-        setMenuOpen(false);
-      }
-    };
-    document.addEventListener('mousedown', handler);
-    return () => document.removeEventListener('mousedown', handler);
-  }, [menuOpen]);
-
-  // Prevent scroll when mobile menu is open
-  useEffect(() => {
-    document.body.style.overflow = menuOpen ? 'hidden' : '';
-    return () => { document.body.style.overflow = ''; };
-  }, [menuOpen]);
-
   const handleNav = (path: string) => {
-    setMenuOpen(false);
+    setExpanded(false);
     if (location.pathname !== path) navigate(path);
   };
 
   return (
-    <header
-      className={cn(
-        'fixed top-0 left-0 right-0 z-[900] transition-all duration-500 navbar-blur',
-        scrolled
-          ? 'bg-[#F5F3EF]/80 dark:bg-noir-surface/80 border-b border-black/5 dark:border-white/5 py-3'
-          : 'bg-transparent py-5'
-      )}
-    >
-      <nav className="max-w-[1400px] mx-auto px-5 md:px-8 flex items-center justify-between">
-        {/* Logo */}
-        <button
-          onClick={() => handleNav('/')}
-          className="flex items-center gap-2 group focus:outline-none"
-          aria-label="Razlo home"
-        >
-          <span className="text-lg font-bold tracking-tight text-[#0E0E0E] dark:text-white transition-colors">
-            razlo
-            <span className="text-[#B15D2E] dark:text-[#FFB692]">.</span>
-          </span>
-        </button>
-
-        {/* Desktop Nav */}
-        {!isMobile && (
-          <div className="flex items-center gap-1">
-            {NAV_LINKS.map((link) => {
-              const isActive = location.pathname === link.path;
-              return (
-                <button
-                  key={link.path}
-                  onClick={() => handleNav(link.path)}
-                  className={cn(
-                    'px-4 py-2 text-sm font-medium rounded-full transition-all duration-200',
-                    isActive
-                      ? 'bg-[#0E0E0E] dark:bg-white text-white dark:text-[#0E0E0E]'
-                      : 'text-[#0E0E0E]/70 dark:text-white/70 hover:text-[#0E0E0E] dark:hover:text-white hover:bg-[#0E0E0E]/5 dark:hover:bg-white/5'
-                  )}
-                >
-                  {link.label}
-                </button>
-              );
-            })}
-          </div>
+    <div className={cn(
+      'fixed top-4 right-4 z-[1000] flex justify-end transition-all duration-500 md:top-6 md:right-8',
+      visible ? 'translate-y-0 opacity-100' : '-translate-y-20 scale-95 opacity-0',
+    )}>
+      <motion.nav
+        layout
+        className={cn(
+          'overflow-hidden rounded-full border border-black/10 px-1.5 py-1.5 shadow-2xl dark:border-white/10',
+          expanded && 'rounded-2xl md:rounded-full',
         )}
-
-        {/* Right controls */}
-        <div className="flex items-center gap-3">
+        style={{
+          backgroundColor: theme === 'dark'
+            ? `rgba(18,18,18,${expanded || isScrolled ? 0.94 : 0.38})`
+            : `rgba(255,255,255,${expanded || isScrolled ? 0.94 : 0.5})`,
+          backdropFilter: isScrolled ? 'blur(10px)' : 'blur(24px)',
+        }}
+      >
+        <div className="flex items-center gap-2 px-2">
           <button
-            onClick={toggleTheme}
-            className="w-9 h-9 rounded-full flex items-center justify-center text-[#0E0E0E]/70 dark:text-white/70 hover:text-[#0E0E0E] dark:hover:text-white hover:bg-[#0E0E0E]/5 dark:hover:bg-white/5 transition-all"
-            aria-label="Toggle theme"
+            type="button"
+            onClick={() => handleNav('/')}
+            className="flex items-center gap-2 pr-1 text-xs font-bold uppercase tracking-[0.16em] text-[#0E0E0E] dark:text-white"
+            aria-label="Razlo home"
           >
-            {theme === 'dark' ? <Sun size={16} /> : <Moon size={16} />}
+            <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#B15D2E] text-[9px] text-white">R</span>
+            RAZLO
           </button>
-
-          {isMobile && (
-            <button
-              onClick={() => setMenuOpen((v) => !v)}
-              className="w-9 h-9 rounded-full flex items-center justify-center text-[#0E0E0E] dark:text-white hover:bg-[#0E0E0E]/5 dark:hover:bg-white/5 transition-all"
-              aria-label={menuOpen ? 'Close menu' : 'Open menu'}
-            >
-              {menuOpen ? <X size={18} /> : <Menu size={18} />}
-            </button>
-          )}
-        </div>
-      </nav>
-
-      {/* Mobile Menu */}
-      <AnimatePresence>
-        {menuOpen && isMobile && (
-          <motion.div
-            ref={menuRef}
-            initial={{ opacity: 0, y: -8 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -8 }}
-            transition={{ duration: 0.2 }}
-            className="absolute top-full left-0 right-0 bg-[#F5F3EF]/95 dark:bg-noir-surface/95 backdrop-blur-md border-b border-black/5 dark:border-white/5 px-5 py-6 flex flex-col gap-2"
+          <span className="h-4 w-px bg-black/10 dark:bg-white/10" />
+          <button
+            type="button"
+            onClick={() => setExpanded((value) => !value)}
+            className="rounded-full p-1.5 text-black/50 transition-colors hover:text-[#B15D2E] dark:text-white/50 dark:hover:text-[#FFB692]"
+            aria-label={expanded ? 'Close navigation' : 'Open navigation'}
           >
-            {NAV_LINKS.map((link) => {
-              const isActive = location.pathname === link.path;
-              return (
-                <button
-                  key={link.path}
-                  onClick={() => handleNav(link.path)}
-                  className={cn(
-                    'w-full text-left px-4 py-3 text-base font-medium rounded-xl transition-all',
-                    isActive
-                      ? 'bg-[#0E0E0E] dark:bg-white text-white dark:text-[#0E0E0E]'
-                      : 'text-[#0E0E0E]/80 dark:text-white/80 hover:bg-[#0E0E0E]/5 dark:hover:bg-white/5'
-                  )}
-                >
-                  {link.label}
-                </button>
-              );
-            })}
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </header>
-  );
-};
+            {expanded ? <X size={14} /> : <Menu size={14} />}
+          </button>
+        </div>
 
-export default Navbar;
+        <AnimatePresence initial={false}>
+          {expanded && (
+            <motion.div
+              initial={isMobile ? { opacity: 0, height: 0 } : { opacity: 0, width: 0 }}
+              animate={isMobile ? { opacity: 1, height: 'auto' } : { opacity: 1, width: 'auto' }}
+              exit={isMobile ? { opacity: 0, height: 0 } : { opacity: 0, width: 0 }}
+              transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
+              className="flex w-full flex-col items-center overflow-hidden pt-3 md:w-auto md:flex-row md:py-0 md:pr-1"
+            >
+              <div className="flex w-full flex-col gap-1 md:w-auto md:flex-row">
+                {NAV_LINKS.map((link, index) => (
+                  <motion.button
+                    key={link.path}
+                    type="button"
+                    initial={{ opacity: 0, x: -18 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    transition={{ delay: index * 0.045, duration: 0.45 }}
+                    onClick={() => handleNav(link.path)}
+                    className={cn(
+                      'w-full rounded-full px-3 py-2 text-[9px] font-medium uppercase tracking-[0.18em] transition-colors md:w-auto',
+                      location.pathname === link.path
+                        ? 'bg-[#0E0E0E] text-white dark:bg-white dark:text-[#0E0E0E]'
+                        : 'text-black/55 hover:bg-black/5 hover:text-black dark:text-white/55 dark:hover:bg-white/5 dark:hover:text-white',
+                    )}
+                  >
+                    {link.label}
+                  </motion.button>
+                ))}
+              </div>
+              <span className="my-2 h-px w-full bg-black/10 md:mx-2 md:my-0 md:h-4 md:w-px dark:bg-white/10" />
+              <button
+                type="button"
+                onClick={toggleTheme}
+                className="rounded-full p-1.5 text-black/45 hover:text-[#B15D2E] dark:text-white/45 dark:hover:text-[#FFB692]"
+                aria-label="Toggle theme"
+              >
+                {theme === 'dark' ? <Sun size={13} /> : <Moon size={13} />}
+              </button>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </motion.nav>
+    </div>
+  );
+}
