@@ -12,51 +12,42 @@ const Footer = () => {
   const { navigate } = useCurtain();
 
   return (
-    <footer className="border-t border-[#0E0E0E]/10 dark:border-white/10 py-14 px-5 md:px-12 lg:px-20">
-      <div className="max-w-[1400px] mx-auto">
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-10">
-          {/* Brand */}
+    <footer className="bg-[#0D0D0D] px-5 pb-7 pt-16 text-white sm:px-8 md:px-12 lg:px-16">
+      <div className="mx-auto max-w-[1500px]">
+        <div className="grid gap-14 border-b border-white/10 pb-14 lg:grid-cols-[1.25fr_.75fr_.55fr] lg:gap-10">
           <div>
-            <button
-              onClick={() => navigate('/')}
-              className="font-bold text-2xl tracking-tight text-[#0E0E0E] dark:text-white mb-2 focus:outline-none"
-            >
-              razlo<span className="text-[#B15D2E] dark:text-[#FFB692]">.</span>
+            <p className="mb-5 text-[10px] font-bold uppercase tracking-[0.27em] text-[#FFB692]">Razlo.digital / Independent studio</p>
+            <button onClick={() => navigate('/')} className="font-serif text-[clamp(4rem,10vw,9rem)] leading-[0.74] tracking-[-0.075em] text-white focus:outline-none">
+              RAZLO<span className="text-[#FFB692]">.</span>
             </button>
-            <p className="text-[#0E0E0E]/40 dark:text-white/40 text-xs max-w-xs leading-relaxed">
-              Creative technology studio based in Luanda, Angola. We build things that matter.
-            </p>
+            <p className="mt-7 max-w-sm text-sm leading-relaxed text-white/52">Digital identities, websites, and moving image for brands with something to say.</p>
           </div>
-
-          {/* Nav */}
-          <nav className="flex flex-wrap gap-x-6 gap-y-3">
+          <nav className="grid grid-cols-2 content-start gap-x-8 gap-y-3 pt-2">
             {LINKS.map((link) => (
               <button
                 key={link.path}
                 onClick={() => navigate(link.path)}
-                className="text-sm text-[#0E0E0E]/50 dark:text-white/50 hover:text-[#B15D2E] dark:hover:text-[#FFB692] transition-colors focus:outline-none"
+                className="group flex items-center justify-between border-b border-white/10 py-3 text-left text-[10px] font-bold uppercase tracking-[0.18em] text-white/55 transition-colors hover:text-[#FFB692] focus:outline-none"
               >
-                {link.label}
+                {link.label}<span className="opacity-0 transition-opacity group-hover:opacity-100">↗</span>
               </button>
             ))}
           </nav>
-
-          {/* Social / CTA */}
-          <div className="flex gap-4">
+          <div className="flex flex-col justify-between gap-8 rounded-2xl border border-white/10 bg-white/[0.04] p-6">
+            <div><span className="mb-3 block h-2 w-2 rounded-full bg-[#FFB692] shadow-[0_0_14px_#FFB692]" /><p className="text-[10px] font-bold uppercase tracking-[0.2em] text-white/42">Taking selected projects</p></div>
             <a
               href="https://wa.me/244926183068"
               target="_blank"
               rel="noopener noreferrer"
-              className="text-sm px-5 py-2.5 rounded-full bg-[#0E0E0E] dark:bg-white text-white dark:text-[#0E0E0E] hover:opacity-80 transition-opacity font-medium"
+              className="razlo-glass-control inline-flex items-center justify-center rounded-full px-5 py-3 text-[10px] font-bold uppercase tracking-[0.17em] text-white"
             >
-              WhatsApp
+              Start on WhatsApp ↗
             </a>
           </div>
         </div>
-
-        <div className="mt-12 pt-6 border-t border-[#0E0E0E]/5 dark:border-white/5 flex flex-col sm:flex-row justify-between items-center gap-3 text-[#0E0E0E]/30 dark:text-white/30 text-xs">
-          <span>© {new Date().getFullYear()} Razlo Digital Studio. All rights reserved.</span>
-          <span>Luanda, Angola</span>
+        <div className="flex flex-col gap-3 pt-6 text-[9px] font-bold uppercase tracking-[0.18em] text-white/32 sm:flex-row sm:items-center sm:justify-between">
+          <span>© {new Date().getFullYear()} Razlo Digital Studio</span>
+          <span>Luanda, Angola · Working worldwide</span>
         </div>
       </div>
     </footer>

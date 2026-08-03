@@ -1,5 +1,5 @@
 import { ReactNode, useCallback, useState } from 'react';
-import { AnimatePresence, motion, PanInfo } from 'motion/react';
+import { AnimatePresence, motion, PanInfo, useAnimationControls } from 'motion/react';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
 import { cn } from '../lib/utils';
 
@@ -20,20 +20,29 @@ interface SwipeStackProps {
   renderCard?: (item: SwipeStackItem, isActive: boolean) => ReactNode;
 }
 
-const SWIPE_DISTANCE = 54;
+const SWIPE_DISTANCE = 72;
 
 export default function SwipeStack({ items, className, dark = false, renderCard }: SwipeStackProps) {
   const [activeIndex, setActiveIndex] = useState(0);
   const [direction, setDirection] = useState(1);
+  const controls = useAnimationControls();
 
   const goTo = useCallback((nextIndex: number, nextDirection: number) => {
     setDirection(nextDirection);
     setActiveIndex((nextIndex + items.length) % items.length);
   }, [items.length]);
 
-  const handleDragEnd = (_event: MouseEvent | TouchEvent | PointerEvent, info: PanInfo) => {
-    if (Math.abs(info.offset.x) < SWIPE_DISTANCE && Math.abs(info.velocity.x) < 500) return;
-    goTo(activeIndex + (info.offset.x < 0 ? 1 : -1), info.offset.x < 0 ? 1 : -1);
+  const handleDragEnd = async (_event: MouseEvent | TouchEvent | PointerEvent, info: PanInfo) => {
+    const travel = Math.abs(info.offset.x);
+    const velocity = Math.abs(info.velocity.x);
+    const shouldAdvance = travel > SWIPE_DISTANCE || velocity > 780;
+    if (!shouldAdvance) {
+      await controls.start({ x: 0, rotate: 0, transition: { type: 'spring', stiffness: 760, damping: 48, mass: 0.42 } });
+      return;
+    }
+    const nextDirection = info.offset.x < 0 ? 1 : -1;
+    await controls.start({ x: nextDirection * -220, opacity: 0, rotate: nextDirection * -3, transition: { duration: 0.16, ease: 'easeOut' } });
+    goTo(activeIndex + nextDirection, nextDirection);
   };
 
   const active = items[activeIndex];
@@ -45,14 +54,14 @@ export default function SwipeStack({ items, className, dark = false, renderCard 
           <motion.div
             key={active.id}
             initial={{ opacity: 0, x: direction * 72, rotate: direction * 1.25 }}
-            animate={{ opacity: 1, x: 0, rotate: 0 }}
-            exit={{ opacity: 0, x: direction * -92, rotate: direction * -1.8, transition: { duration: 0.16, ease: 'easeIn' } }}
-            transition={{ type: 'spring', stiffness: 460, damping: 34, mass: 0.65 }}
+            animate={controls}
+            exit={{ opacity: 0, transition: { duration: 0.01 } }}
+            transition={{ type: 'spring', stiffness: 640, damping: 42, mass: 0.52 }}
             drag="x"
-            dragConstraints={{ left: -160, right: 160 }}
-            dragElastic={0.52}
+            dragConstraints={{ left: -110, right: 110 }}
+            dragElastic={0.34}
             onDragEnd={handleDragEnd}
-            whileDrag={{ cursor: 'grabbing', rotate: direction * -1.5 }}
+            whileDrag={{ cursor: 'grabbing', rotate: 0 }}
             className={cn(
               'razlo-glow-card is-active absolute inset-x-0 top-0 min-h-[390px] cursor-grab rounded-[1.5rem] border p-7 sm:p-10',
               dark ? 'razlo-glow-card--dark text-white' : 'bg-white/55 text-[#0E0E0E]',

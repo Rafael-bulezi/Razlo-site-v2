@@ -28,24 +28,19 @@ export default function Navbar() {
 
   useEffect(() => {
     const onResize = () => setIsMobile(window.innerWidth < 768);
-    let timeout: ReturnType<typeof setTimeout>;
-    const showOnActivity = () => {
+    const onScroll = () => {
+      if (expanded) return;
       setVisible(true);
-      clearTimeout(timeout);
-      timeout = setTimeout(() => {
-        if (!expanded && window.scrollY > 80) setVisible(false);
-      }, 1800);
+      window.clearTimeout((window as typeof window & { __razloNavTimer?: number }).__razloNavTimer);
+      (window as typeof window & { __razloNavTimer?: number }).__razloNavTimer = window.setTimeout(() => {
+        if (window.scrollY > 180) setVisible(false);
+      }, 2400);
     };
     window.addEventListener('resize', onResize);
-    window.addEventListener('scroll', showOnActivity, { passive: true });
-    window.addEventListener('mousemove', showOnActivity, { passive: true });
-    window.addEventListener('touchstart', showOnActivity, { passive: true });
+    window.addEventListener('scroll', onScroll, { passive: true });
     return () => {
-      clearTimeout(timeout);
       window.removeEventListener('resize', onResize);
-      window.removeEventListener('scroll', showOnActivity);
-      window.removeEventListener('mousemove', showOnActivity);
-      window.removeEventListener('touchstart', showOnActivity);
+      window.removeEventListener('scroll', onScroll);
     };
   }, [expanded]);
 
@@ -66,9 +61,9 @@ export default function Navbar() {
       <motion.nav
         layout
         className={cn(
-          'razlo-glass-control overflow-hidden rounded-full px-1.5 py-1.5 shadow-2xl transition-[transform,opacity,background-color] duration-300',
-          expanded && 'rounded-2xl md:rounded-full',
-          !expanded && isScrolled && 'scale-[0.94] opacity-90 hover:scale-100 hover:opacity-100',
+          'razlo-glass-control overflow-hidden rounded-full p-1.5 shadow-2xl transition-[transform,opacity,background-color] duration-300',
+          expanded && 'rounded-2xl',
+          !expanded && isScrolled && 'scale-[0.92] opacity-85 hover:scale-100 hover:opacity-100',
         )}
         style={{
           backgroundColor: theme === 'dark'
@@ -77,37 +72,33 @@ export default function Navbar() {
           backdropFilter: isScrolled ? 'blur(18px)' : 'blur(24px)',
         }}
       >
-          <div className="flex items-center gap-3 px-2.5">
-          <button
-            type="button"
-            onClick={() => handleNav('/')}
-            className="flex items-center gap-2 pr-1 text-xs font-bold uppercase tracking-[0.2em] text-[#0E0E0E] dark:text-white"
-            aria-label="Razlo home"
-          >
-              <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#B15D2E] text-[9px] text-white">R</span>
-              <span className="text-[11px]">RAZLO</span>
-          </button>
-            <span className="h-5 w-px bg-black/10 dark:bg-white/10" />
+        <div className="flex items-center gap-1">
           <button
             type="button"
             onClick={() => setExpanded((value) => !value)}
-            className="rounded-full p-1.5 text-black/50 transition-colors hover:text-[#B15D2E] dark:text-white/50 dark:hover:text-[#FFB692]"
+            className="flex h-9 w-9 items-center justify-center rounded-full text-black/60 transition-colors hover:text-[#B15D2E] dark:text-white/60 dark:hover:text-[#FFB692]"
             aria-label={expanded ? 'Close navigation' : 'Open navigation'}
           >
-            {expanded ? <X size={15} /> : <Menu size={15} />}
+            {expanded ? <X size={17} /> : <Menu size={17} />}
           </button>
         </div>
 
         <AnimatePresence initial={false}>
           {expanded && (
             <motion.div
-              initial={isMobile ? { opacity: 0, height: 0 } : { opacity: 0, width: 0 }}
-              animate={isMobile ? { opacity: 1, height: 'auto' } : { opacity: 1, width: 'auto' }}
-              exit={isMobile ? { opacity: 0, height: 0 } : { opacity: 0, width: 0 }}
-              transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
-              className="flex w-full flex-col items-center overflow-hidden pt-3 md:w-auto md:flex-row md:py-0 md:pr-1"
+              initial={{ opacity: 0, height: 0, y: -8 }}
+              animate={{ opacity: 1, height: 'auto', y: 0 }}
+              exit={{ opacity: 0, height: 0, y: -8 }}
+              transition={{ duration: 0.34, ease: [0.16, 1, 0.3, 1] }}
+              className="flex w-[min(20rem,calc(100vw-2rem))] flex-col overflow-hidden px-3 pb-3 pt-1 sm:w-80"
             >
-              <div className="flex w-full flex-col gap-1 md:w-auto md:flex-row">
+              <div className="flex items-center justify-between border-b border-black/10 pb-3 dark:border-white/10">
+                <button type="button" onClick={() => handleNav('/')} className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.22em] text-[#0E0E0E] dark:text-white">
+                  <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#B15D2E] text-[9px] text-white">R</span> Razlo
+                </button>
+                <span className="text-[9px] font-bold uppercase tracking-[0.18em] text-black/35 dark:text-white/35">Index</span>
+              </div>
+              <div className="mt-2 flex w-full flex-col gap-1">
                 {NAV_LINKS.map((link, index) => (
                   <motion.button
                     key={link.path}
@@ -117,25 +108,22 @@ export default function Navbar() {
                     transition={{ delay: index * 0.045, duration: 0.45 }}
                     onClick={() => handleNav(link.path)}
                     className={cn(
-                      'w-full rounded-full px-3 py-2 text-[9px] font-medium uppercase tracking-[0.18em] transition-colors md:w-auto',
+                      'flex w-full items-center justify-between rounded-xl px-3 py-3 text-left text-[10px] font-medium uppercase tracking-[0.18em] transition-colors',
                       location.pathname === link.path
                         ? 'bg-[#0E0E0E] text-white dark:bg-white dark:text-[#0E0E0E]'
                         : 'text-black/55 hover:bg-black/5 hover:text-black dark:text-white/55 dark:hover:bg-white/5 dark:hover:text-white',
                     )}
                   >
-                    {link.label}
+                    {link.label}<span className="text-[9px] opacity-40">0{index + 1}</span>
                   </motion.button>
                 ))}
               </div>
-              <span className="my-2 h-px w-full bg-black/10 md:mx-2 md:my-0 md:h-4 md:w-px dark:bg-white/10" />
-              <button
-                type="button"
-                onClick={toggleTheme}
-                className="rounded-full p-1.5 text-black/45 hover:text-[#B15D2E] dark:text-white/45 dark:hover:text-[#FFB692]"
-                aria-label="Toggle theme"
-              >
-                {theme === 'dark' ? <Sun size={13} /> : <Moon size={13} />}
-              </button>
+              <div className="mt-2 flex items-center justify-between border-t border-black/10 pt-3 dark:border-white/10">
+                <span className="text-[9px] font-bold uppercase tracking-[0.18em] text-black/35 dark:text-white/35">Luanda · Angola</span>
+                <button type="button" onClick={toggleTheme} className="flex items-center gap-2 rounded-full px-2 py-1 text-[9px] font-bold uppercase tracking-[0.14em] text-black/50 hover:text-[#B15D2E] dark:text-white/50 dark:hover:text-[#FFB692]" aria-label="Toggle theme">
+                  {theme === 'dark' ? <Sun size={13} /> : <Moon size={13} />} {theme === 'dark' ? 'Light' : 'Dark'}
+                </button>
+              </div>
             </motion.div>
           )}
         </AnimatePresence>

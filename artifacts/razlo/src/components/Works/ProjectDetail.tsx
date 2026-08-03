@@ -73,13 +73,12 @@ const ProjectDetail: React.FC<ProjectDetailProps> = ({
         onClick={(e) => e.stopPropagation()}
         onMouseMove={handleMouseMove}
       >
-        {/* Close button */}
         <button
           onClick={onClose}
-          className="absolute top-4 right-4 z-10 w-9 h-9 rounded-full bg-[#0E0E0E]/10 dark:bg-white/10 flex items-center justify-center text-[#0E0E0E] dark:text-white hover:bg-[#0E0E0E]/20 dark:hover:bg-white/20 transition-colors"
+          className="razlo-glass-control absolute bottom-4 right-4 z-20 flex h-11 items-center gap-2 rounded-full px-4 text-[10px] font-bold uppercase tracking-[0.16em] text-[#0E0E0E] transition dark:text-white md:bottom-6 md:right-6"
           aria-label="Close"
         >
-          <X size={16} />
+          Close <X size={15} />
         </button>
 
         {/* Media section */}
@@ -115,7 +114,7 @@ const ProjectDetail: React.FC<ProjectDetailProps> = ({
         </div>
 
         {/* Content */}
-        <div className="p-6 md:p-8">
+        <div className="p-6 pb-24 md:p-8 md:pb-8">
           {/* Category + Year */}
           <div className="flex items-center gap-3 mb-4">
             <span className="text-[0.65rem] font-medium tracking-[0.2em] uppercase text-[#B15D2E] dark:text-[#FFB692]">
