@@ -26,7 +26,7 @@ const MediaCarousel: React.FC<MediaCarouselProps> = ({ images, className = '' })
 
   return (
     <>
-      <div className={cn('razlo-glow-card relative group rounded-xl', className)}>
+      <div className={cn('relative group overflow-hidden rounded-xl', className)}>
         <motion.div
           key={current}
           className="h-full w-full cursor-grab active:cursor-grabbing"

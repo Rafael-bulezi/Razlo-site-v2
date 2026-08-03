@@ -22,7 +22,7 @@ const ProjectCard: React.FC<ProjectCardProps> = ({ project, index, onClick }) =>
       transition={{ duration: 0.4, delay: index * 0.06 }}
       onClick={onClick}
       className={cn(
-        'razlo-glow-card group relative w-full cursor-pointer rounded-2xl text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-[#B15D2E]',
+        'group relative w-full cursor-pointer overflow-hidden rounded-2xl text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-[#B15D2E]',
         'aspect-[4/3]'
       )}
     >

@@ -21,7 +21,7 @@ export default function Protocol() {
       <Navbar />
       <main>
         <section className="mx-auto max-w-7xl px-5 pb-12 pt-32 md:px-8 md:pb-20">
-          <motion.p initial={{ opacity: 0, x: -35 }} animate={{ opacity: 1, x: 0 }} className="mb-5 text-[10px] font-bold uppercase tracking-[0.3em] text-[#B15D2E]">Razlo.digital / Process</motion.p>
+          <motion.p initial={{ opacity: 0, x: -35 }} animate={{ opacity: 1, x: 0 }} className="razlo-kicker mb-5">Razlo.digital / Process</motion.p>
           <div className="flex flex-col justify-between gap-8 md:flex-row md:items-end">
             <motion.h1 initial={{ opacity: 0, x: -50 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.1 }} className="font-serif text-6xl leading-[0.86] tracking-tight md:text-8xl">The<br /><em className="text-[#B15D2E]">Protocol.</em></motion.h1>
             <Button variant="copper" size="lg" to="/contact">Start a Project <ArrowRight size={16} /></Button>
@@ -30,7 +30,7 @@ export default function Protocol() {
         </section>
 
         <section className="mx-auto max-w-7xl px-5 pb-28 md:px-8">
-          <div className="mb-7 flex items-center justify-between border-y border-black/10 py-4 text-[10px] uppercase tracking-[0.22em] text-black/35 dark:border-white/10 dark:text-white/30">
+          <div className="razlo-hairline mb-7 flex items-center justify-between border-y py-4 text-[10px] uppercase tracking-[0.22em] text-black/35 dark:text-white/30">
             <span>Five phases / one focused outcome</span>
             <span className="hidden sm:block">Grab the top card</span>
           </div>

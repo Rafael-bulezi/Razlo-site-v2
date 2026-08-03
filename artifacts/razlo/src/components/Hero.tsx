@@ -87,7 +87,7 @@ export default function Hero() {
               initial={{ opacity: 0, x: -45 }}
               animate={{ opacity: 1, x: 0 }}
               transition={{ duration: 1, delay: 0.35, ease: [0.16, 1, 0.3, 1] }}
-              className="mb-3 text-[10px] font-medium uppercase tracking-[0.3em] text-[#FFB692]"
+              className="mb-3 text-[10px] font-bold uppercase tracking-[0.3em] text-[#FFB692]"
             >
               Creative technology studio · Luanda
             </motion.p>
@@ -108,7 +108,7 @@ export default function Hero() {
               transition={{ duration: 0.8, delay: 0.9, ease: [0.16, 1, 0.3, 1] }}
               className="mt-5 max-w-sm text-xs leading-relaxed text-white/60 md:text-sm"
             >
-              Web design, AI media, visual identity, and cinematic production for brands ready to be remembered.
+              Razlo builds distinctive digital environments for ambitious African brands.
             </motion.p>
           </div>
 

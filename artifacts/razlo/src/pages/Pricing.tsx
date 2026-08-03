@@ -137,12 +137,12 @@ export default function Pricing() {
       <Navbar />
       <main className="mx-auto max-w-7xl px-5 pb-28 pt-32 md:px-8">
         <div className="mb-20 max-w-4xl">
-          <motion.p initial={{ opacity: 0, x: -40 }} animate={{ opacity: 1, x: 0 }} className="mb-5 text-[10px] font-bold uppercase tracking-[0.3em] text-[#B15D2E]">Razlo.digital / Investment</motion.p>
+          <motion.p initial={{ opacity: 0, x: -40 }} animate={{ opacity: 1, x: 0 }} className="razlo-kicker mb-5">Razlo.digital / Investment</motion.p>
           <motion.h1 initial={{ opacity: 0, x: -55 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.1 }} className="font-serif text-5xl leading-[0.92] tracking-tight md:text-8xl">Simple,<br /><em className="text-[#B15D2E]">Transparent</em><br />Pricing.</motion.h1>
           <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.35 }} className="mt-8 max-w-2xl text-sm leading-relaxed text-black/60 dark:text-white/50">Clear pricing built for growing brands — no hidden fees, no surprises. Plans start from $100 for brand identity and $130 for a professional landing page, and scale up to full website and production packages.</motion.p>
         </div>
 
-        <div className="mb-10 flex flex-col gap-6 border-b border-black/10 pb-6 dark:border-white/10 md:flex-row md:items-end md:justify-between">
+        <div className="razlo-hairline mb-10 flex flex-col gap-6 border-b pb-6 md:flex-row md:items-end md:justify-between">
           <div className="flex flex-wrap gap-2">
             {CATEGORIES.map((item) => (
               <button key={item} type="button" onClick={() => setCategory(item)} className={cn('rounded-full px-4 py-2 text-[10px] font-bold uppercase tracking-[0.14em] transition-colors', category === item ? 'bg-black text-white dark:bg-white dark:text-black' : 'text-black/45 hover:bg-black/5 dark:text-white/45 dark:hover:bg-white/5')}>{item}</button>

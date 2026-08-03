@@ -1,5 +1,5 @@
 import { ReactNode, useCallback, useState } from 'react';
-import { motion, PanInfo } from 'motion/react';
+import { AnimatePresence, motion, PanInfo } from 'motion/react';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
 import { cn } from '../lib/utils';
 
@@ -36,70 +36,49 @@ export default function SwipeStack({ items, className, dark = false, renderCard 
     goTo(activeIndex + (info.offset.x < 0 ? 1 : -1), info.offset.x < 0 ? 1 : -1);
   };
 
-  const visibleItems = Array.from({ length: Math.min(items.length, 3) }, (_, layer) => items[(activeIndex + layer) % items.length]);
   const active = items[activeIndex];
 
   return (
     <div className={cn('relative mx-auto w-full max-w-3xl', className)}>
       <div className="relative min-h-[430px] sm:min-h-[390px]">
-        {visibleItems.slice().reverse().map((item, reversedLayer) => {
-          const layer = visibleItems.length - 1 - reversedLayer;
-          const isActive = layer === 0;
-          return (
-            <motion.div
-              key={`${item.id}-${activeIndex}-${layer}`}
-              initial={isActive ? { opacity: 0, x: direction * 90, rotate: direction * 4 } : false}
-              animate={{
-                opacity: 1,
-                x: layer * 14,
-                y: layer * 14,
-                rotate: layer * 1.2,
-                scale: 1 - layer * 0.035,
-              }}
-              transition={{ type: 'spring', stiffness: 300, damping: 28 }}
-              drag={isActive ? 'x' : false}
-              dragConstraints={{ left: -220, right: 220 }}
-              dragElastic={0.72}
-              onDragEnd={isActive ? handleDragEnd : undefined}
-              whileDrag={isActive ? { cursor: 'grabbing' } : undefined}
-              className={cn(
-                'razlo-glow-card absolute inset-x-0 top-0 min-h-[390px] origin-bottom cursor-grab rounded-[1.5rem] border p-7 shadow-[0_24px_70px_rgba(0,0,0,0.12)] sm:p-10',
-                isActive
-                  ? dark
-                    ? 'border-white/15 bg-[#181818] text-white'
-                    : 'border-black/10 bg-[#F7F5F0] text-[#0E0E0E]'
-                  : dark
-                    ? 'border-white/10 bg-[#242424] text-white'
-                    : 'border-black/10 bg-[#E9E5DD] text-[#0E0E0E]',
-                isActive && 'z-30',
-                isActive && 'is-active',
-                layer === 1 && 'z-20',
-                layer === 2 && 'z-10',
-              )}
-              style={{ touchAction: isActive ? 'pan-y' : 'auto' }}
-              aria-hidden={!isActive}
-            >
-              {renderCard ? renderCard(item, isActive) : (
+        <AnimatePresence initial={false} mode="popLayout" custom={direction}>
+          <motion.div
+            key={active.id}
+            initial={{ opacity: 0, x: direction * 110, rotate: direction * 2 }}
+            animate={{ opacity: 1, x: 0, rotate: 0 }}
+            exit={{ opacity: 0, x: direction * -140, rotate: direction * -4, transition: { duration: 0.26, ease: 'easeIn' } }}
+            transition={{ type: 'spring', stiffness: 300, damping: 30 }}
+            drag="x"
+            dragConstraints={{ left: -220, right: 220 }}
+            dragElastic={0.72}
+            onDragEnd={handleDragEnd}
+            whileDrag={{ cursor: 'grabbing', rotate: direction * -1.5 }}
+            className={cn(
+              'razlo-glow-card is-active absolute inset-x-0 top-0 min-h-[390px] cursor-grab rounded-[1.5rem] border p-7 sm:p-10',
+              dark ? 'razlo-glow-card--dark bg-[#171717] text-white' : 'bg-[#F7F5F0] text-[#0E0E0E]',
+            )}
+            style={{ touchAction: 'pan-y' }}
+          >
+            {renderCard ? renderCard(active, true) : (
                 <div className="flex h-full min-h-[335px] flex-col justify-between">
                   <div>
                     <div className="mb-10 flex items-start justify-between gap-4">
-                      <span className={cn('text-[10px] font-bold uppercase tracking-[0.28em]', isActive ? 'text-[#B15D2E] dark:text-[#FFB692]' : 'text-black/35 dark:text-white/35')}>{item.eyebrow}</span>
-                      <span className="font-mono text-[10px] tracking-[0.18em] opacity-35">{item.id}</span>
+                      <span className="text-[10px] font-bold uppercase tracking-[0.28em] text-[#B15D2E] dark:text-[#FFB692]">{active.eyebrow}</span>
+                      <span className="font-mono text-[10px] tracking-[0.18em] opacity-35">{active.id}</span>
                     </div>
                     <div className="flex items-end justify-between gap-6">
-                      <h3 className="max-w-md font-serif text-4xl leading-[0.92] tracking-tight sm:text-5xl">{item.title}</h3>
-                      {item.duration && <span className="pb-1 text-right text-[10px] uppercase tracking-[0.18em] opacity-45">{item.duration}</span>}
+                      <h3 className="max-w-md font-serif text-4xl leading-[0.92] tracking-tight sm:text-5xl">{active.title}</h3>
+                      {active.duration && <span className="pb-1 text-right text-[10px] uppercase tracking-[0.18em] opacity-45">{active.duration}</span>}
                     </div>
-                    <p className="mt-7 max-w-xl text-sm leading-relaxed opacity-60 sm:text-base">{item.description}</p>
+                    <p className="mt-7 max-w-xl text-sm leading-relaxed opacity-60 sm:text-base">{active.description}</p>
                   </div>
                   <div className="flex flex-wrap gap-2 border-t border-current/10 pt-5">
-                    {item.details.map((detail) => <span key={detail} className="rounded-full border border-current/10 px-3 py-1.5 text-[10px] uppercase tracking-[0.12em] opacity-60">{detail}</span>)}
+                    {active.details.map((detail: string) => <span key={detail} className="rounded-full border border-current/10 px-3 py-1.5 text-[10px] uppercase tracking-[0.12em] opacity-60">{detail}</span>)}
                   </div>
                 </div>
               )}
-            </motion.div>
-          );
-        })}
+          </motion.div>
+        </AnimatePresence>
       </div>
 
       <div className="mt-5 flex items-center justify-between">
