@@ -22,12 +22,9 @@ export default function Navbar() {
   const [isScrolled, setIsScrolled] = useState(false);
   const [expanded, setExpanded] = useState(false);
   const [visible, setVisible] = useState(true);
-  const [isMobile, setIsMobile] = useState(() => typeof window !== 'undefined' && window.innerWidth < 768);
-
   useMotionValueEvent(scrollY, 'change', (value) => setIsScrolled(value > 40));
 
   useEffect(() => {
-    const onResize = () => setIsMobile(window.innerWidth < 768);
     const onScroll = () => {
       if (expanded) return;
       setVisible(true);
@@ -36,10 +33,8 @@ export default function Navbar() {
         if (window.scrollY > 180) setVisible(false);
       }, 2400);
     };
-    window.addEventListener('resize', onResize);
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => {
-      window.removeEventListener('resize', onResize);
       window.removeEventListener('scroll', onScroll);
     };
   }, [expanded]);
@@ -59,7 +54,7 @@ export default function Navbar() {
       visible ? 'translate-y-0 opacity-100' : '-translate-y-20 scale-95 opacity-0',
     )}>
       <motion.nav
-        layout
+        layout="size"
         className={cn(
           'razlo-glass-control overflow-hidden rounded-full p-1.5 shadow-2xl transition-[transform,opacity,background-color] duration-300',
           expanded && 'rounded-2xl',
@@ -71,6 +66,7 @@ export default function Navbar() {
               : `rgba(255,255,255,${expanded || isScrolled ? 0.82 : 0.38})`,
           backdropFilter: isScrolled ? 'blur(18px)' : 'blur(24px)',
         }}
+        transition={{ layout: { type: 'spring', stiffness: 520, damping: 42, mass: 0.55 } }}
       >
         <div className="flex items-center gap-1">
           <button

@@ -1,5 +1,5 @@
 import { ReactNode, useCallback, useState } from 'react';
-import { AnimatePresence, motion, PanInfo, useAnimationControls } from 'motion/react';
+import { AnimatePresence, motion, PanInfo } from 'motion/react';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
 import { cn } from '../lib/utils';
 
@@ -25,7 +25,6 @@ const SWIPE_DISTANCE = 72;
 export default function SwipeStack({ items, className, dark = false, renderCard }: SwipeStackProps) {
   const [activeIndex, setActiveIndex] = useState(0);
   const [direction, setDirection] = useState(1);
-  const controls = useAnimationControls();
 
   const goTo = useCallback((nextIndex: number, nextDirection: number) => {
     setDirection(nextDirection);
@@ -36,12 +35,8 @@ export default function SwipeStack({ items, className, dark = false, renderCard 
     const travel = Math.abs(info.offset.x);
     const velocity = Math.abs(info.velocity.x);
     const shouldAdvance = travel > SWIPE_DISTANCE || velocity > 780;
-    if (!shouldAdvance) {
-      await controls.start({ x: 0, rotate: 0, transition: { type: 'spring', stiffness: 760, damping: 48, mass: 0.42 } });
-      return;
-    }
+    if (!shouldAdvance) return;
     const nextDirection = info.offset.x < 0 ? 1 : -1;
-    await controls.start({ x: nextDirection * -220, opacity: 0, rotate: nextDirection * -3, transition: { duration: 0.16, ease: 'easeOut' } });
     goTo(activeIndex + nextDirection, nextDirection);
   };
 
@@ -54,8 +49,8 @@ export default function SwipeStack({ items, className, dark = false, renderCard 
           <motion.div
             key={active.id}
             initial={{ opacity: 0, x: direction * 72, rotate: direction * 1.25 }}
-            animate={controls}
-            exit={{ opacity: 0, transition: { duration: 0.01 } }}
+            animate={{ opacity: 1, x: 0, rotate: 0 }}
+            exit={{ opacity: 0, x: direction * -170, rotate: direction * -2.5, transition: { duration: 0.18, ease: 'easeOut' } }}
             transition={{ type: 'spring', stiffness: 640, damping: 42, mass: 0.52 }}
             drag="x"
             dragConstraints={{ left: -110, right: 110 }}

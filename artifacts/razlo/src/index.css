@@ -243,6 +243,44 @@ html.lenis, html.lenis body {
   background: rgba(255, 255, 255, 0.17);
 }
 
+/* Button surfaces are explicit so the glass base cannot wash out text contrast. */
+.razlo-button-primary {
+  border: 1px solid rgba(14, 14, 14, 0.9);
+  background: #0E0E0E !important;
+  color: #FFFFFF !important;
+}
+
+html.dark .razlo-button-primary {
+  border-color: rgba(255, 255, 255, 0.9);
+  background: #FFFFFF !important;
+  color: #0E0E0E !important;
+}
+
+.razlo-button-secondary {
+  border: 1px solid rgba(14, 14, 14, 0.28);
+  background: transparent !important;
+}
+
+html.dark .razlo-button-secondary {
+  border-color: rgba(255, 255, 255, 0.3);
+}
+
+.razlo-button-copper {
+  border-color: rgba(255, 211, 181, 0.72) !important;
+  background: linear-gradient(135deg, rgba(255, 182, 146, 0.92), rgba(177, 93, 46, 0.98)) !important;
+  color: #FFFFFF !important;
+}
+
+.razlo-button-outline {
+  border-color: rgba(177, 93, 46, 0.58) !important;
+  background: rgba(255, 255, 255, 0.06) !important;
+}
+
+html.dark .razlo-button-outline {
+  border-color: rgba(255, 182, 146, 0.62) !important;
+  color: #FFE0D0 !important;
+}
+
 @property --razlo-border-angle {
   syntax: '<angle>';
   initial-value: 0deg;

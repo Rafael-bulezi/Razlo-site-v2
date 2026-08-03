@@ -34,15 +34,15 @@ const Button: React.FC<ButtonProps> = ({
 
   const variants: Record<string, string> = {
     primary:
-      'bg-[#0E0E0E] dark:bg-white text-white dark:text-[#0E0E0E] hover:bg-[#2A2A2A] dark:hover:bg-neutral-200 focus-visible:ring-[#0E0E0E]',
+      'razlo-button-primary text-white dark:text-[#0E0E0E] hover:opacity-90 focus-visible:ring-[#0E0E0E]',
     secondary:
-      'bg-transparent border border-[#0E0E0E] dark:border-white text-[#0E0E0E] dark:text-white hover:bg-[#0E0E0E]/5 dark:hover:bg-white/10 focus-visible:ring-[#0E0E0E]',
+      'razlo-button-secondary text-[#0E0E0E] dark:text-white hover:bg-[#0E0E0E]/5 dark:hover:bg-white/10 focus-visible:ring-[#0E0E0E]',
     ghost:
       'bg-transparent text-[#0E0E0E] dark:text-white hover:bg-[#0E0E0E]/5 dark:hover:bg-white/5 focus-visible:ring-[#0E0E0E]',
     copper:
-      'razlo-glass-control border-[#FFD1B8]/60 bg-[linear-gradient(135deg,rgba(255,182,146,0.75),rgba(177,93,46,0.88))] text-white hover:brightness-110 focus-visible:ring-[#B15D2E]',
+      'razlo-glass-control razlo-button-copper text-white hover:brightness-110 focus-visible:ring-[#B15D2E]',
     outline:
-      'razlo-glass-control border-[#B15D2E]/50 text-[#8F431B] dark:text-[#FFE0D0] dark:border-[#FFB692]/60 bg-white/10 hover:bg-white/20 focus-visible:ring-[#B15D2E]',
+      'razlo-glass-control razlo-button-outline text-[#8F431B] dark:text-[#FFE0D0] hover:bg-white/20 focus-visible:ring-[#B15D2E]',
   };
 
   const sizes: Record<string, string> = {

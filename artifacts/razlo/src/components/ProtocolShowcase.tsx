@@ -1,10 +1,7 @@
-import { useRef, useEffect } from 'react';
-import { gsap } from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { ArrowRight } from 'lucide-react';
+import { useRef } from 'react';
+import { motion, useScroll, useTransform } from 'motion/react';
+import { ArrowRight, ArrowUpRight } from 'lucide-react';
 import Button from './ui/razlo-button';
-
-gsap.registerPlugin(ScrollTrigger);
 
 const STEPS = [
   {
@@ -35,56 +32,42 @@ const STEPS = [
 
 const ProtocolShowcase = () => {
   const sectionRef = useRef<HTMLElement>(null);
-
-  useEffect(() => {
-    if (!sectionRef.current) return;
-    const ctx = gsap.context(() => {
-      gsap.from('.protocol-step', {
-        opacity: 0,
-        x: -30,
-        duration: 0.6,
-        stagger: 0.1,
-        ease: 'power3.out',
-        scrollTrigger: {
-          trigger: sectionRef.current,
-          start: 'top 70%',
-        },
-      });
-    }, sectionRef);
-    return () => ctx.revert();
-  }, []);
+  const { scrollYProgress } = useScroll({ target: sectionRef, offset: ['start end', 'end start'] });
+  const titleY = useTransform(scrollYProgress, [0, 1], [34, -34]);
 
   return (
     <section
       ref={sectionRef}
-      className="py-24 md:py-36 px-5 md:px-12 lg:px-20 bg-[#0E0E0E] dark:bg-noir-lowest"
+      className="relative overflow-hidden bg-[#0E0E0E] px-5 py-24 text-white md:px-12 md:py-40 lg:px-20 dark:bg-noir-lowest"
     >
-      <div className="max-w-[1400px] mx-auto">
-        {/* Header */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-8 mb-16">
+      <div className="pointer-events-none absolute -right-24 top-20 h-72 w-72 rounded-full bg-[#B15D2E]/20 blur-[100px]" />
+      <div className="relative mx-auto max-w-[1500px]">
+        <div className="mb-20 grid gap-10 md:grid-cols-[1fr_.7fr] md:items-end">
           <div>
-            <p className="text-[#FFB692]/60 text-xs font-medium tracking-[0.2em] uppercase mb-3">
-              How We Work
-            </p>
-            <h2 className="font-serif text-4xl md:text-5xl lg:text-6xl text-white leading-tight">
-              The protocol
-            </h2>
+            <p className="mb-5 text-[10px] font-bold uppercase tracking-[0.3em] text-[#FFB692]">How the work moves</p>
+            <motion.h2 style={{ y: titleY }} className="max-w-3xl font-serif text-[clamp(4rem,8vw,8rem)] leading-[0.78] tracking-[-0.07em]">THE<br /><em className="text-[#FFB692]">PROTOCOL.</em></motion.h2>
           </div>
-          <Button variant="outline" size="md" to="/protocol">
-            Full Details <ArrowRight size={14} />
-          </Button>
+          <div className="md:pb-2">
+            <p className="max-w-md text-sm leading-relaxed text-white/55">No mystery handoffs or bloated process. Just a clear sequence that lets the idea get sharper at every stage.</p>
+            <Button variant="outline" size="md" to="/protocol" className="mt-7 !border-white/35 !text-white hover:!bg-white/10">
+              See all five phases <ArrowRight size={14} />
+            </Button>
+          </div>
         </div>
 
-        {/* Steps */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-px bg-white/5 rounded-2xl overflow-hidden">
-          {STEPS.map((step) => (
-            <div key={step.number} className="protocol-step bg-[#0E0E0E] dark:bg-noir-lowest p-8 md:p-10">
-              <span className="text-[#FFB692]/30 text-xs font-medium tracking-widest mb-5 block">
-                {step.number}
-              </span>
-              <h3 className="font-serif text-xl md:text-2xl text-white mb-4">{step.title}</h3>
-              <p className="text-white/45 text-sm leading-relaxed">{step.description}</p>
-            </div>
+        <div className="grid border-y border-white/12 md:grid-cols-4">
+          {STEPS.map((step, index) => (
+            <motion.article
+              key={step.number}
+              initial={{ opacity: 0, y: 45 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.25 }}
+              transition={{ duration: 0.7, delay: index * 0.1, ease: [0.16, 1, 0.3, 1] }}
+              className="group relative min-h-[290px] border-b border-white/12 p-6 last:border-b-0 md:border-b-0 md:border-r md:p-8 md:last:border-r-0"
+            >
+              <div className="flex items-center justify-between"><span className="text-[10px] font-bold tracking-[0.22em] text-white/35">{step.number}</span><ArrowUpRight size={15} className="text-[#FFB692] opacity-0 transition-opacity group-hover:opacity-100" /></div>
+              <div className="mt-24"><h3 className="font-serif text-3xl leading-none text-white">{step.title}</h3><p className="mt-5 text-sm leading-relaxed text-white/45">{step.description}</p></div>
+            </motion.article>
           ))}
         </div>
       </div>
