@@ -96,6 +96,91 @@ html.lenis, html.lenis body {
   }
 }
 
+/*
+ * Liquid-glass card treatment adapted from the uploaded swipe-card reference.
+ * The glow is a single masked pseudo-element instead of a second animated DOM
+ * layer or a continuously updating pointer-driven gradient.
+ */
+.razlo-glow-card {
+  position: relative;
+  isolation: isolate;
+  border-color: transparent !important;
+  overflow: hidden;
+  background-clip: padding-box;
+}
+
+.razlo-glow-card::before {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  z-index: 0;
+  padding: 1.5px;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0.62;
+  background: conic-gradient(
+    from 0deg,
+    transparent 0deg 22deg,
+    rgba(177, 93, 46, 0.95) 38deg,
+    rgba(255, 182, 146, 0.8) 52deg,
+    transparent 72deg 112deg,
+    rgba(46, 107, 94, 0.82) 136deg,
+    rgba(142, 198, 180, 0.72) 151deg,
+    transparent 175deg 210deg,
+    rgba(58, 90, 124, 0.82) 232deg,
+    rgba(150, 170, 200, 0.72) 248deg,
+    transparent 270deg 306deg,
+    rgba(122, 78, 110, 0.82) 328deg,
+    rgba(190, 150, 170, 0.72) 344deg,
+    transparent 360deg
+  );
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  transform: translateZ(0);
+  animation: razlo-border-spin 16s linear infinite paused;
+}
+
+.razlo-glow-card::after {
+  content: '';
+  position: absolute;
+  inset: 1px;
+  z-index: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(
+    165deg,
+    rgba(255, 255, 255, 0.12),
+    rgba(255, 255, 255, 0.025) 42%,
+    transparent 58%,
+    rgba(255, 255, 255, 0.055)
+  );
+  opacity: 0.65;
+}
+
+.razlo-glow-card.is-active::before,
+.razlo-glow-card:hover::before,
+.razlo-glow-card:focus-visible::before {
+  animation-play-state: running;
+  opacity: 0.92;
+}
+
+.razlo-glow-card > * {
+  position: relative;
+  z-index: 1;
+}
+
+@keyframes razlo-border-spin {
+  from { transform: rotate(0deg) translateZ(0); }
+  to { transform: rotate(360deg) translateZ(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .razlo-glow-card::before {
+    animation: none;
+  }
+}
+
 /* Custom Scrollbar */
 ::-webkit-scrollbar {
   width: 10px;

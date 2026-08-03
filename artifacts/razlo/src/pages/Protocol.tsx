@@ -1,151 +1,49 @@
+import { motion } from 'motion/react';
+import { ArrowRight } from 'lucide-react';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
 import Button from '../components/ui/razlo-button';
-import { ArrowRight } from 'lucide-react';
+import SwipeStack, { SwipeStackItem } from '../components/SwipeStack';
 import { useDocumentMeta } from '../lib/useDocumentMeta';
 
-const PHASES = [
-  {
-    number: '01',
-    title: 'Discovery Call',
-    duration: '1–2 days',
-    description:
-      'A focused conversation to understand your brand, goals, timeline, and competitive landscape. We listen before we talk.',
-    deliverables: ['Brand questionnaire', 'Goals alignment', 'Scope outline'],
-  },
-  {
-    number: '02',
-    title: 'Strategic Proposal',
-    duration: '2–3 days',
-    description:
-      'We craft a tailored proposal — not a template. Deliverables, timeline, investment, and the exact team working on your project.',
-    deliverables: ['Custom proposal', 'Timeline & milestones', 'Fixed pricing'],
-  },
-  {
-    number: '03',
-    title: 'Design & Architecture',
-    duration: '1–2 weeks',
-    description:
-      'Before a line of code is written, we design. Wireframes, visual direction, motion principles, and technical architecture.',
-    deliverables: ['Design mockups', 'Motion direction', 'Tech stack decision'],
-  },
-  {
-    number: '04',
-    title: 'Build & Iterate',
-    duration: '2–6 weeks',
-    description:
-      'Agile development with weekly check-ins. You see progress, give feedback, and watch the product come to life.',
-    deliverables: ['Weekly builds', 'Feedback cycles', 'QA & testing'],
-  },
-  {
-    number: '05',
-    title: 'Launch & Handoff',
-    duration: '3–5 days',
-    description:
-      'We deploy, monitor, and hand off with full documentation. You leave with everything you need to own and grow your digital presence.',
-    deliverables: ['Live deployment', 'Documentation', 'Training session'],
-  },
+const PHASES: SwipeStackItem[] = [
+  { id: '01', eyebrow: 'Phase 01', title: 'Discovery Call', duration: '1–2 days', description: 'A focused conversation to understand your brand, goals, timeline, and competitive landscape. We listen before we talk.', details: ['Brand questionnaire', 'Goals alignment', 'Scope outline'] },
+  { id: '02', eyebrow: 'Phase 02', title: 'Strategic Proposal', duration: '2–3 days', description: 'We craft a tailored proposal — not a template. Deliverables, timeline, investment, and the exact team working on your project.', details: ['Custom proposal', 'Timeline & milestones', 'Fixed pricing'] },
+  { id: '03', eyebrow: 'Phase 03', title: 'Design & Architecture', duration: '1–2 weeks', description: 'Before a line of code is written, we design. Wireframes, visual direction, motion principles, and technical architecture.', details: ['Design mockups', 'Motion direction', 'Tech stack decision'] },
+  { id: '04', eyebrow: 'Phase 04', title: 'Build & Iterate', duration: '2–6 weeks', description: 'Agile development with weekly check-ins. You see progress, give feedback, and watch the product come to life.', details: ['Weekly builds', 'Feedback cycles', 'QA & testing'] },
+  { id: '05', eyebrow: 'Phase 05', title: 'Launch & Handoff', duration: '3–5 days', description: 'We deploy, monitor, and hand off with full documentation. You leave with everything you need to own and grow your digital presence.', details: ['Live deployment', 'Documentation', 'Training session'] },
 ];
 
-const Protocol = () => {
-  useDocumentMeta(
-    'Protocol — Razlo Digital Studio',
-    'Understand how Razlo Digital Studio works — our process, phases, and what you can expect.'
-  );
-
+export default function Protocol() {
+  useDocumentMeta('Protocol — Razlo Digital Studio', 'Understand how Razlo Digital Studio works — our process, phases, and what you can expect.');
   return (
-    <>
+    <div className="min-h-screen bg-[#F5F3EF] text-[#0E0E0E] dark:bg-noir-surface dark:text-white">
       <Navbar />
       <main>
-        {/* Hero */}
-        <section className="pt-28 pb-16 px-5 md:px-12 lg:px-20 max-w-[1400px] mx-auto">
-          <p className="text-[#B15D2E] dark:text-[#FFB692] text-xs font-medium tracking-[0.2em] uppercase mb-4">
-            Process
-          </p>
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-8">
-            <h1 className="font-serif text-5xl md:text-6xl lg:text-7xl text-[#0E0E0E] dark:text-white leading-tight">
-              The protocol
-            </h1>
-            {/* Bug fix: was href="/contact" causing full reload, now uses `to` for SPA routing */}
-            <Button variant="copper" size="lg" to="/contact">
-              Start a Project <ArrowRight size={16} />
-            </Button>
+        <section className="mx-auto max-w-7xl px-5 pb-12 pt-32 md:px-8 md:pb-20">
+          <motion.p initial={{ opacity: 0, x: -35 }} animate={{ opacity: 1, x: 0 }} className="mb-5 text-[10px] font-bold uppercase tracking-[0.3em] text-[#B15D2E]">Razlo.digital / Process</motion.p>
+          <div className="flex flex-col justify-between gap-8 md:flex-row md:items-end">
+            <motion.h1 initial={{ opacity: 0, x: -50 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.1 }} className="font-serif text-6xl leading-[0.86] tracking-tight md:text-8xl">The<br /><em className="text-[#B15D2E]">Protocol.</em></motion.h1>
+            <Button variant="copper" size="lg" to="/contact">Start a Project <ArrowRight size={16} /></Button>
           </div>
-          <p className="text-[#0E0E0E]/55 dark:text-white/55 text-base md:text-lg max-w-2xl mt-8 leading-relaxed">
-            Every great digital product starts with clarity. Our protocol eliminates
-            guesswork, sets expectations, and creates the conditions for exceptional work.
-          </p>
+          <p className="mt-8 max-w-2xl text-sm leading-relaxed text-black/55 dark:text-white/50 md:text-base">Every great digital product starts with clarity. Our protocol eliminates guesswork, sets expectations, and creates the conditions for exceptional work.</p>
         </section>
 
-        {/* Phases */}
-        <section className="py-16 px-5 md:px-12 lg:px-20 max-w-[1400px] mx-auto">
-          <div className="space-y-px bg-[#0E0E0E]/8 dark:bg-white/8 rounded-2xl overflow-hidden">
-            {PHASES.map((phase) => (
-              <div
-                key={phase.number}
-                className="bg-[#F5F3EF] dark:bg-noir-surface p-8 md:p-10 grid grid-cols-1 md:grid-cols-[1fr_2fr_1fr] gap-8 group hover:bg-[#0E0E0E]/5 dark:hover:bg-white/3 transition-colors"
-              >
-                {/* Left */}
-                <div>
-                  <span className="text-[0.65rem] font-medium tracking-widest text-[#0E0E0E]/30 dark:text-white/30 mb-3 block">
-                    {phase.number}
-                  </span>
-                  <h2 className="font-serif text-2xl md:text-3xl text-[#0E0E0E] dark:text-white">
-                    {phase.title}
-                  </h2>
-                  <span className="text-xs text-[#B15D2E] dark:text-[#FFB692] mt-2 block">
-                    {phase.duration}
-                  </span>
-                </div>
-
-                {/* Center */}
-                <p className="text-[#0E0E0E]/60 dark:text-white/60 text-sm md:text-base leading-relaxed self-center">
-                  {phase.description}
-                </p>
-
-                {/* Right — deliverables */}
-                <div className="self-center">
-                  <p className="text-[0.65rem] font-semibold tracking-widest uppercase text-[#0E0E0E]/30 dark:text-white/30 mb-3">
-                    Deliverables
-                  </p>
-                  <ul className="space-y-1.5">
-                    {phase.deliverables.map((d) => (
-                      <li key={d} className="text-xs text-[#0E0E0E]/55 dark:text-white/55 flex items-center gap-2">
-                        <span className="w-1 h-1 rounded-full bg-[#B15D2E] dark:bg-[#FFB692] flex-shrink-0" />
-                        {d}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              </div>
-            ))}
+        <section className="mx-auto max-w-7xl px-5 pb-28 md:px-8">
+          <div className="mb-7 flex items-center justify-between border-y border-black/10 py-4 text-[10px] uppercase tracking-[0.22em] text-black/35 dark:border-white/10 dark:text-white/30">
+            <span>Five phases / one focused outcome</span>
+            <span className="hidden sm:block">Grab the top card</span>
           </div>
+          <SwipeStack items={PHASES} />
         </section>
 
-        {/* CTA */}
-        <section className="py-24 px-5 md:px-12 lg:px-20 bg-[#0E0E0E] dark:bg-noir-lowest">
-          <div className="max-w-[1400px] mx-auto text-center">
-            <h2 className="font-serif text-4xl md:text-5xl text-white mb-6">
-              Ready to start?
-            </h2>
-            <p className="text-white/50 text-base max-w-lg mx-auto mb-10">
-              Tell us about your project. Discovery calls are always free.
-            </p>
-            <div className="flex flex-wrap gap-4 justify-center">
-              {/* Bug fix: was href="/contact" (full reload) → to="/contact" (SPA routing) */}
-              <Button variant="copper" size="lg" to="/contact">
-                Book a Discovery Call <ArrowRight size={16} />
-              </Button>
-              <Button variant="outline" size="lg" href="https://wa.me/244926183068">
-                WhatsApp Us
-              </Button>
-            </div>
-          </div>
+        <section className="bg-[#0E0E0E] px-5 py-24 text-center dark:bg-noir-lowest md:px-8">
+          <h2 className="font-serif text-4xl text-white md:text-5xl">Ready to start?</h2>
+          <p className="mx-auto mb-9 mt-5 max-w-lg text-sm text-white/50">Tell us about your project. Discovery calls are always free.</p>
+          <div className="flex flex-wrap justify-center gap-4"><Button variant="copper" size="lg" to="/contact">Book a Discovery Call <ArrowRight size={16} /></Button><Button variant="outline" size="lg" href="https://wa.me/244926183068">WhatsApp Us</Button></div>
         </section>
       </main>
       <Footer />
-    </>
+    </div>
   );
-};
-
-export default Protocol;
+}

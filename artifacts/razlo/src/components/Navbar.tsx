@@ -66,8 +66,9 @@ export default function Navbar() {
       <motion.nav
         layout
         className={cn(
-          'overflow-hidden rounded-full border border-black/10 px-1.5 py-1.5 shadow-2xl dark:border-white/10',
+          'overflow-hidden rounded-full border border-black/10 px-1 py-1 shadow-2xl transition-[transform,opacity,background-color] duration-300 dark:border-white/10',
           expanded && 'rounded-2xl md:rounded-full',
+          !expanded && isScrolled && 'scale-[0.86] opacity-70 hover:scale-100 hover:opacity-100',
         )}
         style={{
           backgroundColor: theme === 'dark'
@@ -83,17 +84,17 @@ export default function Navbar() {
             className="flex items-center gap-2 pr-1 text-xs font-bold uppercase tracking-[0.16em] text-[#0E0E0E] dark:text-white"
             aria-label="Razlo home"
           >
-            <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#B15D2E] text-[9px] text-white">R</span>
-            RAZLO
+            <span className="flex h-5 w-5 items-center justify-center rounded-full bg-[#B15D2E] text-[8px] text-white">R</span>
+            <span className="text-[10px]">RAZLO</span>
           </button>
           <span className="h-4 w-px bg-black/10 dark:bg-white/10" />
           <button
             type="button"
             onClick={() => setExpanded((value) => !value)}
-            className="rounded-full p-1.5 text-black/50 transition-colors hover:text-[#B15D2E] dark:text-white/50 dark:hover:text-[#FFB692]"
+            className="rounded-full p-1 text-black/50 transition-colors hover:text-[#B15D2E] dark:text-white/50 dark:hover:text-[#FFB692]"
             aria-label={expanded ? 'Close navigation' : 'Open navigation'}
           >
-            {expanded ? <X size={14} /> : <Menu size={14} />}
+            {expanded ? <X size={13} /> : <Menu size={13} />}
           </button>
         </div>
 

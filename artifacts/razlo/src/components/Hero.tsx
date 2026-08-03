@@ -4,8 +4,8 @@ import { ArrowUpRight, Volume2, VolumeX } from 'lucide-react';
 import Button from './ui/razlo-button';
 import { useCurtain } from './Curtain';
 
-const HERO_VIDEO = 'https://res.cloudinary.com/dv9jpkgrs/video/upload/q_auto:good,f_auto,vc_auto/v1773607961/lykon_for_razlos_c4abve.mp4';
-const HERO_POSTER = 'https://res.cloudinary.com/dv9jpkgrs/video/upload/so_0/q_auto,f_auto,w_1920/lykon_for_razlos_c4abve.jpg';
+const HERO_VIDEO = 'https://res.cloudinary.com/dv9jpkgrs/video/upload/q_auto:eco,f_auto,vc_auto,w_1280,br_900k/v1773607961/lykon_for_razlos_c4abve.mp4';
+const HERO_POSTER = 'https://res.cloudinary.com/dv9jpkgrs/video/upload/so_0/q_auto:good,f_auto,w_1600/lykon_for_razlos_c4abve.jpg';
 const WA_LINK = `https://wa.me/244952584360?text=${encodeURIComponent("Hello Razlo, I'm interested in your services.")}`;
 
 const RAIL_PHRASES = [
@@ -21,6 +21,8 @@ export default function Hero() {
   const sectionRef = useRef<HTMLElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const [muted, setMuted] = useState(true);
+  const [videoSrc, setVideoSrc] = useState<string | null>(null);
+  const [videoLoaded, setVideoLoaded] = useState(false);
   const [railIndex, setRailIndex] = useState(0);
   const { scrollYProgress } = useScroll({ target: sectionRef, offset: ['start start', 'end start'] });
   const titleY = useTransform(scrollYProgress, [0, 1], [0, -90]);
@@ -32,6 +34,13 @@ export default function Hero() {
     return () => window.clearInterval(timer);
   }, []);
 
+  useEffect(() => {
+    // Keep the poster as the first-paint hero. The motion layer is loaded after
+    // the browser has painted the page so a large video cannot block the opening view.
+    const timer = window.setTimeout(() => setVideoSrc(HERO_VIDEO), 700);
+    return () => window.clearTimeout(timer);
+  }, []);
+
   const toggleSound = () => {
     if (!videoRef.current) return;
     videoRef.current.muted = !videoRef.current.muted;
@@ -41,17 +50,20 @@ export default function Hero() {
   return (
     <section ref={sectionRef} className="relative h-[100svh] min-h-[680px] overflow-hidden bg-[#050505] text-white">
       <motion.div style={{ scale: mediaScale }} className="absolute inset-0">
-        <video
-          ref={videoRef}
-          src={HERO_VIDEO}
-          poster={HERO_POSTER}
-          autoPlay
-          loop
-          muted
-          playsInline
-          preload="metadata"
-          className="h-full w-full object-cover opacity-70"
-        />
+        <img src={HERO_POSTER} alt="" aria-hidden="true" className="absolute inset-0 h-full w-full object-cover" loading="eager" />
+        {videoSrc && (
+          <video
+            ref={videoRef}
+            src={videoSrc}
+            autoPlay
+            loop
+            muted
+            playsInline
+            preload="none"
+            onCanPlay={() => setVideoLoaded(true)}
+            className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-700 ${videoLoaded ? 'opacity-70' : 'opacity-0'}`}
+          />
+        )}
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,transparent_12%,rgba(0,0,0,0.28)_60%,rgba(0,0,0,0.9)_100%)]" />
         <div className="absolute inset-0 bg-gradient-to-t from-[#050505] via-transparent to-[#050505]/40" />
       </motion.div>

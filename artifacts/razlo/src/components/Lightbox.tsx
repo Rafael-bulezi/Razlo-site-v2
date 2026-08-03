@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { motion, AnimatePresence } from 'motion/react';
+import { motion, AnimatePresence, PanInfo } from 'motion/react';
 import { X, ChevronLeft, ChevronRight } from 'lucide-react';
 import SmoothImage from './SmoothImage';
 
@@ -25,6 +25,12 @@ const Lightbox: React.FC<LightboxProps> = ({ images, currentIndex, onClose, onPr
       document.body.style.overflow = '';
     };
   }, [onClose, onPrev, onNext]);
+
+  const handleDragEnd = (_event: MouseEvent | TouchEvent | PointerEvent, info: PanInfo) => {
+    if (Math.abs(info.offset.x) < 60 && Math.abs(info.velocity.x) < 450) return;
+    if (info.offset.x < 0) onNext();
+    else onPrev();
+  };
 
   return (
     <AnimatePresence>
@@ -68,6 +74,12 @@ const Lightbox: React.FC<LightboxProps> = ({ images, currentIndex, onClose, onPr
           transition={{ duration: 0.25 }}
           className="max-w-5xl max-h-[85vh] w-full mx-14 flex items-center justify-center"
           onClick={(e) => e.stopPropagation()}
+          drag={images.length > 1 ? 'x' : false}
+          dragConstraints={{ left: -180, right: 180 }}
+          dragElastic={0.72}
+          onDragEnd={handleDragEnd}
+          style={{ touchAction: 'pan-y' }}
+          whileDrag={{ scale: 0.98, cursor: 'grabbing' }}
         >
           <SmoothImage
             src={images[currentIndex]}

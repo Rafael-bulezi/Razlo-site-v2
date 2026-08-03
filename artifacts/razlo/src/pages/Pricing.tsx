@@ -5,6 +5,7 @@ import { useNavigate } from 'react-router-dom';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
 import Button from '../components/ui/razlo-button';
+import SwipeStack, { SwipeStackItem } from '../components/SwipeStack';
 import { useDocumentMeta } from '../lib/useDocumentMeta';
 import { cn } from '../lib/utils';
 
@@ -98,6 +99,33 @@ function PlanCard({ plan, currency, category }: { plan: PricingPlan; currency: C
   );
 }
 
+function PricingStackCard({ item, currency, category, plans }: { item: SwipeStackItem; currency: Currency; category: PricingCategory; plans: PricingPlan[] }) {
+  const plan = plans.find((candidate) => candidate.name === item.id)!;
+  const navigate = useNavigate();
+  const price = new Intl.NumberFormat('en-US', { style: 'currency', currency, maximumFractionDigits: 0 }).format(currency === 'USD' ? plan.priceUSD : plan.priceUSD * EXCHANGE_RATE);
+
+  return (
+    <div className="flex min-h-[335px] flex-col justify-between">
+      <div>
+        <div className="mb-7 flex items-start justify-between gap-4">
+          <span className="text-[10px] font-bold uppercase tracking-[0.28em] text-[#B15D2E] dark:text-[#FFB692]">{category} / {item.eyebrow}</span>
+          <span className="font-mono text-[10px] tracking-[0.18em] opacity-35">{item.id}</span>
+        </div>
+        <div className="flex items-end justify-between gap-4">
+          <h2 className="font-serif text-4xl tracking-tight sm:text-5xl">{plan.name}</h2>
+          <p className="pb-1 text-xl font-bold tracking-tight text-[#B15D2E] dark:text-[#FFB692]">{price}</p>
+        </div>
+        <p className="mt-3 text-[10px] italic opacity-45">{plan.note}</p>
+        <div className="my-5 h-px w-8 bg-[#B15D2E]/50" />
+        <div className="grid grid-cols-1 gap-x-5 gap-y-2 sm:grid-cols-2">
+          {plan.features.map((feature) => <span key={feature} className="flex items-start gap-2 text-xs leading-snug opacity-60"><Check size={12} className="mt-0.5 shrink-0 text-[#B15D2E]" />{feature}</span>)}
+        </div>
+      </div>
+      <Button variant="primary" size="sm" className="mt-6 w-full justify-center" onClick={() => navigate(`/contact?plan=${encodeURIComponent(plan.name)}&category=${encodeURIComponent(category)}`)}>Initiate Protocol <ArrowUpRight size={13} /></Button>
+    </div>
+  );
+}
+
 export default function Pricing() {
   useDocumentMeta('Pricing — Affordable Web Design & Branding in Angola | Razlo.digital', 'Transparent web design and branding pricing for businesses in Angola. Starting from $100 for brand identity and $130 for a landing page. No hidden fees.');
   const [currency, setCurrency] = useState<Currency>('USD');
@@ -133,11 +161,14 @@ export default function Pricing() {
           {category === 'Partnership' ? (
             <motion.section key="partnership" initial={{ opacity: 0, x: -40 }} animate={{ opacity: 1, x: 0 }} className="grid gap-12 border-l-4 border-[#B15D2E] py-5 pl-6 md:grid-cols-2 md:pl-10">
               <div><h2 className="font-serif text-4xl md:text-6xl">The Partner Plan</h2><p className="mt-3 text-[10px] font-bold uppercase tracking-[0.2em] text-[#B15D2E]">No upfront cost. We build together, we grow together.</p><p className="mt-6 max-w-lg text-sm leading-relaxed text-black/60 dark:text-white/50">The Partner Plan is Razlo.digital's equity-based option for founders and business owners across Angola who have a great idea but limited startup budget. We build your complete digital presence — website, brand identity, and launch content — at no upfront cost, in exchange for an agreed equity share or revenue commission. We take on two to three partner projects per quarter.</p><Button variant="primary" size="md" onClick={() => navigate('/contact?plan=Partner&category=Partnership')}>Apply for Partnership <ArrowUpRight size={14} /></Button></div>
-              <div className="space-y-5"><div className="border border-black/10 bg-white p-6 dark:border-white/10 dark:bg-noir-lowest"><h3 className="mb-4 font-medium">What we build for you</h3><ul className="space-y-2 text-xs text-black/60 dark:text-white/45">{['Full website (Professional tier equivalent)', 'Complete brand identity system', 'Launch content pack (AI media)', '6-month maintenance & consulting'].map((item) => <li key={item} className="flex gap-2"><span className="text-[#B15D2E]">→</span>{item}</li>)}</ul></div><div className="border border-black/10 bg-white p-6 dark:border-white/10 dark:bg-noir-lowest"><h3 className="mb-4 font-medium">What we ask in return</h3><ul className="space-y-2 text-xs text-black/60 dark:text-white/45">{['Equity stake: 5–15% negotiated upfront', 'OR revenue share: 8–20% of monthly revenue', 'Business legally registered in Angola'].map((item) => <li key={item} className="flex gap-2"><span className="text-[#B15D2E]">→</span>{item}</li>)}</ul></div></div>
+              <div className="space-y-5"><div className="razlo-glow-card border border-black/10 bg-white p-6 dark:border-white/10 dark:bg-noir-lowest"><h3 className="mb-4 font-medium">What we build for you</h3><ul className="space-y-2 text-xs text-black/60 dark:text-white/45">{['Full website (Professional tier equivalent)', 'Complete brand identity system', 'Launch content pack (AI media)', '6-month maintenance & consulting'].map((item) => <li key={item} className="flex gap-2"><span className="text-[#B15D2E]">→</span>{item}</li>)}</ul></div><div className="razlo-glow-card border border-black/10 bg-white p-6 dark:border-white/10 dark:bg-noir-lowest"><h3 className="mb-4 font-medium">What we ask in return</h3><ul className="space-y-2 text-xs text-black/60 dark:text-white/45">{['Equity stake: 5–15% negotiated upfront', 'OR revenue share: 8–20% of monthly revenue', 'Business legally registered in Angola'].map((item) => <li key={item} className="flex gap-2"><span className="text-[#B15D2E]">→</span>{item}</li>)}</ul></div></div>
             </motion.section>
           ) : (
-            <motion.div key={category} className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
-              {PRICING_DATA[category].map((plan) => <PlanCard key={plan.name} plan={plan} currency={currency} category={category} />)}
+            <motion.div key={category}>
+              <SwipeStack
+                items={PRICING_DATA[category].map((plan): SwipeStackItem => ({ id: plan.name, eyebrow: plan.isFeatured ? plan.badgeLabel ?? 'Featured' : 'Plan', title: plan.name, description: plan.note, details: plan.features }))}
+                renderCard={(item) => <PricingStackCard item={item} currency={currency} category={category} plans={PRICING_DATA[category]} />}
+              />
             </motion.div>
           )}
         </AnimatePresence>
