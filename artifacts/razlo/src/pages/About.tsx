@@ -1,127 +1,96 @@
-import { useEffect, useRef } from 'react';
-import { Activity, ArrowDown, Cpu, Layers } from 'lucide-react';
-import { motion, useInView, useScroll, useTransform } from 'motion/react';
+import { motion } from 'motion/react';
+import { ArrowUpRight, Cpu, Layers3, Orbit } from 'lucide-react';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
 import SmoothImage from '../components/SmoothImage';
+import Button from '../components/ui/razlo-button';
 import { useDocumentMeta } from '../lib/useDocumentMeta';
 
 const FOUNDER_IMAGE = 'https://res.cloudinary.com/dv9jpkgrs/image/upload/v1775924519/keep_the_image_202604111713_jkcq2i.jpg';
 const INSPIRATION_IMAGE = 'https://res.cloudinary.com/dv9jpkgrs/image/upload/v1775924514/A_high-end_editorial_202604111718_rfhgga.jpg';
-const STACK = ['React 19', 'GSAP / Motion', 'Stable Diffusion XL', 'Figma Arch', 'Three.js', 'Node / Supabase', 'Premiere Pro', 'After Effects'];
 
-const PROCESS = [
-  { title: 'Discovery & Planning', description: 'Before we touch a single design element, we study your brand goals. Every project starts with a thorough review of where you are now and where you want to go.', icon: Layers },
-  { title: 'AI-Powered Design', description: 'We use AI tools and generative design to push your visuals further than traditional design can reach. We test and refine ideas quickly to find the best result.', icon: Cpu },
-  { title: 'Development & Delivery', description: "Clean code, smooth animations, and a fast-loading website. We don't just make it look good — we make sure it performs well for every visitor.", icon: Activity },
+const PRINCIPLES = [
+  { number: '01', title: 'Make it unmistakable.', copy: 'A brand should be recognizable before its logo comes into view.', icon: Orbit },
+  { number: '02', title: 'Build for the real world.', copy: 'The work needs to feel sharp, move smoothly, and earn its place in a customer’s day.', icon: Layers3 },
+  { number: '03', title: 'Use tools with intent.', copy: 'AI expands the studio. It never replaces taste, direction, or accountability.', icon: Cpu },
 ];
 
-function FounderSection() {
-  const ref = useRef<HTMLDivElement>(null);
-  const { scrollYProgress } = useScroll({ target: ref, offset: ['start end', 'end start'] });
-  const imageY = useTransform(scrollYProgress, [0, 1], [40, -40]);
-
-  return (
-    <section ref={ref} className="grid min-h-screen grid-cols-1 bg-[#F5F3EF] dark:bg-noir-surface md:grid-cols-2">
-      <div className="flex flex-col justify-center px-5 py-20 md:px-14 lg:px-24">
-        <motion.div
-          initial={{ opacity: 0, x: -60 }}
-          whileInView={{ opacity: 1, x: 0 }}
-          viewport={{ once: true, amount: 0.25 }}
-          transition={{ duration: 1, ease: [0.16, 1, 0.3, 1] }}
-        >
-          <p className="mb-6 text-[10px] font-bold uppercase tracking-[0.25em] text-black/30 dark:text-white/30">[ The Founder ]</p>
-          <h2 className="font-serif text-5xl leading-[0.9] tracking-tight text-[#B15D2E] md:text-7xl">Rafael<br />Bulezi</h2>
-          <p className="mt-5 text-[10px] font-bold uppercase tracking-[0.28em] text-[#B15D2E] dark:text-[#FFB692]">Web Developer & AI Creative Director</p>
-          <p className="mt-8 max-w-md text-base leading-relaxed text-black/60 dark:text-white/50">
-            Rafael Bulezi is a web developer and AI creative director based in Luanda, Angola, and the founder of Razlo.digital. He combines modern web development with AI-generated design to build digital experiences that are both functional and visually impressive.
-          </p>
-          <div className="mt-10 flex items-center gap-4 text-[10px] tracking-[0.2em] text-black/35 dark:text-white/25">
-            <span className="h-px w-8 bg-black/15 dark:bg-white/15" /> EST. 2024
-          </div>
-        </motion.div>
-      </div>
-      <div className="relative min-h-[70vh] overflow-hidden bg-[#E8E5DD] dark:bg-noir-lowest md:min-h-screen">
-        <motion.div style={{ y: imageY }} className="absolute inset-[-8%]">
-          <SmoothImage src={FOUNDER_IMAGE} alt="Rafael Bulezi, founder of Razlo Digital Studio" className="h-full w-full object-cover object-top" containerClassName="h-full w-full" loading="eager" />
-        </motion.div>
-        <div className="absolute inset-0 bg-gradient-to-t from-black/35 via-transparent to-transparent" />
-        <span className="absolute bottom-5 right-5 bg-white px-2 py-1 text-[9px] tracking-[0.15em] text-black">IMG_01.RAW</span>
-      </div>
-    </section>
-  );
-}
-
-function ProcessSection() {
-  return (
-    <section className="bg-[#0E0E0E] px-5 py-28 text-white md:px-10">
-      <div className="mx-auto mb-20 max-w-7xl text-center">
-        <p className="mb-5 text-[10px] uppercase tracking-[0.25em] text-white/35">[ How we work ]</p>
-        <h2 className="font-serif text-4xl md:text-6xl">Our Process</h2>
-      </div>
-      <div className="mx-auto flex max-w-4xl flex-col gap-10">
-        {PROCESS.map(({ title, description, icon: Icon }, index) => (
-          <motion.div
-            key={title}
-            initial={{ opacity: 0, x: -65 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true, amount: 0.2 }}
-            transition={{ duration: 0.8, delay: index * 0.12, ease: [0.16, 1, 0.3, 1] }}
-            className="sticky top-28 flex flex-col overflow-hidden rounded-sm border border-white/10 bg-[#181818] md:flex-row"
-          >
-            <div className="flex min-h-32 items-center justify-center border-b border-white/10 bg-white/5 p-8 md:w-1/3 md:border-b-0 md:border-r">
-              <Icon className="h-12 w-12 text-[#FFB692]" strokeWidth={1} />
-            </div>
-            <div className="flex flex-1 flex-col justify-between gap-8 p-8 md:p-12">
-              <div>
-                <span className="mb-4 block text-[10px] tracking-[0.2em] text-white/25">PROTOCOL_0{index + 1}</span>
-                <h3 className="mb-4 font-serif text-2xl text-white/90 md:text-3xl">{title}</h3>
-                <p className="text-sm leading-relaxed text-white/50 md:text-base">{description}</p>
-              </div>
-              <ArrowDown className="self-end text-[#FFB692]" size={18} />
-            </div>
-          </motion.div>
-        ))}
-      </div>
-    </section>
-  );
-}
-
-function StackSection() {
-  const ref = useRef<HTMLDivElement>(null);
-  const inView = useInView(ref, { once: true });
-  return (
-    <section className="bg-[#E8E5DD] px-5 py-28 text-black dark:bg-noir-lowest dark:text-white md:px-10">
-      <div className="mx-auto max-w-4xl">
-        <div className="mb-8 flex items-center justify-between border-b border-black/10 pb-6 dark:border-white/10">
-          <p className="text-[10px] uppercase tracking-[0.25em] text-black/40 dark:text-white/30">[ Our Tools ]</p>
-          <span className="flex items-center gap-2 text-[10px] uppercase tracking-[0.15em] text-emerald-600"><i className="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-500" /> Live Feed</span>
-        </div>
-        <div ref={ref} className="min-h-24 font-mono text-xl font-bold uppercase tracking-tight md:text-4xl">
-          {inView && STACK.map((item, index) => <motion.span key={item} initial={{ opacity: 0, x: -18 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: index * 0.08 }} className="mr-3 inline-block">{`[${item}]`}</motion.span>)}
-        </div>
-      </div>
-    </section>
-  );
-}
-
 export default function About() {
-  useDocumentMeta('About Razlo.digital — Rafael Bulezi, Web Developer & AI Director, Luanda', 'Meet Rafael Bulezi, the founder of Razlo.digital. A web developer and AI creative director building world-class digital experiences from Luanda, Angola.');
+  useDocumentMeta('About Razlo.digital — Rafael Bulezi, Luanda', 'Razlo is an independent creative technology studio led by Rafael Bulezi in Luanda, Angola.');
+
   return (
-    <div className="min-h-screen bg-[#F5F3EF] text-black dark:bg-noir-surface dark:text-white">
+    <div className="min-h-screen bg-[#F5F3EF] text-[#0E0E0E] dark:bg-noir-surface dark:text-white">
       <Navbar />
-      <section className="flex h-[58vh] items-center justify-center px-5 pt-20">
-        <motion.p initial={{ opacity: 0, filter: 'blur(10px)' }} animate={{ opacity: 1, filter: 'blur(0px)' }} transition={{ duration: 1.4 }} className="text-center text-[10px] uppercase tracking-[0.6em] text-black/45 dark:text-white/35">Our Story / The Architect</motion.p>
-      </section>
-      <FounderSection />
-      <ProcessSection />
-      <section className="overflow-hidden bg-[#F5F3EF] px-5 py-28 dark:bg-noir-surface md:px-10">
-        <motion.div initial={{ opacity: 0, x: -70 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true }} transition={{ duration: 1 }} className="mx-auto grid max-w-6xl items-center gap-12 md:grid-cols-2">
-          <div className="border-l-2 border-black/10 pl-6 dark:border-white/10"><p className="mb-4 text-[10px] font-bold uppercase tracking-[0.25em] text-black/35 dark:text-white/30">What most agencies do</p><h2 className="text-3xl text-black/70 dark:text-white/70">Compete on<br /><strong>Output Volume.</strong></h2><p className="mt-4 max-w-sm text-sm leading-relaxed text-black/50 dark:text-white/40">More posts, more deliverables, faster turnaround. A race to produce as much content as possible.</p></div>
-          <div><p className="mb-4 text-[10px] font-bold uppercase tracking-[0.25em] text-[#B15D2E]">The Razlo Studio Approach</p><h2 className="font-serif text-4xl leading-tight text-[#B15D2E] md:text-6xl">We focus on:<br /><em>Visual Quality.</em></h2><p className="mt-6 max-w-md text-sm leading-relaxed text-black/55 dark:text-white/45">The brands that win in Africa over the next decade will not be the loudest — they will be the most visually consistent and professional.</p></div>
-        </motion.div>
-      </section>
-      <StackSection />
+      <main>
+        <section className="px-5 pb-8 pt-32 sm:px-8 md:px-12 lg:px-16">
+          <div className="mx-auto grid max-w-[1500px] gap-10 lg:grid-cols-[.82fr_1.18fr] lg:items-end">
+            <motion.div initial={{ opacity: 0, x: -45 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.75 }}>
+              <p className="razlo-kicker mb-6">Razlo.digital / The studio</p>
+              <h1 className="font-serif text-[clamp(4.1rem,9vw,9.5rem)] leading-[0.77] tracking-[-0.07em]">
+                A SMALL<br />STUDIO WITH<br /><em className="text-[#B15D2E]">A WIDE LENS.</em>
+              </h1>
+            </motion.div>
+            <motion.div initial={{ opacity: 0, x: 45 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.75, delay: 0.12 }} className="pb-2">
+              <p className="max-w-xl text-base leading-relaxed text-black/60 dark:text-white/55 md:text-lg">
+                Razlo is an independent creative technology studio built in Luanda. We bring brand thinking, digital craft, and moving image into the same conversation.
+              </p>
+              <div className="razlo-hairline mt-8 flex items-center justify-between border-y py-4 text-[10px] font-bold uppercase tracking-[0.2em] text-black/40 dark:text-white/40">
+                <span>Est. 2024</span><span>Luanda, Angola</span><span>Independent</span>
+              </div>
+            </motion.div>
+          </div>
+        </section>
+
+        <section className="px-4 py-8 sm:px-6 md:px-8 lg:px-12">
+          <div className="mx-auto grid max-w-[1540px] overflow-hidden rounded-[2rem] bg-[#151515] text-white lg:grid-cols-[1.02fr_.98fr]">
+            <div className="relative min-h-[62vh] overflow-hidden">
+              <SmoothImage src={FOUNDER_IMAGE} alt="Rafael Bulezi, founder of Razlo" className="h-full w-full object-cover object-top" containerClassName="absolute inset-0 h-full w-full" loading="eager" />
+              <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent" />
+              <div className="absolute bottom-6 left-6 right-6 flex items-end justify-between sm:bottom-8 sm:left-8 sm:right-8">
+                <div><p className="text-[9px] font-bold uppercase tracking-[0.25em] text-[#FFB692]">Founder / creative director</p><p className="mt-2 font-serif text-3xl">Rafael Bulezi</p></div>
+                <span className="razlo-glass-control rounded-full px-3 py-2 text-[9px] uppercase tracking-[0.18em] text-white/80">Portrait 01</span>
+              </div>
+            </div>
+            <div className="flex flex-col justify-between p-7 sm:p-10 lg:p-14">
+              <div>
+                <p className="mb-7 text-[10px] font-bold uppercase tracking-[0.28em] text-[#FFB692]">The person behind the practice</p>
+                <h2 className="font-serif text-4xl leading-[0.92] tracking-tight sm:text-5xl">Technology is only interesting when it gives an idea more <em className="text-[#FFB692]">presence.</em></h2>
+                <p className="mt-8 max-w-lg text-sm leading-relaxed text-white/58 sm:text-base">
+                  Rafael is a web developer and AI creative director. His practice bridges modern interface design with image-making, building work that is as usable as it is memorable.
+                </p>
+              </div>
+              <div className="mt-12 flex flex-wrap items-center justify-between gap-4 border-t border-white/10 pt-6">
+                <span className="text-[10px] uppercase tracking-[0.2em] text-white/40">Web · identity · AI media</span>
+                <Button variant="outline" size="sm" to="/contact" className="border-white/35 text-white">Work with us <ArrowUpRight size={13} /></Button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section className="bg-[#0D0D0D] px-5 py-24 text-white sm:px-8 md:px-12 lg:px-16">
+          <div className="mx-auto max-w-[1500px]">
+            <div className="mb-14 grid gap-7 md:grid-cols-2 md:items-end">
+              <div><p className="razlo-kicker mb-5 !text-[#FFB692]">Our point of view</p><h2 className="max-w-xl font-serif text-5xl leading-[0.86] tracking-tight md:text-7xl">Less noise.<br /><em className="text-[#FFB692]">More signal.</em></h2></div>
+              <p className="max-w-md text-sm leading-relaxed text-white/55 md:justify-self-end">We do not chase a style of the week. Every engagement is an exercise in choosing the right tension, then carrying it through every detail.</p>
+            </div>
+            <div className="grid gap-px overflow-hidden rounded-[1.5rem] border border-white/10 bg-white/10 md:grid-cols-3">
+              {PRINCIPLES.map(({ number, title, copy, icon: Icon }, index) => (
+                <motion.article key={number} initial={{ opacity: 0, y: 35 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.25 }} transition={{ duration: 0.55, delay: index * 0.09 }} className="min-h-[300px] bg-[#151515] p-7 sm:p-8">
+                  <div className="flex items-center justify-between"><span className="text-[10px] font-bold tracking-[0.2em] text-white/35">{number}</span><Icon size={20} className="text-[#FFB692]" strokeWidth={1.2} /></div>
+                  <div className="mt-20"><h3 className="font-serif text-3xl leading-none">{title}</h3><p className="mt-5 text-sm leading-relaxed text-white/50">{copy}</p></div>
+                </motion.article>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        <section className="px-4 py-20 sm:px-6 md:px-8 lg:px-12">
+          <div className="mx-auto grid max-w-[1540px] overflow-hidden rounded-[2rem] border border-black/10 bg-[#EAE6DE] dark:border-white/10 dark:bg-noir-lowest lg:grid-cols-[.75fr_1.25fr]">
+            <div className="p-8 sm:p-10 lg:p-14"><p className="razlo-kicker mb-6">From Luanda, outward</p><h2 className="font-serif text-5xl leading-[0.84] tracking-tight md:text-6xl">We believe local perspective creates global <em className="text-[#B15D2E]">edge.</em></h2><p className="mt-7 max-w-md text-sm leading-relaxed text-black/55 dark:text-white/55">The next generation of African brands should not need to imitate anyone to look world-class. They need a visual language that is precise, confident, and their own.</p></div>
+            <div className="relative min-h-[390px] overflow-hidden"><SmoothImage src={INSPIRATION_IMAGE} alt="Razlo studio visual inspiration" className="h-full w-full object-cover" containerClassName="absolute inset-0 h-full w-full" /><div className="absolute inset-0 bg-gradient-to-l from-transparent to-black/18" /></div>
+          </div>
+        </section>
+      </main>
       <Footer />
     </div>
   );

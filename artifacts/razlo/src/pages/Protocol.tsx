@@ -15,32 +15,40 @@ const PHASES: SwipeStackItem[] = [
 ];
 
 export default function Protocol() {
-  useDocumentMeta('Protocol — Razlo Digital Studio', 'Understand how Razlo Digital Studio works — our process, phases, and what you can expect.');
+  useDocumentMeta('Protocol — Razlo Digital Studio', 'A clear five-phase process for creating focused and distinctive digital work.');
   return (
-    <div className="min-h-screen bg-[#F5F3EF] text-[#0E0E0E] dark:bg-noir-surface dark:text-white">
+    <div className="min-h-screen bg-[#0C0C0C] text-white">
       <Navbar />
       <main>
-        <section className="mx-auto max-w-7xl px-5 pb-12 pt-32 md:px-8 md:pb-20">
-          <motion.p initial={{ opacity: 0, x: -35 }} animate={{ opacity: 1, x: 0 }} className="razlo-kicker mb-5">Razlo.digital / Process</motion.p>
-          <div className="flex flex-col justify-between gap-8 md:flex-row md:items-end">
-            <motion.h1 initial={{ opacity: 0, x: -50 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.1 }} className="font-serif text-6xl leading-[0.86] tracking-tight md:text-8xl">The<br /><em className="text-[#B15D2E]">Protocol.</em></motion.h1>
-            <Button variant="copper" size="lg" to="/contact">Start a Project <ArrowRight size={16} /></Button>
+        <section className="px-4 pb-8 pt-24 sm:px-6 sm:pt-28 md:px-8 lg:px-12">
+          <div className="mx-auto overflow-hidden rounded-[2rem] border border-white/10 bg-[radial-gradient(circle_at_80%_10%,rgba(177,93,46,0.32),transparent_30%),linear-gradient(135deg,#1a1715,#101010_68%)] px-7 py-16 sm:px-10 sm:py-20 lg:max-w-[1540px] lg:px-16 lg:py-24">
+            <div className="grid gap-10 lg:grid-cols-[1fr_.62fr] lg:items-end">
+              <motion.div initial={{ opacity: 0, x: -44 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.72 }}>
+                <p className="mb-6 text-[10px] font-bold uppercase tracking-[0.3em] text-[#FFB692]">Razlo.digital / The protocol</p>
+                <h1 className="font-serif text-[clamp(4.3rem,10vw,10rem)] leading-[0.75] tracking-[-0.07em]">A CLEAR<br />PATH TO<br /><em className="text-[#FFB692]">DISTINCT.</em></h1>
+              </motion.div>
+              <motion.div initial={{ opacity: 0, x: 44 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.72, delay: 0.12 }} className="lg:pb-2">
+                <p className="max-w-md text-sm leading-relaxed text-white/60 sm:text-base">Good work has rhythm. Five deliberate phases make the process transparent, focused, and easy to move through together.</p>
+                <Button variant="copper" size="md" to="/contact" className="mt-7">Start a project <ArrowRight size={15} /></Button>
+              </motion.div>
+            </div>
           </div>
-          <p className="mt-8 max-w-2xl text-sm leading-relaxed text-black/55 dark:text-white/50 md:text-base">Every great digital product starts with clarity. Our protocol eliminates guesswork, sets expectations, and creates the conditions for exceptional work.</p>
         </section>
 
-        <section className="mx-auto max-w-7xl px-5 pb-28 md:px-8">
-          <div className="razlo-hairline mb-7 flex items-center justify-between border-y py-4 text-[10px] uppercase tracking-[0.22em] text-black/35 dark:text-white/30">
-            <span>Five phases / one focused outcome</span>
-            <span className="hidden sm:block">Grab the top card</span>
+        <section className="px-4 pb-24 pt-8 sm:px-6 md:px-8 lg:px-12">
+          <div className="mx-auto max-w-[1080px]">
+            <div className="mb-6 flex items-center justify-between text-[10px] font-bold uppercase tracking-[0.22em] text-white/40">
+              <span>01–05 / Studio stages</span><span className="hidden sm:block">Swipe or use controls</span>
+            </div>
+            <SwipeStack items={PHASES} dark />
           </div>
-          <SwipeStack items={PHASES} />
         </section>
 
-        <section className="bg-[#0E0E0E] px-5 py-24 text-center dark:bg-noir-lowest md:px-8">
-          <h2 className="font-serif text-4xl text-white md:text-5xl">Ready to start?</h2>
-          <p className="mx-auto mb-9 mt-5 max-w-lg text-sm text-white/50">Tell us about your project. Discovery calls are always free.</p>
-          <div className="flex flex-wrap justify-center gap-4"><Button variant="copper" size="lg" to="/contact">Book a Discovery Call <ArrowRight size={16} /></Button><Button variant="outline" size="lg" href="https://wa.me/244926183068">WhatsApp Us</Button></div>
+        <section className="border-y border-white/10 px-5 py-20 text-center sm:px-8">
+          <p className="mb-5 text-[10px] font-bold uppercase tracking-[0.28em] text-[#FFB692]">Your first step</p>
+          <h2 className="font-serif text-5xl leading-[0.9] tracking-tight md:text-7xl">Start with a<br /><em className="text-[#FFB692]">real conversation.</em></h2>
+          <p className="mx-auto mb-8 mt-6 max-w-lg text-sm leading-relaxed text-white/55">Tell us where you are and where the work needs to go. Discovery calls are always free.</p>
+          <Button variant="copper" size="lg" to="/contact">Book a discovery call <ArrowRight size={16} /></Button>
         </section>
       </main>
       <Footer />

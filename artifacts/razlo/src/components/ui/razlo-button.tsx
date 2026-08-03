@@ -40,9 +40,9 @@ const Button: React.FC<ButtonProps> = ({
     ghost:
       'bg-transparent text-[#0E0E0E] dark:text-white hover:bg-[#0E0E0E]/5 dark:hover:bg-white/5 focus-visible:ring-[#0E0E0E]',
     copper:
-      'bg-gradient-to-r from-[#FFB692] to-[#B15D2E] text-white hover:opacity-90 focus-visible:ring-[#B15D2E]',
+      'razlo-glass-control border-[#FFD1B8]/60 bg-[linear-gradient(135deg,rgba(255,182,146,0.75),rgba(177,93,46,0.88))] text-white hover:brightness-110 focus-visible:ring-[#B15D2E]',
     outline:
-      'border border-[#B15D2E] text-[#B15D2E] dark:text-[#FFB692] dark:border-[#FFB692] bg-transparent hover:bg-[#B15D2E]/10 focus-visible:ring-[#B15D2E]',
+      'razlo-glass-control border-[#B15D2E]/50 text-[#8F431B] dark:text-[#FFE0D0] dark:border-[#FFB692]/60 bg-white/10 hover:bg-white/20 focus-visible:ring-[#B15D2E]',
   };
 
   const sizes: Record<string, string> = {

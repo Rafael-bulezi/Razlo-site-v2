@@ -20,7 +20,7 @@ interface SwipeStackProps {
   renderCard?: (item: SwipeStackItem, isActive: boolean) => ReactNode;
 }
 
-const SWIPE_DISTANCE = 90;
+const SWIPE_DISTANCE = 54;
 
 export default function SwipeStack({ items, className, dark = false, renderCard }: SwipeStackProps) {
   const [activeIndex, setActiveIndex] = useState(0);
@@ -44,21 +44,22 @@ export default function SwipeStack({ items, className, dark = false, renderCard 
         <AnimatePresence initial={false} mode="popLayout" custom={direction}>
           <motion.div
             key={active.id}
-            initial={{ opacity: 0, x: direction * 110, rotate: direction * 2 }}
+            initial={{ opacity: 0, x: direction * 72, rotate: direction * 1.25 }}
             animate={{ opacity: 1, x: 0, rotate: 0 }}
-            exit={{ opacity: 0, x: direction * -140, rotate: direction * -4, transition: { duration: 0.26, ease: 'easeIn' } }}
-            transition={{ type: 'spring', stiffness: 300, damping: 30 }}
+            exit={{ opacity: 0, x: direction * -92, rotate: direction * -1.8, transition: { duration: 0.16, ease: 'easeIn' } }}
+            transition={{ type: 'spring', stiffness: 460, damping: 34, mass: 0.65 }}
             drag="x"
-            dragConstraints={{ left: -220, right: 220 }}
-            dragElastic={0.72}
+            dragConstraints={{ left: -160, right: 160 }}
+            dragElastic={0.52}
             onDragEnd={handleDragEnd}
             whileDrag={{ cursor: 'grabbing', rotate: direction * -1.5 }}
             className={cn(
               'razlo-glow-card is-active absolute inset-x-0 top-0 min-h-[390px] cursor-grab rounded-[1.5rem] border p-7 sm:p-10',
-              dark ? 'razlo-glow-card--dark bg-[#171717] text-white' : 'bg-[#F7F5F0] text-[#0E0E0E]',
+              dark ? 'razlo-glow-card--dark text-white' : 'bg-white/55 text-[#0E0E0E]',
             )}
             style={{ touchAction: 'pan-y' }}
           >
+            <span className="razlo-glass-topline" />
             {renderCard ? renderCard(active, true) : (
                 <div className="flex h-full min-h-[335px] flex-col justify-between">
                   <div>
