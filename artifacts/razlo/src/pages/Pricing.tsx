@@ -7,6 +7,7 @@ import Footer from '../components/Footer';
 import Button from '../components/ui/razlo-button';
 import SwipeStack, { SwipeStackItem } from '../components/SwipeStack';
 import { useDocumentMeta } from '../lib/useDocumentMeta';
+import { useTheme } from '../contexts/ThemeContext';
 import { cn } from '../lib/utils';
 
 type Currency = 'USD' | 'AOA';
@@ -131,11 +132,12 @@ export default function Pricing() {
   const [currency, setCurrency] = useState<Currency>('USD');
   const [category, setCategory] = useState<PricingCategory>('Web');
   const navigate = useNavigate();
+  const { theme } = useTheme();
 
   return (
     <div className="min-h-screen bg-[#F5F3EF] text-black dark:bg-noir-surface dark:text-white">
       <Navbar />
-      <main className="mx-auto max-w-7xl px-5 pb-28 pt-32 md:px-8">
+      <main className="mx-auto max-w-[1500px] px-5 pb-28 pt-32 md:px-12 lg:px-20">
         <div className="mb-20 max-w-4xl">
           <motion.p initial={{ opacity: 0, x: -40 }} animate={{ opacity: 1, x: 0 }} className="razlo-kicker mb-5">Razlo.digital / Investment</motion.p>
           <motion.h1 initial={{ opacity: 0, x: -55 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.1 }} className="font-serif text-5xl leading-[0.92] tracking-tight md:text-8xl">Simple,<br /><em className="text-[#B15D2E]">Transparent</em><br />Pricing.</motion.h1>
@@ -164,11 +166,19 @@ export default function Pricing() {
               <div className="space-y-5"><div className="razlo-glow-card border border-black/10 bg-white p-6 dark:border-white/10 dark:bg-noir-lowest"><h3 className="mb-4 font-medium">What we build for you</h3><ul className="space-y-2 text-xs text-black/60 dark:text-white/45">{['Full website (Professional tier equivalent)', 'Complete brand identity system', 'Launch content pack (AI media)', '6-month maintenance & consulting'].map((item) => <li key={item} className="flex gap-2"><span className="text-[#B15D2E]">→</span>{item}</li>)}</ul></div><div className="razlo-glow-card border border-black/10 bg-white p-6 dark:border-white/10 dark:bg-noir-lowest"><h3 className="mb-4 font-medium">What we ask in return</h3><ul className="space-y-2 text-xs text-black/60 dark:text-white/45">{['Equity stake: 5–15% negotiated upfront', 'OR revenue share: 8–20% of monthly revenue', 'Business legally registered in Angola'].map((item) => <li key={item} className="flex gap-2"><span className="text-[#B15D2E]">→</span>{item}</li>)}</ul></div></div>
             </motion.section>
           ) : (
-            <motion.div key={category}>
-              <SwipeStack
-                items={PRICING_DATA[category].map((plan): SwipeStackItem => ({ id: plan.name, eyebrow: plan.isFeatured ? plan.badgeLabel ?? 'Featured' : 'Plan', title: plan.name, description: plan.note, details: plan.features }))}
-                renderCard={(item) => <PricingStackCard item={item} currency={currency} category={category} plans={PRICING_DATA[category]} />}
-              />
+            <motion.div key={category} className="w-full">
+              <div className="block lg:hidden">
+                <SwipeStack
+                  dark={theme === 'dark'}
+                  items={PRICING_DATA[category].map((plan): SwipeStackItem => ({ id: plan.name, eyebrow: plan.isFeatured ? plan.badgeLabel ?? 'Featured' : 'Plan', title: plan.name, description: plan.note, details: plan.features }))}
+                  renderCard={(item) => <PricingStackCard item={item} currency={currency} category={category} plans={PRICING_DATA[category]} />}
+                />
+              </div>
+              <div className="hidden lg:grid grid-cols-4 gap-6">
+                {PRICING_DATA[category].map((plan) => (
+                  <PlanCard key={plan.name} plan={plan} currency={currency} category={category} />
+                ))}
+              </div>
             </motion.div>
           )}
         </AnimatePresence>

@@ -56,12 +56,12 @@ export default function Hero() {
               >
                 01 — Digital presence, with a point of view
               </motion.p>
-              <div className="overflow-hidden">
+              <div className="overflow-visible pb-2">
                 <motion.h1
                   initial={{ y: '110%' }}
                   animate={{ y: 0 }}
                   transition={{ duration: 1, delay: 0.5, ease: [0.16, 1, 0.3, 1] }}
-                  className="max-w-5xl font-serif text-[clamp(3.55rem,9.7vw,10.5rem)] leading-[0.78] tracking-[-0.065em]"
+                  className="max-w-5xl font-serif text-[clamp(3.55rem,9.7vw,10.5rem)] leading-[0.85] tracking-[-0.04em]"
                 >
                   BUILT TO<br /><em className="text-[#FFB692]">BE FELT.</em>
                 </motion.h1>

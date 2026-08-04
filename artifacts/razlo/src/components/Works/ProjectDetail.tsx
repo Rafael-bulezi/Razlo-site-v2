@@ -26,16 +26,10 @@ const ProjectDetail: React.FC<ProjectDetailProps> = ({
   hasPrev,
   hasNext,
 }) => {
-  const mouseX = useMotionValue(0);
-  const mouseY = useMotionValue(0);
-  const rotateX = useTransform(mouseY, [-200, 200], [4, -4]);
-  const rotateY = useTransform(mouseX, [-200, 200], [-4, 4]);
-
   useEffect(() => {
     document.body.style.overflow = 'hidden';
     const handleKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose();
-      // Bug fix: Correct arrow key navigation (left=prev, right=next)
       if (e.key === 'ArrowLeft' && hasPrev) onPrev();
       if (e.key === 'ArrowRight' && hasNext) onNext();
     };
@@ -46,156 +40,146 @@ const ProjectDetail: React.FC<ProjectDetailProps> = ({
     };
   }, [onClose, onPrev, onNext, hasPrev, hasNext]);
 
-  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
-    const rect = e.currentTarget.getBoundingClientRect();
-    mouseX.set(e.clientX - rect.left - rect.width / 2);
-    mouseY.set(e.clientY - rect.top - rect.height / 2);
-  };
-
   const hasVideo = !!project.videoUrl;
   const isYT = hasVideo && isYouTubeUrl(project.videoUrl!);
   const hasGallery = !!project.gallery?.length;
 
   return (
     <motion.div
-      className="fixed inset-0 z-[800] flex items-end md:items-center justify-center bg-black/70 backdrop-blur-sm p-0 md:p-6"
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      exit={{ opacity: 0 }}
-      onClick={onClose}
+      className="fixed inset-0 z-[1000] flex flex-col md:flex-row bg-[#F5F3EF] dark:bg-[#0E0E0E]"
+      initial={{ opacity: 0, y: 20 }}
+      animate={{ opacity: 1, y: 0 }}
+      exit={{ opacity: 0, y: 20 }}
+      transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
     >
-      <motion.div
-        className="relative w-full md:max-w-4xl max-h-[95vh] md:max-h-[90vh] overflow-y-auto bg-[#F5F3EF] dark:bg-noir-surface rounded-t-3xl md:rounded-3xl shadow-2xl"
-        initial={{ y: '100%', opacity: 0 }}
-        animate={{ y: 0, opacity: 1 }}
-        exit={{ y: '100%', opacity: 0 }}
-        transition={{ type: 'spring', damping: 28, stiffness: 300 }}
-        onClick={(e) => e.stopPropagation()}
-        onMouseMove={handleMouseMove}
-      >
-        <button
-          onClick={onClose}
-          className="razlo-glass-control absolute bottom-4 right-4 z-20 flex h-11 items-center gap-2 rounded-full px-4 text-[10px] font-bold uppercase tracking-[0.16em] text-[#0E0E0E] transition dark:text-white md:bottom-6 md:right-6"
-          aria-label="Close"
-        >
-          Close <X size={15} />
-        </button>
-
-        {/* Media section */}
-        <div className="w-full">
+      {/* Media Area - takes up full height on desktop, top portion on mobile */}
+      <div className="relative w-full h-[55vh] md:h-full md:w-[65%] lg:w-[70%] bg-[#0A0A0A] flex flex-col">
+        <div className="flex-1 w-full h-full relative overflow-hidden">
           {hasVideo ? (
             isYT ? (
               <YouTubeEmbed
                 url={project.videoUrl!}
                 title={project.title}
-                className="rounded-t-3xl md:rounded-t-3xl overflow-hidden"
+                className="w-full h-full"
               />
             ) : (
               <CustomVideo
                 src={project.videoUrl!}
                 poster={project.image}
-                className="rounded-t-3xl aspect-video"
+                className="w-full h-full object-cover"
               />
             )
           ) : hasGallery ? (
             <MediaCarousel
               images={project.gallery!}
-              className="rounded-t-3xl aspect-video"
+              className="w-full h-full rounded-none"
             />
           ) : (
-            <div className="relative aspect-video rounded-t-3xl overflow-hidden">
-              <img
-                src={project.image}
-                alt={project.title}
-                className="w-full h-full object-cover"
-              />
-            </div>
+            <img
+              src={project.image}
+              alt={project.title}
+              className="w-full h-full object-cover"
+            />
           )}
         </div>
+      </div>
 
-        {/* Content */}
-        <div className="p-6 pb-24 md:p-8 md:pb-8">
-          {/* Category + Year */}
-          <div className="flex items-center gap-3 mb-4">
-            <span className="text-[0.65rem] font-medium tracking-[0.2em] uppercase text-[#B15D2E] dark:text-[#FFB692]">
-              {project.category}
-            </span>
-            <span className="text-[#0E0E0E]/20 dark:text-white/20">·</span>
-            <span className="text-xs text-[#0E0E0E]/40 dark:text-white/40">{project.year}</span>
-          </div>
-
-          {/* Title */}
-          <h2 className="font-serif text-3xl md:text-4xl text-[#0E0E0E] dark:text-white capitalize mb-5">
-            {project.title}
-          </h2>
-
-          {/* Description */}
-          <p className="text-[#0E0E0E]/65 dark:text-white/65 text-sm md:text-base leading-relaxed mb-8">
-            {project.description}
-          </p>
-
-          {/* Tech stack */}
-          <div className="mb-8">
-            <h4 className="text-xs font-semibold tracking-widest uppercase text-[#0E0E0E]/35 dark:text-white/35 mb-3">
-              Stack
-            </h4>
-            <div className="flex flex-wrap gap-2">
-              {project.techStack.map((tech) => (
-                <span
-                  key={tech}
-                  className="text-xs px-3 py-1.5 rounded-full border border-[#0E0E0E]/12 dark:border-white/12 text-[#0E0E0E]/60 dark:text-white/60"
-                >
-                  {tech}
-                </span>
-              ))}
+      {/* Content Area */}
+      <div className="relative w-full h-[45vh] md:h-full md:w-[35%] lg:w-[30%] flex flex-col bg-[#F5F3EF] dark:bg-noir-surface shadow-[-20px_0_40px_rgba(0,0,0,0.05)] dark:shadow-[-20px_0_40px_rgba(0,0,0,0.3)]">
+        {/* Scrollable text content */}
+        <div className="flex-1 overflow-y-auto px-6 py-8 md:p-10 lg:p-12 pb-32 hide-scrollbar">
+          <div className="flex flex-col gap-6">
+            <div className="flex items-center gap-3">
+              <span className="text-[0.65rem] font-bold tracking-[0.25em] uppercase text-[#B15D2E] dark:text-[#FFB692]">
+                {project.category}
+              </span>
+              <span className="text-black/20 dark:text-white/20">·</span>
+              <span className="text-xs font-medium text-black/40 dark:text-white/40 tracking-wider">
+                {project.year}
+              </span>
             </div>
-          </div>
 
-          {/* Gallery (if video project, show stills; if web project, shown as carousel above) */}
-          {hasGallery && hasVideo && (
-            <div className="mb-8">
-              <h4 className="text-xs font-semibold tracking-widest uppercase text-[#0E0E0E]/35 dark:text-white/35 mb-4">
-                Gallery
+            <h2 className="font-serif text-4xl lg:text-5xl leading-[0.9] text-black dark:text-white capitalize tracking-tight">
+              {project.title}
+            </h2>
+
+            <p className="text-black/70 dark:text-white/70 text-sm leading-relaxed mt-2">
+              {project.description}
+            </p>
+
+            <div className="mt-4">
+              <h4 className="text-[0.65rem] font-bold tracking-[0.2em] uppercase text-black/40 dark:text-white/40 mb-3">
+                Stack
               </h4>
-              <MediaGallery images={project.gallery!} />
+              <div className="flex flex-wrap gap-2">
+                {project.techStack.map((tech) => (
+                  <span
+                    key={tech}
+                    className="text-[0.65rem] font-medium tracking-wider px-3 py-1.5 rounded-full border border-black/10 dark:border-white/10 text-black/60 dark:text-white/60 uppercase"
+                  >
+                    {tech}
+                  </span>
+                ))}
+              </div>
             </div>
-          )}
 
-          {/* Live link */}
-          {project.liveSiteUrl && (
-            <a
-              href={project.liveSiteUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 text-sm font-medium text-[#B15D2E] dark:text-[#FFB692] hover:underline mb-6"
-            >
-              Visit Live Site <ExternalLink size={13} />
-            </a>
-          )}
+            {hasGallery && hasVideo && (
+              <div className="mt-6">
+                <h4 className="text-[0.65rem] font-bold tracking-[0.2em] uppercase text-black/40 dark:text-white/40 mb-4">
+                  Stills
+                </h4>
+                <MediaGallery images={project.gallery!} />
+              </div>
+            )}
 
-          {/* Prev / Next navigation — Bug fix: ChevronLeft = prev, ChevronRight = next */}
-          <div className="flex items-center justify-between pt-6 border-t border-[#0E0E0E]/8 dark:border-white/8">
+            {project.liveSiteUrl && (
+              <a
+                href={project.liveSiteUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mt-4 inline-flex items-center gap-2 text-xs font-bold tracking-widest uppercase text-[#B15D2E] dark:text-[#FFB692] hover:text-black dark:hover:text-white transition-colors"
+              >
+                Visit Site <ExternalLink size={14} />
+              </a>
+            )}
+          </div>
+        </div>
+
+        {/* Floating Control Cluster at bottom */}
+        <div className="absolute bottom-6 left-0 right-0 px-6 flex justify-center pointer-events-none">
+          <div className="razlo-glass-control rounded-full flex items-center p-1.5 gap-1 pointer-events-auto bg-white/70 dark:bg-[#121212]/70 shadow-xl">
             <button
               onClick={onPrev}
               disabled={!hasPrev}
-              className="flex items-center gap-2 text-sm font-medium text-[#0E0E0E]/50 dark:text-white/50 hover:text-[#0E0E0E] dark:hover:text-white disabled:opacity-25 disabled:cursor-not-allowed transition-colors"
+              className="flex h-10 w-12 items-center justify-center rounded-full text-black/60 hover:text-black hover:bg-black/5 disabled:opacity-30 disabled:cursor-not-allowed dark:text-white/60 dark:hover:text-white dark:hover:bg-white/5 transition-all"
               aria-label="Previous project"
             >
-              <ChevronLeft size={16} />
-              Previous
+              <ChevronLeft size={18} strokeWidth={2} />
             </button>
+
+            <div className="w-px h-6 bg-black/10 dark:bg-white/10 mx-1" />
+
+            <button
+              onClick={onClose}
+              className="flex h-10 px-5 items-center justify-center rounded-full text-[10px] font-bold tracking-[0.2em] uppercase text-black hover:bg-black/5 dark:text-white dark:hover:bg-white/5 transition-all gap-2"
+              aria-label="Close project"
+            >
+              Close <X size={14} strokeWidth={2.5} />
+            </button>
+
+            <div className="w-px h-6 bg-black/10 dark:bg-white/10 mx-1" />
+
             <button
               onClick={onNext}
               disabled={!hasNext}
-              className="flex items-center gap-2 text-sm font-medium text-[#0E0E0E]/50 dark:text-white/50 hover:text-[#0E0E0E] dark:hover:text-white disabled:opacity-25 disabled:cursor-not-allowed transition-colors"
+              className="flex h-10 w-12 items-center justify-center rounded-full text-black/60 hover:text-black hover:bg-black/5 disabled:opacity-30 disabled:cursor-not-allowed dark:text-white/60 dark:hover:text-white dark:hover:bg-white/5 transition-all"
               aria-label="Next project"
             >
-              Next
-              <ChevronRight size={16} />
+              <ChevronRight size={18} strokeWidth={2} />
             </button>
           </div>
         </div>
-      </motion.div>
+      </div>
     </motion.div>
   );
 };

@@ -25,7 +25,7 @@ export default function Works() {
   return (
     <div className="min-h-screen overflow-x-hidden bg-[#F5F3EF] text-black dark:bg-noir-surface dark:text-white">
       <Navbar />
-      <main className="mx-auto max-w-7xl px-5 pb-28 pt-32 md:px-8">
+      <main className="mx-auto max-w-[1500px] px-5 pb-28 pt-32 md:px-12 lg:px-20">
         <section className="mb-16">
           <motion.p initial={{ opacity: 0, x: -40 }} animate={{ opacity: 1, x: 0 }} className="mb-5 text-[10px] font-bold uppercase tracking-[0.3em] text-[#B15D2E]">Razlo.digital / Archive</motion.p>
           <motion.h1 initial={{ opacity: 0, x: -55 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.1 }} className="font-serif text-6xl leading-[0.86] tracking-tight md:text-8xl">Our<br /><em className="text-[#B15D2E]">Work.</em></motion.h1>
@@ -35,7 +35,7 @@ export default function Works() {
         <section className="pt-10">
           <div className="mb-5 flex items-center justify-between text-[10px] uppercase tracking-[0.2em] text-black/35 dark:text-white/25"><span>{String(filtered.length).padStart(2, '0')} selected projects</span><span>Scroll / explore</span></div>
           <AnimatePresence mode="popLayout">
-            <div className="grid grid-cols-1 gap-5 md:grid-cols-2 md:gap-7">
+            <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3 xl:gap-8">
               {filtered.map((project, index) => (
                 <motion.div key={project.id} layout initial={{ opacity: 0, x: -45 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, scale: 0.95 }} transition={{ duration: 0.65, delay: (index % 2) * 0.1, ease: [0.16, 1, 0.3, 1] }}>
                   <ProjectCard project={project} index={index} onClick={() => setSelectedProject(project)} />
