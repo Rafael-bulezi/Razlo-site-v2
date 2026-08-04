@@ -38,7 +38,7 @@ export default function Protocol() {
         <section className="px-4 pb-24 pt-8 sm:px-6 md:px-8 lg:px-12">
           <div className="mx-auto max-w-[1080px]">
             <div className="mb-6 flex items-center justify-between text-[10px] font-bold uppercase tracking-[0.22em] text-white/40">
-              <span>01–05 / Studio stages</span><span className="hidden sm:block">Swipe or use controls</span>
+              <span>01–05 / Studio stages</span><span className="hidden sm:block">Drag or use controls</span>
             </div>
             <SwipeStack items={PHASES} dark />
           </div>

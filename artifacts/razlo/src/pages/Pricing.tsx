@@ -113,12 +113,12 @@ function PricingStackCard({ item, currency, category, plans }: { item: SwipeStac
           <span className="font-mono text-[10px] tracking-[0.18em] opacity-35">{item.id}</span>
         </div>
         <div className="flex items-end justify-between gap-4">
-          <h2 className="font-serif text-4xl tracking-tight sm:text-5xl">{plan.name}</h2>
-          <p className="pb-1 text-xl font-bold tracking-tight text-[#B15D2E] dark:text-[#FFB692]">{price}</p>
+          <h2 className="font-serif text-3xl tracking-tight sm:text-4xl">{plan.name}</h2>
+          <p className="pb-1 text-lg font-bold tracking-tight text-[#B15D2E] dark:text-[#FFB692]">{price}</p>
         </div>
         <p className="mt-3 text-[10px] italic opacity-45">{plan.note}</p>
         <div className="my-5 h-px w-8 bg-[#B15D2E]/50" />
-        <div className="grid grid-cols-1 gap-x-5 gap-y-2 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-x-5 gap-y-2">
           {plan.features.map((feature) => <span key={feature} className="flex items-start gap-2 text-xs leading-snug opacity-60"><Check size={12} className="mt-0.5 shrink-0 text-[#B15D2E]" />{feature}</span>)}
         </div>
       </div>

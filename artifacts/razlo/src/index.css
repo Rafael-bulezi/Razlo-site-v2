@@ -146,9 +146,9 @@ html.lenis, html.lenis body {
 .razlo-glow-card::before {
   content: '';
   position: absolute;
-  inset: -1px;
+  inset: -2px;
   z-index: 0;
-  padding: 1px;
+  padding: 2px;
   border-radius: inherit;
   pointer-events: none;
   opacity: 0.82;
@@ -176,7 +176,7 @@ html.lenis, html.lenis body {
 .razlo-glow-card::after {
   content: '';
   position: absolute;
-  inset: 1px;
+  inset: 2px;
   z-index: 0;
   border-radius: inherit;
   pointer-events: none;
@@ -189,7 +189,7 @@ html.lenis, html.lenis body {
 .razlo-glow-card .razlo-glass-topline {
   position: absolute;
   z-index: 2;
-  top: 1px;
+  top: 2px;
   left: 18%;
   width: 64%;
   height: 1px;
