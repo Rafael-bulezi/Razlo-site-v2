@@ -7,7 +7,6 @@ import Footer from '../components/Footer';
 import Button from '../components/ui/razlo-button';
 import SwipeStack, { SwipeStackItem } from '../components/SwipeStack';
 import { useDocumentMeta } from '../lib/useDocumentMeta';
-import { useTheme } from '../contexts/ThemeContext';
 import { cn } from '../lib/utils';
 
 type Currency = 'USD' | 'AOA';
@@ -132,7 +131,6 @@ export default function Pricing() {
   const [currency, setCurrency] = useState<Currency>('USD');
   const [category, setCategory] = useState<PricingCategory>('Web');
   const navigate = useNavigate();
-  const { theme } = useTheme();
 
   return (
     <div className="min-h-screen bg-[#F5F3EF] text-black dark:bg-noir-surface dark:text-white">
@@ -169,7 +167,7 @@ export default function Pricing() {
             <motion.div key={category} className="w-full">
               <div className="block lg:hidden">
                 <SwipeStack
-                  dark={theme === 'dark'}
+                  dark={false}
                   items={PRICING_DATA[category].map((plan): SwipeStackItem => ({ id: plan.name, eyebrow: plan.isFeatured ? plan.badgeLabel ?? 'Featured' : 'Plan', title: plan.name, description: plan.note, details: plan.features }))}
                   renderCard={(item) => <PricingStackCard item={item} currency={currency} category={category} plans={PRICING_DATA[category]} />}
                 />

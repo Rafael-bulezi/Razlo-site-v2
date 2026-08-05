@@ -16,11 +16,13 @@ const Home = () => {
   return (
     <>
       <Navbar />
-      <Hero />
+      <div className="dark">
+        <Hero />
+      </div>
       <BlobReveal>
         <Expertise />
       </BlobReveal>
-      <BlobReveal delay={0.05}>
+      <BlobReveal className="dark" delay={0.05}>
         <Projects />
       </BlobReveal>
       <BlobReveal delay={0.05}>

@@ -29,7 +29,7 @@ body {
   color: #0E0E0E;
 }
 
-html.dark ::selection {
+.dark ::selection {
   background: rgba(255, 182, 146, 0.32);
   color: #FFFFFF;
 }
@@ -48,7 +48,7 @@ html.dark ::selection {
   border-color: rgba(14, 14, 14, 0.1);
 }
 
-html.dark .razlo-hairline {
+.dark .razlo-hairline {
   border-color: rgba(255, 255, 255, 0.1);
 }
 
@@ -250,7 +250,7 @@ html.lenis, html.lenis body {
   color: #FFFFFF !important;
 }
 
-html.dark .razlo-button-primary {
+.dark .razlo-button-primary {
   border-color: rgba(255, 255, 255, 0.9);
   background: #FFFFFF !important;
   color: #0E0E0E !important;
@@ -261,7 +261,7 @@ html.dark .razlo-button-primary {
   background: transparent !important;
 }
 
-html.dark .razlo-button-secondary {
+.dark .razlo-button-secondary {
   border-color: rgba(255, 255, 255, 0.3);
 }
 
@@ -276,7 +276,7 @@ html.dark .razlo-button-secondary {
   background: rgba(255, 255, 255, 0.06) !important;
 }
 
-html.dark .razlo-button-outline {
+.dark .razlo-button-outline {
   border-color: rgba(255, 182, 146, 0.62) !important;
   color: #FFE0D0 !important;
 }
@@ -304,9 +304,6 @@ html.dark .razlo-button-outline {
 ::-webkit-scrollbar-track {
   background: #F5F3EF;
 }
-html.dark ::-webkit-scrollbar-track {
-  background: var(--color-noir-surface);
-}
 ::-webkit-scrollbar-thumb {
   background: var(--color-noir-copper);
   border-radius: 10px;
@@ -314,9 +311,6 @@ html.dark ::-webkit-scrollbar-track {
 }
 ::-webkit-scrollbar-thumb:hover {
   background: var(--color-noir-copper-light);
-}
-html.dark ::-webkit-scrollbar-thumb {
-  border: 2px solid var(--color-noir-surface);
 }
 
 /* Performance-Optimized Structural Animations */

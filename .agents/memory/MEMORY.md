@@ -1,1 +1,2 @@
 - [Cloudinary video thumbnails](cloudinary-video-thumbnails.md) — video assets need a `video/upload/so_0/...jpg` transformation when used as hero images.
+- [Tailwind dark: scoping](tailwind-dark-scoping.md) — `.dark` class works on any ancestor div, not just `<html>`, if the custom dark variant allows it; use it to fix per-section theme modes.

@@ -17,7 +17,7 @@ const PHASES: SwipeStackItem[] = [
 export default function Protocol() {
   useDocumentMeta('Protocol — Razlo Digital Studio', 'A clear five-phase process for creating focused and distinctive digital work.');
   return (
-    <div className="min-h-screen bg-[#0C0C0C] text-white">
+    <div className="dark min-h-screen bg-[#0C0C0C] text-white">
       <Navbar />
       <main>
         <section className="px-4 pb-8 pt-24 sm:px-6 sm:pt-28 md:px-8 lg:px-12">

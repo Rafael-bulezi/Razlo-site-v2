@@ -4,7 +4,6 @@ import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
 import Button from '../components/ui/razlo-button';
 import { useDocumentMeta } from '../lib/useDocumentMeta';
-import { useTheme } from '../contexts/ThemeContext';
 import { cn } from '../lib/utils';
 
 const SERVICES = ['Web Development', 'AI SEO', 'Video Production', 'Brand Identity', 'AI Media', 'Other'];
@@ -15,7 +14,6 @@ const Contact = () => {
     'Get in touch with Razlo Digital Studio. Tell us about your project and we\'ll get back to you within 24 hours.'
   );
 
-  const { theme } = useTheme();
   const [formData, setFormData] = useState({
     name: '',
     email: '',
@@ -80,7 +78,7 @@ const Contact = () => {
           <div className="relative">
             <div className={cn(
               "razlo-glow-card p-8 md:p-12 lg:p-14 rounded-[2rem]",
-              theme === 'dark' ? "razlo-glow-card--dark" : "bg-white/40 border-black/10 shadow-2xl"
+              "bg-white/40 border-black/10 shadow-2xl"
             )}>
               {!submitted ? (
                 <form onSubmit={handleSubmit} className="space-y-8 relative z-10">

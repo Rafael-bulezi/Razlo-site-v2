@@ -1,8 +1,7 @@
 import { useEffect, useState } from 'react';
-import { Menu, Moon, Sun, X } from 'lucide-react';
+import { Menu, X } from 'lucide-react';
 import { AnimatePresence, motion, useMotionValueEvent, useScroll } from 'motion/react';
 import { useLocation } from 'react-router-dom';
-import { useTheme } from '../contexts/ThemeContext';
 import { useCurtain } from './Curtain';
 import { cn } from '../lib/utils';
 
@@ -16,7 +15,6 @@ const NAV_LINKS = [
 
 export default function Navbar() {
   const { scrollY } = useScroll();
-  const { theme, toggleTheme } = useTheme();
   const { navigate } = useCurtain();
   const location = useLocation();
   const [isScrolled, setIsScrolled] = useState(false);
@@ -133,17 +131,6 @@ export default function Navbar() {
                 </div>
               </div>
 
-              <div>
-                <p className="text-[10px] font-bold tracking-[0.2em] uppercase text-black/40 dark:text-white/40 mb-2">Theme</p>
-                <button
-                  type="button"
-                  onClick={toggleTheme}
-                  className="flex items-center gap-2 text-xs tracking-wider text-black hover:text-[#B15D2E] dark:text-white dark:hover:text-[#FFB692] transition-colors"
-                >
-                  {theme === 'dark' ? <Sun size={14} /> : <Moon size={14} />}
-                  {theme === 'dark' ? 'Light Mode' : 'Dark Mode'}
-                </button>
-              </div>
             </motion.div>
           </motion.div>
         )}
