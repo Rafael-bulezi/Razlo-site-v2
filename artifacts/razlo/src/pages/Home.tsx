@@ -4,6 +4,7 @@ import Expertise from '../components/Expertise';
 import Projects from '../components/Projects';
 import ProtocolShowcase from '../components/ProtocolShowcase';
 import Footer from '../components/Footer';
+import BlobReveal from '../components/BlobReveal';
 import { useDocumentMeta } from '../lib/useDocumentMeta';
 
 const Home = () => {
@@ -16,10 +17,18 @@ const Home = () => {
     <>
       <Navbar />
       <Hero />
-      <Expertise />
-      <Projects />
-      <ProtocolShowcase />
-      <Footer />
+      <BlobReveal>
+        <Expertise />
+      </BlobReveal>
+      <BlobReveal delay={0.05}>
+        <Projects />
+      </BlobReveal>
+      <BlobReveal delay={0.05}>
+        <ProtocolShowcase />
+      </BlobReveal>
+      <BlobReveal>
+        <Footer />
+      </BlobReveal>
     </>
   );
 };
