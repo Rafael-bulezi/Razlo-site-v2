@@ -4,7 +4,7 @@ import Expertise from '../components/Expertise';
 import Projects from '../components/Projects';
 import ProtocolShowcase from '../components/ProtocolShowcase';
 import Footer from '../components/Footer';
-import PillSectionSequence from '../components/PillSectionSequence';
+import PillReveal from '../components/PillReveal';
 import { useDocumentMeta } from '../lib/useDocumentMeta';
 
 const Home = () => {
@@ -16,15 +16,11 @@ const Home = () => {
   return (
     <>
       <Navbar />
-      <PillSectionSequence
-        sections={[
-          { id: 'hero', mode: 'dark', children: <Hero /> },
-          { id: 'expertise', mode: 'light', children: <Expertise /> },
-          { id: 'projects', mode: 'dark', children: <Projects /> },
-          { id: 'protocol', mode: 'light', children: <ProtocolShowcase /> },
-          { id: 'footer', mode: 'light', children: <Footer /> },
-        ]}
-      />
+      <div className="dark"><Hero /></div>
+      <PillReveal><Expertise /></PillReveal>
+      <div className="dark"><Projects /></div>
+      <ProtocolShowcase />
+      <Footer />
     </>
   );
 };
