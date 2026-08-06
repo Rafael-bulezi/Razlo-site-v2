@@ -124,6 +124,284 @@ html.lenis, html.lenis body {
   }
 }
 
+/* Editorial poster interlude — a Razlo-specific adaptation of the glass
+   composition used between the hero and the capabilities section. */
+.razlo-statement-section {
+  overflow: hidden;
+  background: #eae6de;
+  color: #0c0c0c;
+  padding: 0 0 8rem;
+}
+
+.razlo-poster {
+  container-type: inline-size;
+  isolation: isolate;
+  position: relative;
+  width: min(1400px, 100%);
+  aspect-ratio: 750 / 1120;
+  margin: 0 auto;
+  overflow: hidden;
+  background:
+    radial-gradient(70% 30% at 62% 97%, rgba(255, 182, 146, .3), transparent 70%),
+    radial-gradient(50% 40% at 90% 55%, rgba(177, 93, 46, .14), transparent 70%),
+    linear-gradient(180deg, #efedea 0%, #f2eee8 55%, #f6efe6 100%);
+}
+
+.razlo-poster-grain {
+  position: absolute;
+  inset: 0;
+  z-index: 9;
+  pointer-events: none;
+  opacity: .045;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/ filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+.razlo-poster-glow {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(30% 20% at 20% 35%, rgba(255, 255, 255, .55), transparent 75%),
+    radial-gradient(28% 30% at 72% 80%, rgba(255, 182, 146, .2), transparent 75%);
+}
+
+.razlo-poster-label {
+  color: rgba(12, 12, 12, .78);
+  font-family: var(--app-font-sans), Inter, sans-serif;
+  font-size: clamp(8px, 1.7cqw, 15px);
+  font-weight: 600;
+  line-height: 1.5;
+  letter-spacing: .13em;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+.razlo-poster-word {
+  position: absolute;
+  z-index: 2;
+  color: #0c0c0c;
+  font-family: var(--app-font-serif), Georgia, serif;
+  font-size: clamp(72px, 24cqw, 240px);
+  font-weight: 500;
+  letter-spacing: -.01em;
+  line-height: .78;
+  white-space: nowrap;
+}
+
+.razlo-poster-glass {
+  position: absolute;
+  z-index: 3;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, .7);
+  background: radial-gradient(120% 120% at 30% 18%, rgba(255, 255, 255, .55), rgba(255, 255, 255, .14) 55%, rgba(255, 255, 255, .06));
+  box-shadow:
+    0 24px 50px rgba(80, 60, 30, .1),
+    inset 0 1px 1px rgba(255, 255, 255, .85),
+    inset 0 -3px 10px rgba(255, 255, 255, .35),
+    inset 0 0 0 1px rgba(255, 255, 255, .15);
+  backdrop-filter: blur(7px) saturate(1.3) brightness(1.06);
+  -webkit-backdrop-filter: blur(7px) saturate(1.3) brightness(1.06);
+  animation: razlo-poster-drift var(--razlo-drift, 10s) ease-in-out var(--razlo-delay, 0s) infinite alternate;
+}
+
+.razlo-poster-glass::before {
+  position: absolute;
+  inset: -8%;
+  border-radius: inherit;
+  content: "";
+  filter: blur(1.2cqw);
+  pointer-events: none;
+}
+
+.razlo-poster-header {
+  top: 5.5%;
+  left: 10%;
+  display: flex;
+  width: 56%;
+  height: 10%;
+  align-items: center;
+  justify-content: center;
+  border-radius: 14% 16% 15% 13% / 50% 46% 54% 50%;
+  --razlo-drift: 12s;
+  --razlo-delay: -1s;
+  z-index: 5;
+}
+
+.razlo-poster-gem {
+  position: absolute;
+  top: -17%;
+  left: 25%;
+  width: 12%;
+  filter: drop-shadow(0 3px 4px rgba(0, 0, 0, .18));
+}
+
+.razlo-poster-word-presence { top: 22.5%; left: 7%; z-index: 2; }
+
+.razlo-poster-vertical {
+  top: 7.5%;
+  left: 58%;
+  display: flex;
+  width: 33%;
+  height: 50%;
+  align-items: flex-start;
+  justify-content: center;
+  padding-top: 11%;
+  border-radius: 39% 41% 42% 38% / 16% 15% 17% 16%;
+  --razlo-drift: 11s;
+  --razlo-delay: -2s;
+  --razlo-rotation: 3deg;
+  transform: rotate(var(--razlo-rotation));
+}
+
+.razlo-poster-vertical::before {
+  background:
+    radial-gradient(55% 26% at 80% 33%, rgba(177, 93, 46, .35), transparent 70%),
+    radial-gradient(70% 40% at 72% 18%, rgba(255, 182, 146, .42), transparent 72%),
+    radial-gradient(60% 26% at 28% 88%, rgba(255, 255, 255, .55), transparent 70%);
+}
+
+.razlo-poster-craft {
+  top: 45%;
+  left: 3%;
+  width: 76%;
+  height: 23%;
+  border-radius: 17% 20% 18% 16% / 36% 32% 38% 34%;
+  --razlo-drift: 9s;
+  --razlo-delay: -3s;
+  --razlo-rotation: -2.5deg;
+  transform: rotate(var(--razlo-rotation));
+  z-index: 1;
+}
+
+.razlo-poster-craft::before {
+  background:
+    radial-gradient(42% 65% at 82% 48%, rgba(177, 93, 46, .4), transparent 72%),
+    radial-gradient(50% 60% at 14% 26%, rgba(255, 255, 255, .55), transparent 70%);
+}
+
+.razlo-poster-word-craft { top: 44.5%; left: 14%; z-index: 4; font-size: clamp(66px, 22cqw, 220px); }
+.razlo-poster-label-craft { position: absolute; top: 63.4%; left: 55%; z-index: 4; transform: translateX(-50%); }
+
+.razlo-poster-motion {
+  top: 62.5%;
+  left: 33%;
+  width: 60%;
+  height: 26%;
+  border-radius: 50% 50% 48% 52% / 54% 50% 52% 48%;
+  --razlo-drift: 10s;
+  --razlo-delay: -5s;
+  --razlo-rotation: -3deg;
+  transform: rotate(var(--razlo-rotation));
+  z-index: 3;
+}
+
+.razlo-poster-motion::before {
+  background:
+    linear-gradient(180deg, rgba(110, 86, 52, .35), rgba(177, 93, 46, .24) 34%, rgba(255, 255, 255, .05) 62%),
+    radial-gradient(80% 55% at 50% 102%, rgba(255, 255, 255, .55), transparent 72%);
+}
+
+.razlo-poster-word-motion { top: 67%; left: 41%; z-index: 4; }
+.razlo-poster-label-motion { position: absolute; top: 77.5%; left: 9%; z-index: 4; }
+
+.razlo-poster-shard {
+  position: absolute;
+  z-index: 2;
+  border: 1px solid rgba(255, 255, 255, .7);
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, rgba(255, 255, 255, .8), rgba(255, 182, 146, .12) 62%);
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, .8), 0 10px 20px rgba(80, 60, 30, .1);
+  backdrop-filter: blur(6px);
+  animation: razlo-poster-drift 8s ease-in-out infinite alternate;
+}
+
+.razlo-poster-shard-one { top: 39%; left: 85%; width: 7cqw; height: 7cqw; }
+.razlo-poster-shard-two { top: 66%; left: 5%; width: 5cqw; height: 5cqw; animation-delay: -2s; }
+.razlo-poster-shard-three { top: 90%; left: 28%; width: 4cqw; height: 4cqw; animation-delay: -4s; }
+
+.razlo-poster-spark {
+  position: absolute;
+  z-index: 5;
+  width: 2cqw;
+  height: 2cqw;
+  color: #9b4f2b;
+  animation: razlo-poster-twinkle 5s ease-in-out infinite;
+}
+
+.razlo-poster-spark::before,
+.razlo-poster-spark::after {
+  position: absolute;
+  inset: 45% 0;
+  background: currentColor;
+  content: "";
+}
+
+.razlo-poster-spark::after { transform: rotate(90deg); }
+.razlo-poster-spark-one { top: 19%; left: 89%; }
+.razlo-poster-spark-two { top: 59%; left: 30%; animation-delay: -2.5s; }
+
+.razlo-poster-values-bar {
+  bottom: -2%;
+  left: 6%;
+  display: flex;
+  width: 88%;
+  height: 14%;
+  align-items: flex-start;
+  justify-content: center;
+  padding-top: 3.2cqw;
+  border-radius: 6cqw 6cqw 0 0;
+  animation: none;
+  z-index: 4;
+}
+
+.razlo-statement-copy {
+  width: min(1100px, calc(100% - 3rem));
+  margin: 0 auto;
+  padding: 7rem 0 0;
+}
+
+.razlo-statement-rule { height: 1px; margin-bottom: 2.5rem; background: rgba(12, 12, 12, .16); }
+.razlo-statement-kicker { margin-bottom: 1.6rem; color: #9b4f2b; font-size: 10px; font-weight: 700; letter-spacing: .18em; text-transform: uppercase; }
+.razlo-statement-lede { max-width: 900px; color: #0c0c0c; font-size: clamp(2rem, 5.5vw, 5.4rem); font-weight: 500; letter-spacing: -.04em; line-height: .98; }
+.razlo-statement-lede em { color: #9b4f2b; font-family: var(--app-font-serif), Georgia, serif; font-style: italic; font-weight: 500; letter-spacing: 0; }
+
+@keyframes razlo-poster-drift {
+  from { margin-top: -.7cqw; }
+  to { margin-top: .7cqw; }
+}
+
+@keyframes razlo-poster-twinkle {
+  0%, 100% { opacity: .25; transform: scale(.8) rotate(0); }
+  50% { opacity: .9; transform: scale(1.15) rotate(45deg); }
+}
+
+@media (min-aspect-ratio: 13 / 10) {
+  .razlo-poster { aspect-ratio: 16 / 10; }
+  .razlo-poster-word { font-size: clamp(60px, 13cqw, 230px); }
+  .razlo-poster-word-craft { font-size: clamp(56px, 12cqw, 210px); }
+  .razlo-poster-header { top: 6%; left: 5%; width: 24%; height: 10%; }
+  .razlo-poster-word-presence { top: 14%; left: 6%; }
+  .razlo-poster-vertical { top: 5%; left: 42%; width: 14%; height: 62%; }
+  .razlo-poster-craft { top: 40%; left: 18%; width: 40%; height: 24%; }
+  .razlo-poster-word-craft { top: 42%; left: 22%; }
+  .razlo-poster-label-craft { top: 58.5%; left: 38%; }
+  .razlo-poster-motion { top: 55%; left: 60%; width: 30%; height: 34%; }
+  .razlo-poster-word-motion { top: 60%; left: 63%; }
+  .razlo-poster-label-motion { top: 72%; left: 8%; }
+  .razlo-poster-shard-one { top: 12%; left: 56%; }
+  .razlo-poster-shard-two { top: 55%; left: 12%; }
+  .razlo-poster-shard-three { top: 42%; left: 70%; }
+  .razlo-poster-spark-one { top: 8%; left: 57%; }
+  .razlo-poster-spark-two { top: 72%; left: 55%; }
+  .razlo-poster-values-bar { top: 90%; bottom: auto; left: 36%; width: 28%; height: 16%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .razlo-poster-glass,
+  .razlo-poster-shard,
+  .razlo-poster-spark { animation: none; }
+}
+
 /*
  * Razlo material system: a precise glass edge for selected interactive surfaces.
  * It is intentionally quiet; copper is the brand signal and the cool highlight

@@ -1,0 +1,1 @@
+- [Poster composition direction](poster-composition-direction.md) — Razlo editorial sections should preserve the supplied reference's layered composition while adapting copy and palette.
