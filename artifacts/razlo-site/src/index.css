@@ -402,6 +402,124 @@ html.lenis, html.lenis body {
   .razlo-poster-spark { animation: none; }
 }
 
+/* The reference transition is a scroll-controlled, three-slice reveal.
+   The poster pins for the duration of this track, while the page itself
+   continues using the site's normal document/Lenis scroll. */
+.razlo-wipe-track {
+  position: relative;
+  height: 320vh;
+  background: #eae6de;
+}
+
+.razlo-wipe-stage {
+  position: sticky;
+  top: 0;
+  display: grid;
+  width: 100%;
+  height: 100svh;
+  min-height: 560px;
+  place-items: center;
+  overflow: hidden;
+}
+
+.razlo-transition-poster {
+  width: 100%;
+  height: 100%;
+  min-height: 560px;
+  aspect-ratio: auto;
+}
+
+.razlo-poster-block {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  will-change: clip-path;
+}
+
+.razlo-poster-block .razlo-poster-word,
+.razlo-poster-block .razlo-poster-glass,
+.razlo-poster-block .razlo-poster-label,
+.razlo-poster-block .razlo-poster-shard,
+.razlo-poster-block .razlo-poster-spark {
+  /* Keep the original poster's z-order local to each wipe target. */
+}
+
+.razlo-wipe-slice {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  z-index: 10;
+  contain: layout paint;
+  will-change: transform;
+  pointer-events: none;
+  background: linear-gradient(95deg, rgba(255, 255, 255, .1) 0%, rgba(198, 166, 112, .38) 45%, rgba(255, 255, 255, .08) 100%);
+  box-shadow:
+    0 12px 40px rgba(80, 60, 30, .14),
+    inset 0 1px 0 rgba(255, 255, 255, .8),
+    inset 0 -1px 0 rgba(255, 255, 255, .5);
+  backdrop-filter: blur(14px) saturate(1.4);
+  -webkit-backdrop-filter: blur(14px) saturate(1.4);
+}
+
+.razlo-wipe-slice::after {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 7%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .65), transparent);
+  content: "";
+}
+
+.razlo-wipe-slice-0 {
+  top: 0;
+  height: 36%;
+}
+
+.razlo-wipe-slice-0::after,
+.razlo-wipe-slice-2::after { right: 4%; }
+
+.razlo-wipe-slice-1 {
+  top: 36%;
+  height: 28%;
+}
+
+.razlo-wipe-slice-1::after { left: 4%; }
+
+.razlo-wipe-slice-2 {
+  top: 64%;
+  height: 36%;
+}
+
+@media (max-aspect-ratio: 13 / 10) {
+  .razlo-wipe-track { height: 340vh; }
+  .razlo-wipe-stage,
+  .razlo-transition-poster {
+    min-height: 520px;
+  }
+
+  .razlo-wipe-slice-0 { height: 40%; }
+  .razlo-wipe-slice-1 { top: 40%; height: 22%; }
+  .razlo-wipe-slice-2 { top: 62%; height: 38%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .razlo-wipe-track { height: auto; }
+  .razlo-wipe-stage {
+    position: relative;
+    height: auto;
+    min-height: 0;
+  }
+
+  .razlo-transition-poster {
+    min-height: 0;
+    aspect-ratio: 16 / 10;
+  }
+
+  .razlo-wipe-slice { display: none; }
+  .razlo-poster-block { clip-path: none !important; }
+  .razlo-poster-values-bar { opacity: 1 !important; transform: none !important; }
+}
+
 /*
  * Razlo material system: a precise glass edge for selected interactive surfaces.
  * It is intentionally quiet; copper is the brand signal and the cool highlight
