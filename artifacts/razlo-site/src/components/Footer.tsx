@@ -1,6 +1,7 @@
 import { useCurtain } from './Curtain';
 
 const LINKS = [
+  { label: 'Home', path: '/' },
   { label: 'Works', path: '/works' },
   { label: 'About', path: '/about' },
   { label: 'Protocol', path: '/protocol' },

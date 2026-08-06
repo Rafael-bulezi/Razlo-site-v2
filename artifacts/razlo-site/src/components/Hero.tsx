@@ -3,7 +3,7 @@ import { ArrowDownRight, ArrowUpRight, Sparkles } from 'lucide-react';
 import Button from './ui/razlo-button';
 import { useCurtain } from './Curtain';
 
-const HERO_IMAGE = 'https://res.cloudinary.com/dv9jpkgrs/image/upload/q_auto:good,f_auto,w_2200/v1773073079/Whisk_c451e4d9353ac399ab1438a486573712dr_d8hsrf.jpg';
+const HERO_IMAGE = 'https://res.cloudinary.com/dv9jpkgrs/image/upload/q_auto:good,f_auto,w_2200/v1786033628/file_00000000dab8820cb346cfd3509f85be_lemilc.png';
 const WA_LINK = `https://wa.me/244952584360?text=${encodeURIComponent("Hello Razlo, I'm interested in your services.")}`;
 
 export default function Hero() {

@@ -7,6 +7,7 @@ import { cn } from '../lib/utils';
 import { SEAM_SLAT_COUNT, SEAM_STAGGER, SEAM_SLAT_BASE, SeamFace } from './glass/Seam';
 
 const NAV_LINKS = [
+  { label: 'Home', path: '/' },
   { label: 'Projects', path: '/works' },
   { label: 'Protocol', path: '/protocol' },
   { label: 'About', path: '/about' },
