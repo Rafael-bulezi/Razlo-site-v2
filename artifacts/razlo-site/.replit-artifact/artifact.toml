@@ -1,0 +1,28 @@
+kind = "web"
+previewPath = "/razlo-site/"
+title = "Razlo Digital Studio"
+description = "The imported Razlo Digital Studio website for AI SEO, immersive web development, and cinematic video production."
+version = "1.0.0"
+id = "artifacts/razlo-site"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/razlo-site/" ]
+localPort = 22264
+
+[services.development]
+run = "pnpm --filter @workspace/razlo-site run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/razlo-site", "run", "build" ]
+serve = "static"
+publicDir = "artifacts/razlo-site/dist/public"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "22264"
+BASE_PATH = "/razlo-site/"
