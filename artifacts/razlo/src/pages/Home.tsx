@@ -4,7 +4,7 @@ import Expertise from '../components/Expertise';
 import Projects from '../components/Projects';
 import ProtocolShowcase from '../components/ProtocolShowcase';
 import Footer from '../components/Footer';
-import PillReveal from '../components/PillReveal';
+import SeamReveal from '../components/SeamReveal';
 import { useDocumentMeta } from '../lib/useDocumentMeta';
 
 const Home = () => {
@@ -17,7 +17,7 @@ const Home = () => {
     <>
       <Navbar />
       <div className="dark"><Hero /></div>
-      <PillReveal><Expertise /></PillReveal>
+      <SeamReveal><Expertise /></SeamReveal>
       <div className="dark"><Projects /></div>
       <ProtocolShowcase />
       <Footer />
