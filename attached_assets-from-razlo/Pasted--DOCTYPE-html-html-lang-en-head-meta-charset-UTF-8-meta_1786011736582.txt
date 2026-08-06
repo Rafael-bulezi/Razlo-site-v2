@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Seam — Scroll Transition Showcase</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #0B0D10;
+    --mist: #ECEEF0;
+    --ember: #FF6A3D;
+    --ember-deep: #6F2A10;
+    --glacier: #2FD8C4;
+    --glacier-deep: #08262B;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { height: 100%; overflow: hidden; }
+  body {
+    background: var(--ink);
+    color: var(--mist);
+  }
+
+  /* ---------- structural scaffold ---------- */
+  #scroll-container { position: absolute; inset: 0; overflow-y: scroll; }
+  .scroll-spacer { height: 300vh; }
+  #viewport { position: fixed; inset: 0; overflow: hidden; pointer-events: none; }
+
+  /* ---------- nav ---------- */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 40;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1.6rem clamp(1.25rem, 5vw, 3rem);
+    mix-blend-mode: difference;
+    color: #fff;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.78rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  .wordmark { font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; letter-spacing: 0.03em; font-size: 0.85rem; }
+  .nav-links { display: flex; gap: 1.5rem; }
+  .nav-links a { color: inherit; text-decoration: none; opacity: 0.72; }
+  .nav-links a.active { opacity: 1; border-bottom: 1px solid currentColor; padding-bottom: 2px; }
+
+  /* ---------- scroll meter ---------- */
+  .scroll-meter {
+    position: fixed;
+    right: clamp(1.25rem, 5vw, 3rem);
+    bottom: 2rem;
+    z-index: 40;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.6rem;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.7rem;
+    color: rgba(236,238,240,0.55);
+  }
+  .scroll-track { width: 2px; height: 56px; background: rgba(255,255,255,0.15); border-radius: 2px; position: relative; overflow: hidden; }
+  .scroll-fill { position: absolute; bottom: 0; left: 0; width: 100%; background: rgba(255,255,255,0.8); border-radius: 2px; }
+
+  /* ---------- scenes ---------- */
+  .scene { position: fixed; inset: 0; display: flex; align-items: center; }
+  #scene1 { z-index: 1; background: linear-gradient(160deg, var(--ember), var(--ember-deep)); justify-content: flex-start; }
+  #scene2 { z-index: 2; background: linear-gradient(160deg, var(--glacier), var(--glacier-deep)); justify-content: center; opacity: 0; }
+
+  /* ---------- hero (scene 1) ---------- */
+  .hero {
+    max-width: 640px;
+    margin-left: clamp(1.5rem, 6vw, 6rem);
+    display: flex;
+    flex-direction: column;
+    gap: 1.1rem;
+    will-change: opacity, transform;
+  }
+  @keyframes rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
+  .hero > * { opacity: 0; animation: rise 0.7s cubic-bezier(.22,.61,.36,1) forwards; }
+  .hero > *:nth-child(1) { animation-delay: .05s; }
+  .hero > *:nth-child(2) { animation-delay: .15s; }
+  .hero > *:nth-child(3) { animation-delay: .25s; }
+  .hero > *:nth-child(4) { animation-delay: .35s; }
+  .hero > *:nth-child(5) { animation-delay: .45s; }
+
+  .eyebrow { font-family: 'IBM Plex Mono', monospace; font-size: 0.72rem; letter-spacing: 0.14em; text-transform: uppercase; color: rgba(236,238,240,0.65); }
+  .headline { font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; line-height: 1.04; letter-spacing: -0.01em; color: var(--mist); font-size: clamp(2.3rem, 6vw, 4.2rem); }
+  .headline--sm { font-size: clamp(1.9rem, 4.2vw, 3rem); }
+  .support { font-family: 'Inter', sans-serif; font-size: 1.05rem; line-height: 1.55; color: rgba(236,238,240,0.78); max-width: 36ch; }
+  .spec-row { display: flex; gap: 1rem; flex-wrap: wrap; font-family: 'IBM Plex Mono', monospace; font-size: 0.72rem; letter-spacing: 0.08em; color: rgba(236,238,240,0.55); }
+  .spec-row span:not(:first-child) { padding-left: 1rem; border-left: 1px solid rgba(255,255,255,0.22); }
+
+  .cta {
+    display: inline-flex; align-items: center; gap: 0.5rem; width: fit-content;
+    padding: 0.75rem 1.3rem; border-radius: 999px;
+    background: rgba(255,255,255,0.12);
+    backdrop-filter: blur(14px) saturate(160%);
+    -webkit-backdrop-filter: blur(14px) saturate(160%);
+    border: 1px solid rgba(255,255,255,0.22);
+    color: var(--mist);
+    font-family: 'Inter', sans-serif; font-weight: 500; font-size: 0.95rem;
+    text-decoration: none;
+  }
+  .cta:hover { background: rgba(255,255,255,0.18); }
+  .cta:focus-visible { outline: 2px solid var(--mist); outline-offset: 3px; }
+
+  /* ---------- capabilities (scene 2) ---------- */
+  .capabilities-wrap { display: flex; flex-wrap: wrap; gap: clamp(2rem, 6vw, 5rem); max-width: 1120px; width: 100%; padding: 0 clamp(1.5rem, 6vw, 6rem); align-items: center; }
+  .cap-intro { flex: 1 1 320px; display: flex; flex-direction: column; gap: 1rem; will-change: opacity, transform; }
+  .cap-list { flex: 1 1 320px; display: flex; flex-direction: column; gap: 1.4rem; }
+  .cap-item { display: flex; gap: 1rem; align-items: flex-start; will-change: opacity, transform; }
+  .cap-num { font-family: 'IBM Plex Mono', monospace; font-size: 0.8rem; color: var(--glacier); padding-top: 0.2rem; flex-shrink: 0; }
+  .cap-item h3 { font-family: 'Bricolage Grotesque', sans-serif; font-weight: 600; font-size: 1.05rem; color: var(--mist); margin-bottom: 0.3rem; }
+  .cap-item p { font-family: 'Inter', sans-serif; font-size: 0.92rem; line-height: 1.5; color: rgba(236,238,240,0.68); max-width: 34ch; }
+
+  /* ---------- slats: single flat glass tint, one blur pass, no per-frame repaint ---------- */
+  .slice {
+    position: fixed; left: 0; width: 100%; z-index: 10;
+    background: linear-gradient(100deg, rgba(255,255,255,0.05) 0%, rgba(255,255,255,0.16) 45%, rgba(255,255,255,0.07) 100%);
+    backdrop-filter: blur(16px) saturate(160%);
+    -webkit-backdrop-filter: blur(16px) saturate(160%);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.18);
+    contain: layout paint;
+    will-change: transform;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .hero > * { animation: none; opacity: 1; transform: none; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <span class="wordmark">Seam</span>
+  <span class="nav-links">
+    <a href="#">Work</a>
+    <a href="#" class="active">Transitions</a>
+    <a href="#">Contact</a>
+  </span>
+</nav>
+
+<div class="scroll-meter">
+  <div class="scroll-track"><div class="scroll-fill" id="scrollFill"></div></div>
+  <span id="scrollPct">00%</span>
+</div>
+
+<div id="scroll-container">
+  <div class="scroll-spacer"></div>
+  <div style="height:40vh"></div>
+</div>
+
+<div id="viewport">
+
+  <div class="scene" id="scene1">
+    <div class="hero" id="heroInner">
+      <p class="eyebrow">— Live on this page</p>
+      <h1 class="headline">Cuts, not fades.</h1>
+      <p class="support">Scroll to watch our signature slice transition connect this section to the next — live, not a recording.</p>
+      <div class="spec-row"><span>6 slats</span><span>Scroll-linked</span><span>GPU-composited</span></div>
+      <a href="#" class="cta">See the full reel →</a>
+    </div>
+  </div>
+
+  <div class="scene" id="scene2">
+    <div class="capabilities-wrap">
+      <div class="cap-intro" id="capIntro">
+        <p class="eyebrow">— What Seam does</p>
+        <h2 class="headline headline--sm">Built for the scroll, not the load.</h2>
+        <p class="support">No video loops standing in for motion — every section here is live markup, animated as it passes.</p>
+      </div>
+      <div class="cap-list">
+        <div class="cap-item">
+          <span class="cap-num">01</span>
+          <div><h3>Motion systems</h3><p>Every sequence is tied to scroll position, not a fixed timer.</p></div>
+        </div>
+        <div class="cap-item">
+          <span class="cap-num">02</span>
+          <div><h3>Interaction engineering</h3><p>Transitions respond to real input — pointer, scroll, resize — never just autoplay.</p></div>
+        </div>
+        <div class="cap-item">
+          <span class="cap-num">03</span>
+          <div><h3>Performance-first builds</h3><p>GPU-composited transforms, batched listeners, no layout thrash.</p></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="slice" id="slice0"></div>
+  <div class="slice" id="slice1"></div>
+  <div class="slice" id="slice2"></div>
+  <div class="slice" id="slice3"></div>
+  <div class="slice" id="slice4"></div>
+  <div class="slice" id="slice5"></div>
+
+</div>
+
+<script>
+const slices = [];
+for (let i = 0; i < 6; i++) slices.push(document.getElementById('slice' + i));
+const sliceHeight = 100 / slices.length;
+slices.forEach((s, i) => {
+  s.style.top = (i * sliceHeight) + '%';
+  s.style.height = sliceHeight + '%';
+});
+
+const scene2 = document.getElementById('scene2');
+const heroInner = document.getElementById('heroInner');
+const capIntro = document.getElementById('capIntro');
+const capItems = [...document.querySelectorAll('#scene2 .cap-item')];
+const scrollFill = document.getElementById('scrollFill');
+const scrollPct = document.getElementById('scrollPct');
+const container = document.getElementById('scroll-container');
+
+const TRANSITION_START = 0.35;
+const TRANSITION_END = 0.65;
+const STAGGER = 0.05;
+const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+if (prefersReduced) slices.forEach(s => s.style.display = 'none');
+
+function clamp(v, min, max) { return Math.max(min, Math.min(max, v)); }
+function easeInOutCubic(t) { return t < 0.5 ? 4*t*t*t : 1 - Math.pow(-2*t+2, 3)/2; }
+
+let ticking = false;
+
+function render() {
+  const total = container.scrollHeight - container.clientHeight;
+  const progress = total > 0 ? clamp(container.scrollTop / total, 0, 1) : 0;
+  const t = clamp((progress - TRANSITION_START) / (TRANSITION_END - TRANSITION_START), 0, 1);
+
+  // background swap, hidden under the slats mid-sweep
+  scene2.style.opacity = clamp((t - 0.35) / 0.3, 0, 1);
+
+  // hero recedes slightly as the sweep begins, rather than just vanishing
+  const heroT = clamp(t / 0.5, 0, 1);
+  heroInner.style.opacity = 1 - heroT * 0.6;
+  heroInner.style.transform = 'translateY(' + (-heroT * 22) + 'px)';
+
+  // capabilities content eases in after the sweep clears
+  const introT = clamp((t - 0.5) / 0.35, 0, 1);
+  capIntro.style.opacity = introT;
+  capIntro.style.transform = 'translateY(' + (16 * (1 - introT)) + 'px)';
+
+  capItems.forEach((item, i) => {
+    const threshold = 0.55 + i * 0.06;
+    const localT = clamp((t - threshold) / (1 - threshold), 0, 1);
+    item.style.opacity = localT;
+    item.style.transform = 'translateY(' + (10 * (1 - localT)) + 'px)';
+  });
+
+  if (!prefersReduced) {
+    slices.forEach((slice, i) => {
+      const delay = i * STAGGER;
+      let localT = clamp((t - delay) / (1 - delay), 0, 1);
+      localT = easeInOutCubic(localT);
+      const translateX = -115 + localT * 230;
+      const squeeze = 1 - 0.05 * Math.sin(localT * Math.PI);
+      slice.style.transform = 'translateX(' + translateX + '%) scaleY(' + squeeze + ')';
+    });
+  }
+
+  scrollFill.style.height = (progress * 100) + '%';
+  scrollPct.textContent = String(Math.round(progress * 100)).padStart(2, '0') + '%';
+  ticking = false;
+}
+
+container.addEventListener('scroll', () => {
+  if (!ticking) {
+    requestAnimationFrame(render);
+    ticking = true;
+  }
+}, { passive: true });
+
+window.addEventListener('resize', render);
+render();
+</script>
+
+</body>
+</html>
