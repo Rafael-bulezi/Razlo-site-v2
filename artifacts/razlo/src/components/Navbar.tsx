@@ -4,6 +4,7 @@ import { AnimatePresence, motion, useMotionValueEvent, useScroll } from 'motion/
 import { useLocation } from 'react-router-dom';
 import { useCurtain } from './Curtain';
 import { cn } from '../lib/utils';
+import { SEAM_SLAT_COUNT, SEAM_STAGGER, SEAM_SLAT_BASE, SeamFace } from './glass/Seam';
 
 const NAV_LINKS = [
   { label: 'Projects', path: '/works' },
@@ -78,12 +79,33 @@ export default function Navbar() {
       <AnimatePresence>
         {expanded && (
           <motion.div
-            initial={{ opacity: 0, clipPath: 'inset(10% 10% 90% 90% round 3rem)' }}
-            animate={{ opacity: 1, clipPath: 'inset(0% 0% 0% 0% round 0rem)' }}
-            exit={{ opacity: 0, clipPath: 'inset(10% 10% 90% 90% round 3rem)' }}
-            transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
+            initial={{ opacity: 1 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 1 }}
             className="fixed inset-0 z-[999] bg-[#EAE6DE] dark:bg-[#0E0E0E] flex flex-col justify-between"
           >
+            <div className="pointer-events-none absolute inset-0 z-20 overflow-hidden">
+              {Array.from({ length: SEAM_SLAT_COUNT }).map((_, index) => {
+                const fromLeft = index % 2 === 0;
+                return (
+                  <motion.div
+                    key={index}
+                    initial={{ x: fromLeft ? '-110%' : '110%' }}
+                    animate={{ x: fromLeft ? ['-110%', '0%', '110%'] : ['110%', '0%', '-110%'] }}
+                    transition={{
+                      duration: 0.9,
+                      delay: index * SEAM_STAGGER,
+                      times: [0, 0.48, 1],
+                      ease: [0.16, 1, 0.3, 1],
+                    }}
+                    className={SEAM_SLAT_BASE}
+                    style={{ top: `${(index * 100) / SEAM_SLAT_COUNT}%`, height: `${100 / SEAM_SLAT_COUNT}%` }}
+                  >
+                    <SeamFace />
+                  </motion.div>
+                );
+              })}
+            </div>
             <div className="absolute inset-0 bg-noise opacity-[0.03] dark:opacity-[0.05] pointer-events-none mix-blend-overlay" />
 
             <div className="flex-1 flex flex-col justify-center px-8 md:px-20 max-w-[1500px] mx-auto w-full">

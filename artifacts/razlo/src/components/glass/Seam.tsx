@@ -6,6 +6,7 @@
  */
 
 export const SEAM_SLAT_COUNT = 6;
+export const SEAM_STAGGER = 0.07;
 
 export const SEAM_EASE = (value: number) =>
   value < 0.5 ? 4 * value * value * value : 1 - Math.pow(-2 * value + 2, 3) / 2;

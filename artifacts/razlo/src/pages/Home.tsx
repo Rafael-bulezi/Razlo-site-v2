@@ -16,8 +16,9 @@ const Home = () => {
   return (
     <>
       <Navbar />
-      <div className="dark"><Hero /></div>
-      <SeamReveal><Expertise /></SeamReveal>
+      <SeamReveal from={<div className="dark"><Hero /></div>}>
+        <Expertise />
+      </SeamReveal>
       <div className="dark"><Projects /></div>
       <ProtocolShowcase />
       <Footer />
