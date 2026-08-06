@@ -86,15 +86,25 @@ export default function SeamReveal({ from, children, className }: SeamRevealProp
           <div ref={sceneRef} className="absolute inset-0 overflow-hidden opacity-0">
             {children}
           </div>
-          <div ref={interludeRef} className="pointer-events-none absolute inset-0 z-[5] flex items-center justify-center overflow-hidden opacity-0">
-            <div className="absolute left-[8%] top-[12%] h-[16%] w-[44%] -rotate-2 rounded-[2rem] border border-white/70 bg-white/25 shadow-[0_24px_60px_rgba(80,60,30,.12),inset_0_1px_1px_rgba(255,255,255,.85)] backdrop-blur-md" />
-            <div className="absolute right-[10%] top-[26%] h-[48%] w-[18%] rotate-2 rounded-[3rem] border border-white/65 bg-white/15 shadow-[0_24px_60px_rgba(80,60,30,.12),inset_0_1px_1px_rgba(255,255,255,.85)] backdrop-blur-md" />
-            <div className="absolute bottom-[9%] left-[18%] h-[23%] w-[49%] -rotate-3 rounded-[3rem] border border-white/65 bg-white/20 shadow-[0_24px_60px_rgba(80,60,30,.1),inset_0_1px_1px_rgba(255,255,255,.85)] backdrop-blur-md" />
-            <div className="relative mt-2 text-center transition-opacity duration-500" style={{ opacity: 1 }}>
-              <p className="mb-5 text-[10px] font-bold uppercase tracking-[0.28em] text-[#B15D2E] dark:text-[#FFB692]">Our point of view</p>
-              <p className="font-serif text-[clamp(3.5rem,9vw,9rem)] leading-[.78] tracking-[-.06em] text-[#151515] dark:text-white">
-                FORM<br /><em className="text-[#B15D2E] dark:text-[#FFB692]">FOLLOWS</em><br />FEELING.
-              </p>
+          <div ref={interludeRef} className="pointer-events-none absolute inset-0 z-[5] overflow-hidden bg-[#EEEAE3] text-[#151515] opacity-0">
+            <div className="absolute inset-0 bg-[radial-gradient(70%_30%_at_62%_97%,rgba(233,197,148,.35),transparent_70%),radial-gradient(50%_40%_at_90%_55%,rgba(210,185,150,.18),transparent_70%)]" />
+            <div className="absolute left-[6%] top-[7%] z-[5] flex h-[10%] w-[42%] -rotate-2 items-center justify-center rounded-[2rem] border border-white/75 bg-white/45 px-4 shadow-[0_24px_50px_rgba(80,60,30,.1),inset_0_1px_1px_rgba(255,255,255,.85)] backdrop-blur-md">
+              <span className="text-center text-[clamp(7px,1vw,13px)] font-medium uppercase tracking-[.13em]">The beliefs that shape us</span>
+            </div>
+            <span className="absolute left-[8%] top-[24%] z-[2] font-serif text-[clamp(4rem,10vw,9rem)] leading-[.78] tracking-[-.04em]">Clarity</span>
+            <div className="absolute right-[9%] top-[9%] z-[3] flex h-[47%] w-[19%] rotate-3 items-start justify-center rounded-[3rem] border border-white/70 bg-white/25 pt-[9%] shadow-[0_24px_50px_rgba(80,60,30,.1),inset_0_1px_1px_rgba(255,255,255,.85)] backdrop-blur-md">
+              <span className="text-center text-[clamp(7px,1vw,13px)] font-medium uppercase leading-[1.5] tracking-[.13em]">The trust you<br />deserve</span>
+            </div>
+            <div className="absolute left-[4%] top-[46%] z-[1] h-[22%] w-[58%] -rotate-3 rounded-[2rem] border border-white/70 bg-white/35 shadow-[0_24px_50px_rgba(80,60,30,.1),inset_0_1px_1px_rgba(255,255,255,.85)] backdrop-blur-md" />
+            <span className="absolute left-[14%] top-[45%] z-[4] font-serif text-[clamp(3.8rem,9vw,8rem)] leading-[.78] tracking-[-.04em]">Craft</span>
+            <span className="absolute left-[51%] top-[63%] z-[4] -translate-x-1/2 text-center text-[clamp(7px,1vw,13px)] font-medium uppercase tracking-[.13em]">The thing we love</span>
+            <div className="absolute bottom-[9%] right-[7%] z-[3] h-[26%] w-[48%] -rotate-3 rounded-[50%] border border-white/70 bg-white/25 shadow-[0_24px_50px_rgba(80,60,30,.1),inset_0_1px_1px_rgba(255,255,255,.85)] backdrop-blur-md" />
+            <span className="absolute left-[44%] top-[68%] z-[4] font-serif text-[clamp(4rem,10vw,9rem)] leading-[.78] tracking-[-.04em]">Care</span>
+            <span className="absolute left-[8%] top-[78%] z-[4] text-[clamp(7px,1vw,13px)] font-medium uppercase leading-[1.5] tracking-[.13em]">The relationships<br />we build</span>
+            <span className="absolute right-[8%] top-[35%] z-[4] text-2xl text-[#8A6F4D]">✦</span>
+            <span className="absolute left-[29%] top-[60%] z-[4] text-xl text-[#8A6F4D]">✦</span>
+            <div className="absolute bottom-[-2%] left-[7%] z-[4] flex h-[14%] w-[86%] items-start justify-center rounded-[4rem] border border-white/70 bg-white/45 pt-[3%] shadow-[0_24px_50px_rgba(80,60,30,.1)] backdrop-blur-md">
+              <span className="text-[clamp(7px,1vw,13px)] font-medium uppercase tracking-[.13em]">Our values</span>
             </div>
           </div>
           <div className="pointer-events-none absolute inset-0 z-10 overflow-hidden">
