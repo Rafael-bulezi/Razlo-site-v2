@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <radialGradient id="b2-amb" cx="50%" cy="44%" r="62%">
+      <stop offset="0%" stop-color="#5B3016" />
+      <stop offset="42%" stop-color="#221209" />
+      <stop offset="100%" stop-color="#070504" />
+    </radialGradient>
+    <radialGradient id="b2-glow" cx="50%" cy="42%" r="42%">
+      <stop offset="0%" stop-color="#FFDDB8" stop-opacity="0.72" />
+      <stop offset="28%" stop-color="#E88D48" stop-opacity="0.34" />
+      <stop offset="68%" stop-color="#8C3E16" stop-opacity="0.10" />
+      <stop offset="100%" stop-color="#070504" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="b2-mon" x1="12%" y1="0%" x2="88%" y2="100%">
+      <stop offset="0%" stop-color="#362216" />
+      <stop offset="48%" stop-color="#170F0A" />
+      <stop offset="100%" stop-color="#0A0705" />
+    </linearGradient>
+    <linearGradient id="b2-rim" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFF5E6" stop-opacity="0.88" />
+      <stop offset="45%" stop-color="#EB9D64" stop-opacity="0.65" />
+      <stop offset="100%" stop-color="#723616" stop-opacity="0.45" />
+    </linearGradient>
+    <linearGradient id="b2-arc" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#E68846" stop-opacity="0" />
+      <stop offset="30%" stop-color="#FFE6C4" stop-opacity="0.96" />
+      <stop offset="70%" stop-color="#F29B54" stop-opacity="0.92" />
+      <stop offset="100%" stop-color="#9A481E" stop-opacity="0" />
+    </linearGradient>
+    <radialGradient id="b2-desk" cx="50%" cy="10%" r="58%">
+      <stop offset="0%" stop-color="#F4AF76" stop-opacity="0.44" />
+      <stop offset="46%" stop-color="#9C4D1E" stop-opacity="0.18" />
+      <stop offset="100%" stop-color="#070504" stop-opacity="0" />
+    </radialGradient>
+    <radialGradient id="b2-bokeh" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#FFD7AA" stop-opacity="0.34" />
+      <stop offset="55%" stop-color="#D97C3C" stop-opacity="0.10" />
+      <stop offset="100%" stop-color="#070504" stop-opacity="0" />
+    </radialGradient>
+  </defs>
+
+  <rect width="800" height="600" fill="url(#b2-amb)" />
+  <circle cx="150" cy="145" r="115" fill="url(#b2-bokeh)" />
+  <circle cx="660" cy="160" r="135" fill="url(#b2-bokeh)" />
+
+  <!-- Dark reflective obsidian studio desk -->
+  <rect y="418" width="800" height="182" fill="#090605" />
+  <ellipse cx="400" cy="436" rx="340" ry="74" fill="url(#b2-desk)" />
+
+  <!-- Monolith pedestal -->
+  <path d="M368 378 L352 436 H448 L432 378 Z" fill="#17100C" stroke="url(#b2-rim)" stroke-width="1.4" />
+  <ellipse cx="400" cy="438" rx="120" ry="12" fill="#1C120C" stroke="url(#b2-rim)" stroke-width="1.2" />
+
+  <!-- Curved studio workstation glass panel -->
+  <path d="M126 122 C280 96, 520 96, 674 122 C692 125, 704 140, 704 158 V358 C704 376, 690 390, 672 392 C518 408, 282 408, 128 392 C110 390, 96 376, 96 358 V158 C96 140, 108 125, 126 122 Z" fill="url(#b2-mon)" stroke="url(#b2-rim)" stroke-width="2.4" />
+  <ellipse cx="400" cy="252" rx="260" ry="118" fill="url(#b2-glow)" />
+
+  <!-- Sculpted interface wireframes & illuminated copper curves -->
+  <g stroke="rgba(255,222,186,0.14)" stroke-width="1">
+    <path d="M140 165 H660 M140 225 H660 M140 285 H660 M140 345 H660" />
+    <path d="M235 128 V378 M398 120 V382 M562 128 V378" />
+  </g>
+  <rect x="160" y="158" width="136" height="92" rx="14" fill="rgba(255,214,174,0.06)" stroke="rgba(255,204,154,0.45)" stroke-width="1.4" />
+  <rect x="176" y="178" width="84" height="10" rx="5" fill="rgba(255,232,204,0.52)" />
+  <rect x="176" y="200" width="104" height="6" rx="3" fill="rgba(242,164,119,0.34)" />
+
+  <!-- Luminous golden-copper live wave -->
+  <path d="M318 298 C362 298, 384 196, 434 196 C484 196, 504 268, 548 258 C584 250, 608 178, 636 178" fill="none" stroke="url(#b2-arc)" stroke-width="6" stroke-linecap="round" opacity="0.45" />
+  <path d="M318 298 C362 298, 384 196, 434 196 C484 196, 504 268, 548 258 C584 250, 608 178, 636 178" fill="none" stroke="#FFF4E2" stroke-width="2.2" stroke-linecap="round" />
+  <circle cx="434" cy="196" r="14" fill="rgba(255,218,176,0.28)" />
+  <circle cx="434" cy="196" r="5" fill="#FFF7EB" />
+  <circle cx="636" cy="178" r="11" fill="rgba(242,164,119,0.34)" />
+  <circle cx="636" cy="178" r="4.5" fill="#FFDDBB" />
+
+  <!-- Diagonal optical glass sheen across curved screen -->
+  <path d="M126 122 C240 105, 360 102, 460 104 L270 398 C200 396, 150 394, 128 392 C110 390, 96 376, 96 358 V158 C96 140, 108 125, 126 122 Z" fill="rgba(255,244,230,0.06)" />
+</svg>

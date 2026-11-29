@@ -30,7 +30,7 @@ export default function Expertise() {
               <p className="max-w-md text-sm leading-relaxed text-black/60 dark:text-white/60 mb-10">
                 A focused studio for brands that need more than output. We connect strategy, design, technology, and moving image into one memorable language.
               </p>
-              <Button variant="secondary" size="md" to="/protocol" className="border-black/20 dark:border-white/20">
+              <Button variant="secondary" size="md" to="/works" className="border-black/20 dark:border-white/20">
                 Explore our approach <ArrowUpRight size={14} />
               </Button>
             </motion.div>

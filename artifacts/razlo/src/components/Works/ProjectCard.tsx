@@ -22,7 +22,6 @@ const ProjectCard: React.FC<ProjectCardProps> = ({ project, index, onClick, onFu
       onFullscreen(project);
       return;
     }
-    // Fallback: use the native Fullscreen API on the image wrapper
     const wrapper = (e.currentTarget as HTMLElement).closest<HTMLElement>('.pc-wrap');
     if (wrapper?.requestFullscreen) {
       wrapper.requestFullscreen().catch(() => {});
@@ -55,13 +54,20 @@ const ProjectCard: React.FC<ProjectCardProps> = ({ project, index, onClick, onFu
         </>
       )}
 
-      <motion.button
-        layout
+      <motion.div
+        role="button"
+        tabIndex={0}
         initial={{ opacity: 0, y: 30 }}
         animate={{ opacity: 1, y: 0 }}
         exit={{ opacity: 0, y: -20 }}
         transition={{ duration: 0.45, delay: Math.min(index, 6) * 0.05, ease: [0.16, 1, 0.3, 1] }}
         onClick={onClick}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            onClick();
+          }
+        }}
         className="pc-wrap group relative z-10 block w-full cursor-pointer overflow-hidden rounded-2xl text-left aspect-[4/3] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#B15D2E] focus-visible:ring-offset-2 focus-visible:ring-offset-[#F5F3EF] dark:focus-visible:ring-offset-[#131313]"
         style={{
           boxShadow: '0 8px 28px rgba(16,12,8,.10)',
@@ -79,9 +85,9 @@ const ProjectCard: React.FC<ProjectCardProps> = ({ project, index, onClick, onFu
           loading={index < 4 ? 'eager' : 'lazy'}
         />
 
-        {/* Soft resting veil — lifts on hover */}
+        {/* Soft resting veil */}
         <div
-          className="pointer-events-none absolute inset-0 z-10 transition-all duration-500 ease-out"
+          className="pointer-events-none absolute inset-0 z-10 transition-opacity duration-500 ease-out"
           style={{
             background:
               'linear-gradient(to top, rgba(14,14,14,.78) 0%, rgba(14,14,14,.28) 38%, rgba(14,14,14,0) 68%), linear-gradient(to bottom, rgba(14,14,14,.18), transparent 40%)',
@@ -139,70 +145,7 @@ const ProjectCard: React.FC<ProjectCardProps> = ({ project, index, onClick, onFu
             </span>
           </div>
         </div>
-
-        <style>{`
-          .pc-wrap{
-            --copper:#B15D2E; --copper-light:#FFB692;
-            background:#0E0E0E;
-          }
-          body.dark .pc-wrap{ --copper:#FFB692; }
-
-          .pc-pill{
-            display:inline-flex; align-items:center; gap:.42rem;
-            font-size:9.5px; font-weight:700; letter-spacing:.18em; text-transform:uppercase;
-            padding:.45em .85em .5em;
-            border-radius:999px;
-            position:relative; line-height:1;
-          }
-          .pc-pill--dark{
-            background:rgba(14,14,14,.72);
-            border:1px solid rgba(255,255,255,.18);
-            color:#FFF;
-            box-shadow:0 8px 24px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.15);
-            backdrop-filter:blur(14px) saturate(140%);
-            -webkit-backdrop-filter:blur(14px) saturate(140%);
-          }
-          .pc-pill-sep{
-            width:1px; height:10px;
-            background:rgba(255,255,255,.28);
-            margin:0 .1rem;
-          }
-
-          .pc-expand{
-            display:grid; place-items:center;
-            width:28px; height:28px; border-radius:999px;
-            border:1px solid rgba(255,255,255,.25);
-            background:rgba(14,14,14,.45);
-            backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px);
-            color:#FFF;
-            opacity:0; transform:translateY(4px);
-            transition:opacity .35s, transform .35s, background .2s, border-color .2s;
-            cursor:pointer;
-          }
-          .group:hover .pc-expand{ opacity:1; transform:translateY(0); }
-          .pc-expand:hover{ background:var(--copper); border-color:var(--copper); }
-          .pc-expand:focus-visible{ outline:2px solid var(--copper-light); outline-offset:2px; opacity:1; transform:translateY(0); }
-
-          .pc-title{
-            font-family:"Noto Serif",serif; font-weight:400;
-            font-size:clamp(1.15rem,2.4vw,1.5rem);
-            line-height:1.05; letter-spacing:-.02em;
-            color:#FFF;
-            text-shadow:0 2px 20px rgba(0,0,0,.4);
-            max-width:78%;
-          }
-          .pc-arrow{
-            flex-shrink:0;
-            width:32px; height:32px; border-radius:999px;
-            display:grid; place-items:center;
-            background:rgba(255,255,255,.9);
-            color:#0E0E0E;
-            opacity:0; transform:translate(6px, 6px);
-            transition:opacity .4s cubic-bezier(.16,1,.3,1), transform .4s cubic-bezier(.16,1,.3,1);
-          }
-          .group:hover .pc-arrow{ opacity:1; transform:translate(0,0); }
-        `}</style>
-      </motion.button>
+      </motion.div>
     </div>
   );
 };

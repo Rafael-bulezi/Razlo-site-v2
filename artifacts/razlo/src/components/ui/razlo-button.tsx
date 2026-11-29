@@ -1,5 +1,6 @@
 import React from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
+import { useCurtain } from '../Curtain';
 import { cn } from '../../lib/utils';
 
 interface ButtonProps {
@@ -29,6 +30,9 @@ const Button: React.FC<ButtonProps> = ({
   title,
   'aria-label': ariaLabel,
 }) => {
+  const { navigate } = useCurtain();
+  const location = useLocation();
+
   const baseStyles =
     'inline-flex items-center justify-center gap-2 font-medium tracking-wide transition-all duration-300 cursor-pointer select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2';
 
@@ -61,7 +65,20 @@ const Button: React.FC<ButtonProps> = ({
 
   if (to) {
     return (
-      <Link to={to} className={finalClassName} title={title} aria-label={ariaLabel}>
+      <Link
+        to={to}
+        onClick={(e) => {
+          if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+          e.preventDefault();
+          onClick?.(e);
+          if (location.pathname + location.search !== to) {
+            navigate(to);
+          }
+        }}
+        className={finalClassName}
+        title={title}
+        aria-label={ariaLabel}
+      >
         {children}
       </Link>
     );

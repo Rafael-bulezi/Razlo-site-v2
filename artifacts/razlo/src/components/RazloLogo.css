@@ -1,0 +1,118 @@
+.razlo-logo {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  line-height: 0;
+  user-select: none;
+}
+
+.razlo-logo--framed {
+  border-radius: 24%;
+  background: linear-gradient(150deg, #191614 0%, #0b0a09 100%);
+  border: 1px solid rgba(218, 136, 86, 0.34);
+  box-shadow:
+    0 4px 12px rgba(0, 0, 0, 0.24),
+    inset 0 1px 0 rgba(255, 214, 190, 0.16);
+}
+
+.razlo-logo-iris,
+.razlo-logo-ring {
+  transform-box: view-box;
+  transform-origin: 63px 45px;
+}
+
+.razlo-logo-ring {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.razlo-logo--interactive .razlo-logo-iris {
+  transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.razlo-logo--interactive:hover .razlo-logo-iris,
+.group:hover .razlo-logo--interactive .razlo-logo-iris,
+a:hover .razlo-logo--interactive .razlo-logo-iris,
+button:hover .razlo-logo--interactive .razlo-logo-iris {
+  transform: rotate(60deg);
+}
+
+.razlo-logo--shutter .razlo-logo-iris {
+  animation: razlo-shutter-spin 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.razlo-logo--cinema svg {
+  animation: razlo-cinema-scale 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.razlo-logo--cinema .razlo-logo-iris {
+  animation: razlo-cinema-iris 760ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.razlo-logo--cinema .razlo-logo-ring {
+  animation: razlo-cinema-ring 760ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes razlo-shutter-spin {
+  0% {
+    transform: rotate(-50deg) scale(0.92);
+  }
+  100% {
+    transform: rotate(0deg) scale(1);
+  }
+}
+
+@keyframes razlo-cinema-scale {
+  0% {
+    transform: scale(0.9);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes razlo-cinema-iris {
+  0% {
+    transform: rotate(-85deg) scale(1.16);
+  }
+  45% {
+    transform: rotate(24deg) scale(1.10);
+  }
+  62% {
+    transform: rotate(24deg) scale(1.10);
+  }
+  80% {
+    transform: rotate(0deg) scale(0.76);
+  }
+  100% {
+    transform: rotate(0deg) scale(1);
+  }
+}
+
+@keyframes razlo-cinema-ring {
+  0%, 60% {
+    opacity: 0;
+    transform: scale(0.92);
+  }
+  78% {
+    opacity: 0.85;
+    transform: scale(1.02);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.24);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .razlo-logo--interactive .razlo-logo-iris {
+    transition: none;
+  }
+  .razlo-logo--shutter .razlo-logo-iris,
+  .razlo-logo--cinema svg,
+  .razlo-logo--cinema .razlo-logo-iris,
+  .razlo-logo--cinema .razlo-logo-ring {
+    animation: none;
+  }
+}

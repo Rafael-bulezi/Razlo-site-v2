@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { motion, PanInfo } from 'motion/react';
 import { ChevronLeft, ChevronRight, Expand } from 'lucide-react';
 import SmoothImage from './SmoothImage';
@@ -14,6 +14,10 @@ interface MediaCarouselProps {
 const MediaCarousel: React.FC<MediaCarouselProps> = ({ images, className = '', objectFit = 'contain' }) => {
   const [current, setCurrent] = useState(0);
   const [lightboxOpen, setLightboxOpen] = useState(false);
+
+  useEffect(() => {
+    setCurrent(0);
+  }, [images]);
 
   const prev = () => setCurrent((c) => (c - 1 + images.length) % images.length);
   const next = () => setCurrent((c) => (c + 1) % images.length);

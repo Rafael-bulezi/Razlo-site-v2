@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { motion, AnimatePresence, PanInfo } from 'motion/react';
 import { X, ChevronLeft, ChevronRight } from 'lucide-react';
+import { optimizeCloudinaryUrl } from '../lib/utils';
 
 interface LightboxProps {
   images: string[];
@@ -93,10 +94,11 @@ const Lightbox: React.FC<LightboxProps> = ({ images, currentIndex, onClose, onPr
           whileDrag={{ scale: 0.98, cursor: 'grabbing' }}
         >
           <img
-            src={images[currentIndex]}
+            src={optimizeCloudinaryUrl(images[currentIndex], 1600)}
             alt={`Image ${currentIndex + 1}`}
             className="max-h-[84vh] max-w-[82vw] w-auto h-auto object-contain rounded-xl shadow-[0_28px_90px_rgba(0,0,0,0.75)]"
             loading="eager"
+            decoding="async"
           />
         </motion.div>
       </motion.div>

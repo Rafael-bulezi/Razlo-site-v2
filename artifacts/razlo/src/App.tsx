@@ -1,48 +1,57 @@
-import { useEffect } from 'react';
+import { lazy, Suspense } from 'react';
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
-import Lenis from 'lenis';
-import NoiseOverlay from './components/NoiseOverlay';
-import { CurtainProvider } from './components/Curtain';
+import { CurtainProvider, useCurtain } from './components/Curtain';
+import RazloLogo from './components/RazloLogo';
 import Home from './pages/Home';
-import Works from './pages/Works';
-import About from './pages/About';
-import ProtocolPage from './pages/ProtocolPage';
-import Contact from './pages/Contact';
-import Pricing from './pages/Pricing';
+
+const Works = lazy(() => import('./pages/Works'));
+const About = lazy(() => import('./pages/About'));
+const Contact = lazy(() => import('./pages/Contact'));
+const Pricing = lazy(() => import('./pages/Pricing'));
+
+function NotFoundPage() {
+  const { navigate } = useCurtain();
+  return (
+    <section className="min-h-screen flex flex-col items-center justify-center bg-[#F5F3EF] dark:bg-[#0E0E0E] px-6 text-center text-[#0E0E0E] dark:text-white">
+      <RazloLogo size={56} mode="shutter" framed className="mb-6" />
+      <p className="text-[10px] font-bold uppercase tracking-[0.3em] text-[#B15D2E] dark:text-[#FFB692]">
+        404 · Page not found
+      </p>
+      <h1 className="mt-4 font-serif text-4xl sm:text-5xl tracking-tight">
+        Nothing lives at this address.
+      </h1>
+      <p className="mt-4 max-w-md text-sm text-black/60 dark:text-white/60">
+        The page you requested has moved or does not exist.
+      </p>
+      <a
+        href="/"
+        onClick={(e) => {
+          e.preventDefault();
+          navigate('/');
+        }}
+        className="mt-8 inline-flex items-center gap-2 rounded-full border border-[#B15D2E]/40 px-6 py-3 text-[11px] font-bold uppercase tracking-[0.22em] text-[#B15D2E] dark:text-[#FFB692] hover:bg-[#B15D2E] hover:text-white transition-colors"
+      >
+        Back to Home →
+      </a>
+    </section>
+  );
+}
 
 function AppContent() {
-  useEffect(() => {
-    const lenis = new Lenis({
-      duration: 1.2,
-      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
-      orientation: 'vertical',
-      gestureOrientation: 'vertical',
-      smoothWheel: true,
-      wheelMultiplier: 1,
-      touchMultiplier: 2,
-    });
-
-    function raf(time: number) {
-      lenis.raf(time);
-      requestAnimationFrame(raf);
-    }
-    requestAnimationFrame(raf);
-    return () => lenis.destroy();
-  }, []);
-
   return (
     <main className="relative w-full transition-colors duration-500">
-      <NoiseOverlay />
       {/* CurtainProvider lives here so it has access to useNavigate */}
       <CurtainProvider>
-        <Routes>
-          <Route path="/" element={<Home />} />
-          <Route path="/works" element={<Works />} />
-          <Route path="/about" element={<About />} />
-          <Route path="/protocol" element={<ProtocolPage />} />
-          <Route path="/contact" element={<Contact />} />
-          <Route path="/pricing" element={<Pricing />} />
-        </Routes>
+        <Suspense fallback={null}>
+          <Routes>
+            <Route path="/" element={<Home />} />
+            <Route path="/works" element={<Works />} />
+            <Route path="/about" element={<About />} />
+            <Route path="/contact" element={<Contact />} />
+            <Route path="/pricing" element={<Pricing />} />
+            <Route path="*" element={<NotFoundPage />} />
+          </Routes>
+        </Suspense>
       </CurtainProvider>
     </main>
   );

@@ -1,4 +1,4 @@
-import { ReactNode, useLayoutEffect, useRef } from 'react';
+import { ReactNode, useEffect, useLayoutEffect, useRef } from 'react';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
 import { cn } from '../lib/utils';
 
@@ -98,11 +98,14 @@ export default function SwipeStack({ items, className, dark = false, size = 'def
 
     const onWheel = (e: WheelEvent) => {
       if (el.scrollWidth <= el.clientWidth + 4) return;
-      // Only hijack vertical scroll if it's significantly more vertical than horizontal
       if (Math.abs(e.deltaY) > Math.abs(e.deltaX) * 1.5) {
-        e.preventDefault();
-        // Use 'auto' behavior to prevent "muddy" queued smooth animations
-        el.scrollTo({ left: el.scrollLeft + e.deltaY, behavior: 'auto' });
+        const canScrollRight = e.deltaY > 0 && el.scrollLeft < el.scrollWidth - el.clientWidth - 2;
+        const canScrollLeft = e.deltaY < 0 && el.scrollLeft > 2;
+        if (canScrollRight || canScrollLeft) {
+          e.preventDefault();
+          e.stopPropagation();
+          el.scrollTo({ left: el.scrollLeft + e.deltaY, behavior: 'auto' });
+        }
       }
     };
 
@@ -123,8 +126,47 @@ export default function SwipeStack({ items, className, dark = false, size = 'def
     };
   }, [items.length]);
 
+  const onPointerMoveRef = useRef((e: PointerEvent) => {
+    if (!dragState.current.isDragging) return;
+    const dx = e.pageX - dragState.current.startX;
+    dragState.current.moved = Math.abs(dx);
+
+    if (trackRef.current) {
+      trackRef.current.scrollLeft = dragState.current.startScroll - dx;
+    }
+  });
+
+  const onPointerUpRef = useRef(() => {
+    if (!dragState.current.isDragging) return;
+    dragState.current.isDragging = false;
+
+    const el = trackRef.current;
+    if (el) {
+      el.style.scrollSnapType = 'x mandatory';
+      el.style.scrollBehavior = 'smooth';
+      el.classList.remove('dragging');
+
+      if (dragState.current.moved > 5) {
+        const step = getStep();
+        const nearest = Math.round(el.scrollLeft / step) * step;
+        el.scrollTo({ left: nearest, behavior: 'smooth' });
+      }
+    }
+
+    window.removeEventListener('pointermove', onPointerMoveRef.current);
+    window.removeEventListener('pointerup', onPointerUpRef.current);
+  });
+
+  useEffect(() => {
+    const moveHandler = onPointerMoveRef.current;
+    const upHandler = onPointerUpRef.current;
+    return () => {
+      window.removeEventListener('pointermove', moveHandler);
+      window.removeEventListener('pointerup', upHandler);
+    };
+  }, []);
+
   const onPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
-    // Let native touch scrolling handle itself beautifully
     if (e.pointerType !== 'mouse') return;
     const el = trackRef.current;
     if (!el) return;
@@ -136,50 +178,15 @@ export default function SwipeStack({ items, className, dark = false, size = 'def
       moved: 0,
     };
 
-    // Disable snap and smooth temporarily for 1:1 mouse tracking
     el.style.scrollSnapType = 'none';
     el.style.scrollBehavior = 'auto';
     el.classList.add('dragging');
 
-    window.addEventListener('pointermove', onPointerMove);
-    window.addEventListener('pointerup', onPointerUp);
-  };
-
-  const onPointerMove = (e: PointerEvent) => {
-    if (!dragState.current.isDragging) return;
-    const dx = e.pageX - dragState.current.startX;
-    dragState.current.moved = Math.abs(dx);
-
-    if (trackRef.current) {
-      trackRef.current.scrollLeft = dragState.current.startScroll - dx;
-    }
-  };
-
-  const onPointerUp = () => {
-    if (!dragState.current.isDragging) return;
-    dragState.current.isDragging = false;
-
-    const el = trackRef.current;
-    if (el) {
-      // Restore native smooth snapping
-      el.style.scrollSnapType = 'x mandatory';
-      el.style.scrollBehavior = 'smooth';
-      el.classList.remove('dragging');
-
-      // Snap to nearest card if a drag actually occurred
-      if (dragState.current.moved > 5) {
-        const step = getStep();
-        const nearest = Math.round(el.scrollLeft / step) * step;
-        el.scrollTo({ left: nearest, behavior: 'smooth' });
-      }
-    }
-
-    window.removeEventListener('pointermove', onPointerMove);
-    window.removeEventListener('pointerup', onPointerUp);
+    window.addEventListener('pointermove', onPointerMoveRef.current);
+    window.addEventListener('pointerup', onPointerUpRef.current);
   };
 
   const onClickCapture = (e: React.MouseEvent<HTMLDivElement>) => {
-    // Prevent clicks on card contents if the user was actually dragging
     if (dragState.current.moved > 5) {
       e.preventDefault();
       e.stopPropagation();
@@ -235,7 +242,6 @@ export default function SwipeStack({ items, className, dark = false, size = 'def
             key={item.id}
             className={cn(
               'razlo-glow-card is-active shrink-0 snap-start rounded-[1.5rem] p-6 sm:p-7',
-              /* NEW — size-based widths */
               size === 'pricing'
                 ? 'w-[88vw] max-w-[360px] sm:w-[380px] md:w-[420px] lg:w-[440px]'
                 : 'w-[82vw] max-w-[330px] sm:w-[340px] md:w-[360px] lg:w-[380px]',

@@ -1,8 +1,8 @@
 import { useEffect } from 'react';
-// Bug fix: was importing from 'framer-motion', corrected to 'motion/react'
-import { motion, useMotionValue, useTransform } from 'motion/react';
+import { motion } from 'motion/react';
 import { X, ChevronLeft, ChevronRight, ExternalLink } from 'lucide-react';
 import { Project } from '../../types/project';
+import { optimizeCloudinaryUrl } from '../../lib/utils';
 import MediaGallery from '../MediaGallery';
 import MediaCarousel from '../MediaCarousel';
 import CustomVideo from '../CustomVideo';
@@ -76,20 +76,22 @@ const ProjectDetail: React.FC<ProjectDetailProps> = ({
             ) : (
               <CustomVideo
                 src={project.videoUrl!}
-                poster={project.image}
+                poster={optimizeCloudinaryUrl(project.image, 1200)}
                 className="w-full h-full object-contain"
               />
             )
           ) : hasGallery ? (
             <MediaCarousel
+              key={project.id}
               images={project.gallery!}
               className="w-full h-full rounded-xl bg-black/40"
               objectFit="contain"
             />
           ) : (
             <img
-              src={project.image}
+              src={optimizeCloudinaryUrl(project.image, 1400)}
               alt={project.title}
+              decoding="async"
               className="max-h-full max-w-full w-auto h-auto object-contain rounded-xl shadow-2xl"
             />
           )}
@@ -98,7 +100,6 @@ const ProjectDetail: React.FC<ProjectDetailProps> = ({
 
       {/* Content Area */}
       <div className="relative w-full h-[50vh] md:h-full md:w-[38%] lg:w-[35%] flex flex-col bg-[#F5F3EF] dark:bg-noir-surface shadow-[-20px_0_40px_rgba(0,0,0,0.05)] dark:shadow-[-20px_0_40px_rgba(0,0,0,0.3)]">
-        {/* Scrollable text content */}
         <div className="flex-1 overflow-y-auto px-6 py-8 md:p-10 lg:p-12 pb-32 hide-scrollbar">
           <div className="flex flex-col gap-6">
             <div className="flex items-center gap-3">

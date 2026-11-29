@@ -1,14 +1,52 @@
+import { useEffect, useState } from 'react';
+
+let cachedGrainUrl: string | null = null;
+
+function getGrainTileUrl(): string {
+  if (cachedGrainUrl) return cachedGrainUrl;
+  if (typeof document === 'undefined') return '';
+
+  const size = 96;
+  const canvas = document.createElement('canvas');
+  canvas.width = size;
+  canvas.height = size;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return '';
+
+  const img = ctx.createImageData(size, size);
+  const data = img.data;
+  for (let i = 0; i < data.length; i += 4) {
+    const v = Math.floor(Math.random() * 255);
+    data[i] = v;
+    data[i + 1] = v;
+    data[i + 2] = v;
+    data[i + 3] = 255;
+  }
+  ctx.putImageData(img, 0, 0);
+  cachedGrainUrl = canvas.toDataURL('image/png');
+  return cachedGrainUrl;
+}
+
 const NoiseOverlay = () => {
+  const [tileUrl, setTileUrl] = useState<string>(() => cachedGrainUrl || '');
+
+  useEffect(() => {
+    if (!tileUrl) {
+      setTileUrl(getGrainTileUrl());
+    }
+  }, [tileUrl]);
+
+  if (!tileUrl) return null;
+
   return (
     <div
       className="fixed inset-0 z-[9999] pointer-events-none select-none"
       aria-hidden="true"
       style={{
-        backgroundImage: `url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E")`,
+        backgroundImage: `url("${tileUrl}")`,
         backgroundRepeat: 'repeat',
-        backgroundSize: '128px 128px',
-        opacity: 0.022,
-        mixBlendMode: 'multiply',
+        backgroundSize: '96px 96px',
+        opacity: 0.032,
       }}
     />
   );

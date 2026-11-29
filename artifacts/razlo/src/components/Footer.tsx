@@ -1,71 +1,311 @@
+import { useEffect, useId, useRef, useState } from 'react';
 import { useCurtain } from './Curtain';
+import { preloadRoute } from '../lib/routePrefetch';
+import RazloLogo from './RazloLogo';
+import './Footer.css';
 
 const LINKS = [
   { label: 'Home', path: '/' },
   { label: 'Works', path: '/works' },
   { label: 'About', path: '/about' },
-  { label: 'Protocol', path: '/protocol' },
   { label: 'Pricing', path: '/pricing' },
   { label: 'Contact', path: '/contact' },
 ];
 
 const Footer = () => {
   const { navigate } = useCurtain();
+  const uid = useId().replace(/:/g, '');
+  const [email, setEmail] = useState('');
+  const [toastMsg, setToastMsg] = useState('');
+  const [toastVisible, setToastVisible] = useState(false);
+  const timerRef = useRef<number | null>(null);
+
+  const showToast = (msg: string) => {
+    setToastMsg(msg);
+    setToastVisible(true);
+    if (timerRef.current) window.clearTimeout(timerRef.current);
+    timerRef.current = window.setTimeout(() => setToastVisible(false), 2600);
+  };
+
+  useEffect(() => {
+    return () => {
+      if (timerRef.current) window.clearTimeout(timerRef.current);
+    };
+  }, []);
+
+  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const val = email.trim();
+    if (!val || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val)) {
+      showToast('Please enter a valid email address.');
+      return;
+    }
+    showToast(`You're in the loop — subscribed ${val}`);
+    setEmail('');
+  };
+
+  const idOrbLg = `ft-olg-${uid}`;
+  const idOrbBd = `ft-obd-${uid}`;
+  const idRimWarm = `ft-rw-${uid}`;
+  const idRimBr = `ft-rbr-${uid}`;
 
   return (
-    <footer className="relative overflow-hidden bg-[#EAE6DE] dark:bg-[#0E0E0E] px-5 pb-7 pt-16 text-black dark:text-white sm:px-8 md:px-12 lg:px-20 transition-colors duration-500">
-      {/* Drifting icon sheet background pattern */}
-      <div className="ft-pat" aria-hidden="true" />
-      <div className="absolute inset-0 bg-noise opacity-[0.03] dark:opacity-[0.04] pointer-events-none mix-blend-overlay" />
+    <div className="rz-footer-wrap">
+      <svg className="ft-svg-defs" aria-hidden="true">
+        <defs>
+          <radialGradient id={idOrbLg} cx="35%" cy="30%" r="72%">
+            <stop offset="0%" stopColor="#FFFBF7" stopOpacity="0.64" />
+            <stop offset="56%" stopColor="#F6DBC4" stopOpacity="0.36" />
+            <stop offset="86%" stopColor="#ECA978" stopOpacity="0.46" />
+            <stop offset="100%" stopColor="#D47634" stopOpacity="0.62" />
+          </radialGradient>
+          <radialGradient id={idOrbBd} cx="32%" cy="28%" r="74%">
+            <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.92" />
+            <stop offset="30%" stopColor="#FCECE0" stopOpacity="0.48" />
+            <stop offset="70%" stopColor="#EFA976" stopOpacity="0.54" />
+            <stop offset="92%" stopColor="#DA7E3E" stopOpacity="0.70" />
+            <stop offset="100%" stopColor="#FFF2E2" stopOpacity="0.88" />
+          </radialGradient>
+          <linearGradient id={idRimWarm} x1="12%" y1="12%" x2="88%" y2="88%">
+            <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.45" />
+            <stop offset="52%" stopColor="#F0A874" stopOpacity="0.76" />
+            <stop offset="100%" stopColor="#C86322" stopOpacity="0.90" />
+          </linearGradient>
+          <linearGradient id={idRimBr} x1="12%" y1="12%" x2="88%" y2="88%">
+            <stop offset="0%" stopColor="#C86322" stopOpacity="0.90" />
+            <stop offset="48%" stopColor="#F0A874" stopOpacity="0.74" />
+            <stop offset="100%" stopColor="#FFFFFF" stopOpacity="0.45" />
+          </linearGradient>
+        </defs>
+      </svg>
 
-      <div className="relative z-10 mx-auto max-w-[1500px]">
-        <div className="grid gap-14 border-b border-black/10 dark:border-white/10 pb-14 lg:grid-cols-[1.25fr_.75fr_.55fr] lg:gap-10">
-          <div>
-            <p className="mb-5 text-[10px] font-bold uppercase tracking-[0.27em] text-[#B15D2E] dark:text-[#FFB692]">Razlo.digital / Independent studio</p>
-            <button onClick={() => navigate('/')} className="font-serif text-[clamp(3.5rem,9vw,8rem)] leading-[0.74] tracking-[-0.075em] text-black dark:text-white focus:outline-none transition-transform hover:scale-[1.01] active:scale-[0.99] text-left">
-              RAZLO<span className="text-[#B15D2E] dark:text-[#FFB692]">.</span>
-            </button>
-            <p className="mt-7 max-w-sm text-sm leading-relaxed text-black/60 dark:text-white/60">Digital identities, websites, and moving image for brands with something to say.</p>
-          </div>
-          <nav className="grid grid-cols-2 content-start gap-x-8 gap-y-3 pt-2">
-            {LINKS.map((link) => (
-              <button
-                key={link.path}
-                onClick={() => navigate(link.path)}
-                className="group flex items-center justify-between border-b border-black/10 dark:border-white/10 py-3 text-left text-[10px] font-bold uppercase tracking-[0.18em] text-black/65 dark:text-white/65 transition-all hover:text-[#B15D2E] dark:hover:text-[#FFB692] hover:translate-x-1 focus:outline-none"
-              >
-                {link.label}<span className="opacity-0 transition-opacity group-hover:opacity-100">↗</span>
-              </button>
-            ))}
-          </nav>
-          <div className="flex flex-col justify-between gap-8 rounded-2xl border border-black/10 dark:border-white/10 bg-white/40 dark:bg-white/[0.04] backdrop-blur-md p-6 shadow-sm">
-            <div><span className="mb-3 block h-2 w-2 rounded-full bg-[#B15D2E] dark:bg-[#FFB692] shadow-[0_0_14px_#FFB692] dark:shadow-[0_0_14px_#FFB692]" /><p className="text-[10px] font-bold uppercase tracking-[0.2em] text-black/40 dark:text-white/40">Taking selected projects</p></div>
-            <a
-              href="https://wa.me/244926183068"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="razlo-glass-control inline-flex items-center justify-center rounded-full px-5 py-3 text-[10px] font-bold uppercase tracking-[0.17em] text-black dark:text-white border-black/20 dark:border-white/28 hover:bg-black/5 dark:hover:bg-white/11 transition-all hover:scale-[1.02]"
-            >
-              Start on WhatsApp ↗
-            </a>
-          </div>
+      {/* Ambient Waves */}
+      <svg className="ft-waves" viewBox="0 0 1600 900" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M 990 0 C 1080 180, 1220 270, 1600 280 L 1600 0 Z" fill="rgba(241, 210, 184, 0.28)" />
+        <path d="M 1210 245 C 1340 190, 1440 70, 1600 48" fill="none" stroke="rgba(214, 126, 68, 0.50)" strokeWidth="1.35" />
+        <path d="M 120 900 C 380 780, 560 880, 790 890 C 1020 900, 1140 740, 1420 755" fill="none" stroke="rgba(218, 138, 82, 0.34)" strokeWidth="1.2" />
+      </svg>
+
+      {/* Peripheral 3D Translucent Glass Orbs */}
+      <div className="ft-orbs" aria-hidden="true">
+        <div className="ft-orb ft-orb--ml">
+          <svg viewBox="0 0 260 260">
+            <circle cx="130" cy="130" r="126" fill={`url(#${idOrbLg})`} stroke={`url(#${idRimWarm})`} strokeWidth="2" />
+            <path d="M 140 244 A 116 116 0 0 0 244 140" fill="none" stroke="#FFFFFF" strokeWidth="5" strokeLinecap="round" opacity="0.64" />
+            <path d="M 164 236 A 112 112 0 0 0 236 164" fill="none" stroke="#FFFFFF" strokeWidth="2.2" strokeLinecap="round" opacity="0.96" />
+          </svg>
         </div>
-        <div className="flex flex-col gap-3 pt-6 text-[9px] font-bold uppercase tracking-[0.18em] text-black/40 dark:text-white/40 sm:flex-row sm:items-center sm:justify-between">
-          <span>© {new Date().getFullYear()} Razlo Digital Studio</span>
-          <span>Luanda, Angola · Working worldwide</span>
+        <div className="ft-orb ft-orb--mr">
+          <svg viewBox="0 0 100 100">
+            <circle cx="50" cy="50" r="47" fill={`url(#${idOrbBd})`} stroke={`url(#${idRimWarm})`} strokeWidth="1.5" />
+            <ellipse cx="33" cy="27" rx="14" ry="8" transform="rotate(-32 33 27)" fill="#FFFFFF" opacity="0.94" />
+            <path d="M 38 88 A 40 40 0 0 0 86 58" fill="none" stroke="#FFF4E6" strokeWidth="3.2" strokeLinecap="round" opacity="0.82" />
+          </svg>
+        </div>
+        <div className="ft-orb ft-orb--bl">
+          <svg viewBox="0 0 100 100">
+            <circle cx="50" cy="50" r="47" fill={`url(#${idOrbBd})`} stroke={`url(#${idRimWarm})`} strokeWidth="1.5" />
+            <ellipse cx="33" cy="27" rx="13" ry="7.5" transform="rotate(-32 33 27)" fill="#FFFFFF" opacity="0.92" />
+            <path d="M 38 88 A 40 40 0 0 0 86 58" fill="none" stroke="#FFF4E6" strokeWidth="3" strokeLinecap="round" opacity="0.80" />
+          </svg>
+        </div>
+        <div className="ft-orb ft-orb--bc">
+          <svg viewBox="0 0 100 100">
+            <circle cx="50" cy="50" r="46" fill={`url(#${idOrbBd})`} stroke={`url(#${idRimWarm})`} strokeWidth="2" />
+            <ellipse cx="34" cy="28" rx="14" ry="8" transform="rotate(-30 34 28)" fill="#FFFFFF" opacity="0.92" />
+          </svg>
+        </div>
+        <div className="ft-orb ft-orb--br">
+          <svg viewBox="0 0 400 400">
+            <circle cx="200" cy="200" r="196" fill={`url(#${idOrbLg})`} stroke={`url(#${idRimBr})`} strokeWidth="2.2" />
+            <path d="M 16 185 A 184 184 0 0 1 185 16" fill="none" stroke="#FFFFFF" strokeWidth="6" strokeLinecap="round" opacity="0.66" />
+            <path d="M 24 155 A 178 178 0 0 1 155 24" fill="none" stroke="#FFFFFF" strokeWidth="2.6" strokeLinecap="round" opacity="0.96" />
+          </svg>
         </div>
       </div>
 
-      <style>{`
-        .ft-pat{position:absolute;inset:-300px;z-index:0;pointer-events:none;background:currentColor;opacity:.09;
-          color:#0E0E0E;
-          -webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260' viewBox='0 0 260 260'%3E%3Cg fill='none' stroke='%23000' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cg opacity='.85' transform='translate(49.6 49.6) scale(1.2)'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18'/%3E%3C/g%3E%3Cg opacity='.85' transform='translate(181.6 49.6) scale(1.2)'%3E%3Crect x='3' y='5' width='18' height='14' rx='2'/%3E%3Cpath d='M7 5v14M17 5v14M3 10h4M3 14h4M17 10h4M17 14h4'/%3E%3C/g%3E%3Cg opacity='.85' transform='translate(49.6 181.6) scale(1.2)'%3E%3Cpath d='M17 3l4 4L8 20l-5 1 1-5z'/%3E%3C/g%3E%3Cg opacity='.85' transform='translate(181.6 181.6) scale(1.2)'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M10 8l6 4-6 4z'/%3E%3C/g%3E%3Cg opacity='.6' transform='translate(117.6 117.6) scale(1.2)'%3E%3Cpath d='M12 2v20M2 12h20M5 5l14 14M19 5L5 19'/%3E%3C/g%3E%3C/g%3E%3Cg fill='%23000' opacity='.45'%3E%3Ccircle cx='0' cy='0' r='2'/%3E%3Ccircle cx='130' cy='0' r='2'/%3E%3Ccircle cx='260' cy='0' r='2'/%3E%3Ccircle cx='0' cy='130' r='2'/%3E%3Ccircle cx='260' cy='130' r='2'/%3E%3Ccircle cx='0' cy='260' r='2'/%3E%3Ccircle cx='130' cy='260' r='2'/%3E%3Ccircle cx='260' cy='260' r='2'/%3E%3C/g%3E%3Cg fill='%23000' opacity='.5'%3E%3Cpath d='M130 22l5 5-5 5-5-5z'/%3E%3Cpath d='M130 228l5 5-5 5-5-5z'/%3E%3Cpath d='M22 130l5 5-5 5-5-5z'/%3E%3Cpath d='M228 130l5 5-5 5-5-5z'/%3E%3C/g%3E%3C/svg%3E");
-          mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260' viewBox='0 0 260 260'%3E%3Cg fill='none' stroke='%23000' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cg opacity='.85' transform='translate(49.6 49.6) scale(1.2)'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18'/%3E%3C/g%3E%3Cg opacity='.85' transform='translate(181.6 49.6) scale(1.2)'%3E%3Crect x='3' y='5' width='18' height='14' rx='2'/%3E%3Cpath d='M7 5v14M17 5v14M3 10h4M3 14h4M17 10h4M17 14h4'/%3E%3C/g%3E%3Cg opacity='.85' transform='translate(49.6 181.6) scale(1.2)'%3E%3Cpath d='M17 3l4 4L8 20l-5 1 1-5z'/%3E%3C/g%3E%3Cg opacity='.85' transform='translate(181.6 181.6) scale(1.2)'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M10 8l6 4-6 4z'/%3E%3C/g%3E%3Cg opacity='.6' transform='translate(117.6 117.6) scale(1.2)'%3E%3Cpath d='M12 2v20M2 12h20M5 5l14 14M19 5L5 19'/%3E%3C/g%3E%3C/g%3E%3Cg fill='%23000' opacity='.45'%3E%3Ccircle cx='0' cy='0' r='2'/%3E%3Ccircle cx='130' cy='0' r='2'/%3E%3Ccircle cx='260' cy='0' r='2'/%3E%3Ccircle cx='0' cy='130' r='2'/%3E%3Ccircle cx='260' cy='130' r='2'/%3E%3Ccircle cx='0' cy='260' r='2'/%3E%3Ccircle cx='130' cy='260' r='2'/%3E%3Ccircle cx='260' cy='260' r='2'/%3E%3C/g%3E%3Cg fill='%23000' opacity='.5'%3E%3Cpath d='M130 22l5 5-5 5-5-5z'/%3E%3Cpath d='M130 228l5 5-5 5-5-5z'/%3E%3Cpath d='M22 130l5 5-5 5-5-5z'/%3E%3Cpath d='M228 130l5 5-5 5-5-5z'/%3E%3C/g%3E%3C/svg%3E");
-          animation:ft-pat 90s linear infinite;will-change:transform}
-        .dark .ft-pat{color:#FFF;opacity:.075}
-        @keyframes ft-pat{to{transform:translate3d(260px,260px,0)}}
-      `}</style>
-    </footer>
+      <footer className="ft-shell" role="contentinfo">
+        <div className="ft-columns">
+          {/* Column 1: Brand & Socials */}
+          <div className="ft-brand-col">
+            <a
+              href="/"
+              className="ft-brand-lockup"
+              onPointerEnter={() => preloadRoute('/')}
+              onClick={(e) => {
+                e.preventDefault();
+                navigate('/');
+              }}
+            >
+              <RazloLogo size={54} mode="interactive" framed />
+              <span className="ft-brand-text">
+                <span className="ft-brand-name">Razlo</span>
+                <span className="ft-brand-sub">DIGITAL STUDIO</span>
+              </span>
+            </a>
+
+            <div className="ft-brand-copy">
+              <p>Ideas. Design. Impact.</p>
+              <p>
+                Building digital experiences
+                <br />
+                that move.
+              </p>
+            </div>
+
+            <div className="ft-social-row" aria-label="Social media links">
+              <button
+                type="button"
+                className="ft-social-orb"
+                aria-label="X"
+                onClick={() => showToast('Opening Razlo Digital on X')}
+              >
+                <svg viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
+                </svg>
+              </button>
+              <button
+                type="button"
+                className="ft-social-orb"
+                aria-label="YouTube"
+                onClick={() => showToast('Opening Razlo Digital on YouTube')}
+              >
+                <svg viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2 31.4 31.4 0 0 0 0 12a31.4 31.4 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1A31.4 31.4 0 0 0 24 12a31.4 31.4 0 0 0-.5-5.8zM9.6 15.6V8.4l6.2 3.6-6.2 3.6z" />
+                </svg>
+              </button>
+              <button
+                type="button"
+                className="ft-social-orb"
+                aria-label="Instagram"
+                onClick={() => showToast('Opening Razlo Digital on Instagram')}
+              >
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <rect x="2.5" y="2.5" width="19" height="19" rx="5" />
+                  <circle cx="12" cy="12" r="4.2" />
+                  <circle cx="17.6" cy="6.4" r="1" fill="currentColor" stroke="none" />
+                </svg>
+              </button>
+              <button
+                type="button"
+                className="ft-social-orb"
+                aria-label="LinkedIn"
+                onClick={() => showToast('Opening Razlo Digital on LinkedIn')}
+              >
+                <svg viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M4.98 3.5A2.5 2.5 0 1 1 5 8.5a2.5 2.5 0 0 1-.02-5zM3 9h4v12H3V9zm7 0h3.8v1.7h.1c.5-1 1.8-2 3.8-2 4.1 0 4.8 2.7 4.8 6.2V21h-4v-5.4c0-1.3 0-3-1.8-3s-2.1 1.4-2.1 2.9V21h-4V9z" />
+                </svg>
+              </button>
+              <a
+                href="https://wa.me/244926183068"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="ft-social-orb"
+                aria-label="WhatsApp"
+              >
+                <svg viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M12.04 2a9.9 9.9 0 0 0-8.57 14.86L2 22l5.3-1.39A9.92 9.92 0 1 0 12.04 2zm0 18.14a8.24 8.24 0 0 1-4.2-1.15l-.3-.18-3.14.82.84-3.06-.2-.31a8.26 8.26 0 1 1 7 3.88zm4.53-6.18c-.25-.12-1.47-.73-1.7-.81s-.4-.12-.56.12-.64.81-.79.98-.29.19-.54.06a6.77 6.77 0 0 1-1.99-1.23 7.5 7.5 0 0 1-1.38-1.72c-.14-.25-.02-.38.11-.5s.25-.29.37-.43.17-.25.25-.41.04-.31-.02-.43-.56-1.36-.77-1.86c-.2-.49-.41-.42-.56-.43h-.48a.92.92 0 0 0-.66.31 2.79 2.79 0 0 0-.87 2.08 4.86 4.86 0 0 0 1.02 2.58 11.12 11.12 0 0 0 4.26 3.77c.6.26 1.06.41 1.42.53a3.43 3.43 0 0 0 1.57.1 2.57 2.57 0 0 0 1.68-1.18 2.08 2.08 0 0 0 .14-1.18c-.06-.11-.23-.17-.48-.3z" />
+                </svg>
+              </a>
+            </div>
+          </div>
+
+          <div className="ft-divider" aria-hidden="true" />
+
+          {/* Column 2: Explore */}
+          <nav aria-label="Footer navigation">
+            <div className="ft-eyebrow">EXPLORE</div>
+            <ul className="ft-explore-list">
+              {LINKS.map((link) => (
+                <li key={link.path}>
+                  <a
+                    href={link.path}
+                    className="ft-explore-link"
+                    onPointerEnter={() => preloadRoute(link.path)}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      navigate(link.path);
+                    }}
+                  >
+                    <span>{link.label}</span>
+                    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                      <path d="M4.5 11.5L11.5 4.5M5.5 4.5H11.5V10.5" />
+                    </svg>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+
+          <div className="ft-divider" aria-hidden="true" />
+
+          {/* Column 3: Stay In The Loop */}
+          <div className="ft-loop-col">
+            <div className="ft-eyebrow">STAY IN THE LOOP</div>
+            <h2 className="ft-loop-heading">
+              Get the latest updates,
+              <br />
+              projects and <em>ideas</em>.
+            </h2>
+            <form className="ft-glass-form" onSubmit={handleSubmit} noValidate>
+              <svg className="ft-input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <rect x="3" y="5" width="18" height="14" rx="2.5" />
+                <path d="M3.5 7l8.5 6 8.5-6" />
+              </svg>
+              <input
+                type="email"
+                className="ft-glass-input"
+                placeholder="Your email address"
+                aria-label="Your email address"
+                autoComplete="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                required
+              />
+              <button type="submit" className="ft-submit-orb" aria-label="Subscribe to newsletter">
+                <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="M4 10h12M11 5l5 5-5 5" />
+                </svg>
+              </button>
+            </form>
+          </div>
+        </div>
+
+        {/* Bottom Frosted Liquid-Glass Copyright Capsule */}
+        <div className="ft-capsule">
+          <div className="ft-capsule-left">
+            &copy; {new Date().getFullYear()} Razlo Digital. All rights reserved.
+          </div>
+          <div className="ft-capsule-center" aria-hidden="true">
+            <span className="ft-center-rule" />
+            <svg className="ft-center-star" viewBox="0 0 16 16" fill="currentColor">
+              <path d="M8 0.5 L9.8 6.2 L15.5 8 L9.8 9.8 L8 15.5 L6.2 9.8 L0.5 8 L6.2 6.2 Z" />
+            </svg>
+            <span className="ft-center-rule" />
+          </div>
+          <div className="ft-capsule-right">
+            <span className="ft-loc-item">
+              <svg width="13" height="13" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+                <path d="M8 1.2a4.6 4.6 0 0 0-4.6 4.6c0 3.3 4.6 8.8 4.6 8.8s4.6-5.5 4.6-8.8A4.6 4.6 0 0 0 8 1.2zm0 6.3a1.7 1.7 0 1 1 0-3.4 1.7 1.7 0 0 1 0 3.4z" />
+              </svg>
+              <span>Luanda, Angola</span>
+            </span>
+            <span className="ft-loc-divider" aria-hidden="true" />
+            <span className="ft-craft-item">
+              <span>Crafted with</span>
+              <svg className="ft-copper-heart" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+                <path d="M8 14.2S1.5 9.9 1.5 5.4A3.4 3.4 0 0 1 8 3.6a3.4 3.4 0 0 1 6.5 1.8C14.5 9.9 8 14.2 8 14.2z" />
+              </svg>
+              <span>by Razlo</span>
+            </span>
+          </div>
+        </div>
+      </footer>
+
+      <div className={`ft-toast${toastVisible ? ' is-visible' : ''}`} role="status" aria-live="polite">
+        {toastMsg}
+      </div>
+    </div>
   );
 };
 

@@ -4,6 +4,7 @@ import Values from '../components/Values';
 import Projects from '../components/Projects';
 import ProcessShowcase from '../components/ProcessShowcase';
 import Footer from '../components/Footer';
+import SectionCompartment from '../components/SectionCompartment';
 import { useDocumentMeta } from '../lib/useDocumentMeta';
 
 const Home = () => {
@@ -13,14 +14,24 @@ const Home = () => {
   );
 
   return (
-    <>
+    <div className="razlo-home-canvas">
       <Navbar />
-      <div className="dark"><Hero /></div>
-      <Values />
-      <div className="dark"><Projects /></div>
-      <div className="dark"><ProcessShowcase /></div>
-      <Footer />
-    </>
+      <SectionCompartment id="hero" initialInView>
+        <Hero />
+      </SectionCompartment>
+      <SectionCompartment id="values">
+        <Values />
+      </SectionCompartment>
+      <SectionCompartment id="projects">
+        <Projects />
+      </SectionCompartment>
+      <SectionCompartment id="process">
+        <ProcessShowcase />
+      </SectionCompartment>
+      <SectionCompartment id="footer">
+        <Footer />
+      </SectionCompartment>
+    </div>
   );
 };
 

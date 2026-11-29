@@ -1,111 +1,127 @@
-import React, { createContext, useContext, useRef, useState, useCallback, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { motion, AnimatePresence, useReducedMotion } from 'motion/react';
-import { SEAM_SLAT_COUNT, SEAM_SLAT_BASE, SeamFace } from './glass/Seam';
+import {
+  createContext,
+  useContext,
+  useState,
+  useCallback,
+  useEffect,
+  useRef,
+  startTransition,
+  type ReactNode,
+} from 'react';
+import { useNavigate, useLocation } from 'react-router-dom';
+import { scrollToTopImmediate } from '../lib/lenis';
+import { preloadRoute } from '../lib/routePrefetch';
+import RazloLogo from './RazloLogo';
+import './Curtain.css';
 
-interface CurtainContextValue {
+interface CurtainContextType {
   navigate: (path: string) => void;
 }
 
-const CurtainContext = createContext<CurtainContextValue | null>(null);
+type CurtainPhase = 'idle' | 'covering' | 'holding' | 'revealing';
+
+const CurtainContext = createContext<CurtainContextType>({
+  navigate: () => {},
+});
 
 export function useCurtain() {
-  const ctx = useContext(CurtainContext);
-  if (!ctx) throw new Error('useCurtain must be used inside CurtainProvider');
-  return ctx;
+  return useContext(CurtainContext);
 }
 
-interface CurtainProviderProps {
-  children: React.ReactNode;
-}
+const COVER_MS = 460;
+const POST_MOUNT_HOLD_MS = 220;
+const REVEAL_MS = 495;
 
-// Signature easing used across the site's seam cut
-const EASE: [number, number, number, number] = [0.77, 0, 0.18, 1];
-const STAGGER = 0.045;
-
-export function CurtainProvider({ children }: CurtainProviderProps) {
-  const [visible, setVisible] = useState(false);
-  const [phase, setPhase] = useState<'in' | 'out'>('in');
-  const navTarget = useRef<string>('');
+export function CurtainProvider({ children }: { children: ReactNode }) {
   const routerNavigate = useNavigate();
-  const reduceMotion = useReducedMotion();
+  const location = useLocation();
+  const [phase, setPhase] = useState<CurtainPhase>('idle');
+  const lockRef = useRef(false);
+  const timersRef = useRef<number[]>([]);
+  const rafsRef = useRef<number[]>([]);
 
-  const navigate = useCallback((path: string) => {
-    navTarget.current = path;
-    setPhase('in');
-    setVisible(true);
+  const clearScheduled = useCallback(() => {
+    timersRef.current.forEach((id) => window.clearTimeout(id));
+    timersRef.current = [];
+    rafsRef.current.forEach((id) => cancelAnimationFrame(id));
+    rafsRef.current = [];
   }, []);
 
-  const handleAnimationComplete = useCallback(() => {
-    if (phase === 'in') {
-      routerNavigate(navTarget.current);
-      window.scrollTo(0, 0);
-      setPhase('out');
-    } else {
-      setVisible(false);
-    }
-  }, [phase, routerNavigate]);
-
-  // Reduced motion keeps the slats still (a plain cross-fade instead of a
-  // sweep) and drives the same phase machine on a timer instead of waiting
-  // on a transform that never changes.
   useEffect(() => {
-    if (!reduceMotion || !visible) return;
-    const timer = window.setTimeout(handleAnimationComplete, 220);
-    return () => window.clearTimeout(timer);
-  }, [reduceMotion, visible, phase, handleAnimationComplete]);
+    return () => {
+      clearScheduled();
+    };
+  }, [clearScheduled]);
 
-  // Seam cut: glass slats sweep in from alternating sides to cover the
-  // viewport (IN), then continue their sweep off the far side once the new
-  // route has mounted underneath (OUT) — a cut, not a fade.
-  const cover = phase === 'in';
-  const duration = cover ? 0.5 : 0.46;
+  const navigate = useCallback(
+    (path: string) => {
+      const normalized = path.split('#')[0] || '/';
+      if (normalized === location.pathname && !path.includes('#')) {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        return;
+      }
+
+      if (lockRef.current) return;
+      lockRef.current = true;
+      clearScheduled();
+      setPhase('covering');
+
+      const prefetchPromise = preloadRoute(normalized);
+
+      const coverTimer = window.setTimeout(async () => {
+        setPhase('holding');
+        await prefetchPromise;
+
+        startTransition(() => {
+          routerNavigate(path);
+        });
+        scrollToTopImmediate();
+
+        const raf1 = requestAnimationFrame(() => {
+          const raf2 = requestAnimationFrame(() => {
+            const holdTimer = window.setTimeout(() => {
+              setPhase('revealing');
+              const revealTimer = window.setTimeout(() => {
+                setPhase('idle');
+                lockRef.current = false;
+              }, REVEAL_MS);
+              timersRef.current.push(revealTimer);
+            }, POST_MOUNT_HOLD_MS);
+            timersRef.current.push(holdTimer);
+          });
+          rafsRef.current.push(raf2);
+        });
+        rafsRef.current.push(raf1);
+      }, COVER_MS);
+
+      timersRef.current.push(coverTimer);
+    },
+    [location.pathname, routerNavigate, clearScheduled]
+  );
 
   return (
     <CurtainContext.Provider value={{ navigate }}>
       {children}
-      <AnimatePresence>
-        {visible && (
-          <motion.div
-            key="curtain"
-            className="pointer-events-none fixed inset-0 z-[9000] overflow-hidden"
-            style={{ willChange: 'opacity', contain: 'strict' }}
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.16 }}
-          >
-            {Array.from({ length: SEAM_SLAT_COUNT }).map((_, i) => {
-              const fromLeft = i % 2 === 0;
-              const restX = fromLeft ? '-101%' : '101%';
-              const exitX = fromLeft ? '101%' : '-101%';
-              const isLast = i === SEAM_SLAT_COUNT - 1;
-              return (
-                <motion.div
-                  key={i}
-                  className="absolute left-0 w-full overflow-hidden bg-[#120F0D]/90 dark:bg-[#0A0A0A]/95 shadow-[0_8px_30px_rgba(0,0,0,0.5)]"
-                  style={{
-                    top: `${(i * 100) / SEAM_SLAT_COUNT}%`,
-                    height: `${100 / SEAM_SLAT_COUNT + 0.5}%`,
-                    transform: 'translateZ(0)',
-                    willChange: 'transform',
-                  }}
-                  initial={{ x: reduceMotion ? '0%' : restX }}
-                  animate={{ x: reduceMotion ? '0%' : cover ? '0%' : exitX }}
-                  transition={{
-                    duration: reduceMotion ? 0.01 : duration,
-                    ease: EASE,
-                    delay: reduceMotion ? 0 : i * STAGGER,
-                  }}
-                  onAnimationComplete={!reduceMotion && isLast ? handleAnimationComplete : undefined}
-                >
-                  <SeamFace />
-                </motion.div>
-              );
-            })}
-          </motion.div>
-        )}
-      </AnimatePresence>
+      {phase !== 'idle' && (
+        <div
+          className="razlo-curtain"
+          data-phase={phase}
+          aria-hidden="true"
+        >
+          <div className="razlo-curtain-back" />
+          <div className="razlo-curtain-front">
+            <span className="razlo-curtain-line" />
+            <span className="razlo-curtain-line" />
+          </div>
+          <div className="razlo-curtain-crest">
+            <RazloLogo size={96} mode="cinema" />
+            <span className="razlo-curtain-wordmark">
+              RAZLO<span className="razlo-curtain-dot">.</span>
+            </span>
+            <span className="razlo-curtain-sub">DIGITAL STUDIO</span>
+          </div>
+        </div>
+      )}
     </CurtainContext.Provider>
   );
 }

@@ -1,0 +1,174 @@
+.razlo-curtain {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  overflow: hidden;
+  pointer-events: auto;
+}
+
+.razlo-curtain[data-phase="revealing"] {
+  pointer-events: none;
+}
+
+.razlo-curtain-back {
+  position: absolute;
+  inset: 0;
+  background: #1A1512;
+  will-change: transform;
+  transform: translate3d(0, 100%, 0);
+}
+
+.razlo-curtain-front {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  background:
+    linear-gradient(165deg, rgba(255, 255, 255, 0.03) 0%, transparent 45%),
+    #0C0B0A;
+  will-change: transform;
+  transform: translate3d(0, 100%, 0);
+}
+
+.razlo-curtain-line {
+  display: block;
+  width: 100%;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(196, 92, 46, 0.78) 22%,
+    rgba(246, 184, 146, 0.95) 50%,
+    rgba(196, 92, 46, 0.78) 78%,
+    transparent 100%
+  );
+  pointer-events: none;
+}
+
+.razlo-curtain-crest {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  pointer-events: none;
+  will-change: transform, opacity;
+  opacity: 0;
+}
+
+.razlo-curtain-wordmark {
+  font-family: var(--font-serif);
+  font-weight: 500;
+  font-size: clamp(1.9rem, 3.8vw, 2.9rem);
+  letter-spacing: -0.02em;
+  line-height: 1;
+  color: #F5F2EC;
+}
+
+.razlo-curtain-dot {
+  color: #C86D3B;
+}
+
+.razlo-curtain-sub {
+  font-family: var(--font-sans);
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.34em;
+  text-transform: uppercase;
+  color: rgba(245, 242, 236, 0.62);
+}
+
+/* --- Cover phase (dual-plane staggered entrance) --- */
+.razlo-curtain[data-phase="covering"] .razlo-curtain-back {
+  animation: rc2-in 360ms cubic-bezier(0.76, 0, 0.24, 1) 0ms both;
+}
+
+.razlo-curtain[data-phase="covering"] .razlo-curtain-front {
+  animation: rc2-in 380ms cubic-bezier(0.76, 0, 0.24, 1) 65ms both;
+}
+
+.razlo-curtain[data-phase="covering"] .razlo-curtain-crest {
+  animation: rc2-crest-in 300ms cubic-bezier(0.22, 1, 0.36, 1) 130ms both;
+}
+
+/* --- Holding phase (route swaps behind solid obsidian stage) --- */
+.razlo-curtain[data-phase="holding"] .razlo-curtain-back,
+.razlo-curtain[data-phase="holding"] .razlo-curtain-front {
+  transform: translate3d(0, 0%, 0);
+}
+
+.razlo-curtain[data-phase="holding"] .razlo-curtain-crest {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+/* --- Reveal phase (reverse parallax upward exit) --- */
+.razlo-curtain[data-phase="revealing"] .razlo-curtain-crest {
+  animation: rc2-crest-out 200ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.razlo-curtain[data-phase="revealing"] .razlo-curtain-front {
+  animation: rc2-out 380ms cubic-bezier(0.76, 0, 0.24, 1) 40ms both;
+}
+
+.razlo-curtain[data-phase="revealing"] .razlo-curtain-back {
+  animation: rc2-out 380ms cubic-bezier(0.76, 0, 0.24, 1) 105ms both;
+}
+
+@keyframes rc2-in {
+  from {
+    transform: translate3d(0, 100%, 0);
+  }
+  to {
+    transform: translate3d(0, 0%, 0);
+  }
+}
+
+@keyframes rc2-out {
+  from {
+    transform: translate3d(0, 0%, 0);
+  }
+  to {
+    transform: translate3d(0, -100%, 0);
+  }
+}
+
+@keyframes rc2-crest-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes rc2-crest-out {
+  from {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    opacity: 0;
+    transform: translate3d(0, -10px, 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .razlo-curtain[data-phase="covering"] .razlo-curtain-back,
+  .razlo-curtain[data-phase="covering"] .razlo-curtain-front,
+  .razlo-curtain[data-phase="revealing"] .razlo-curtain-front,
+  .razlo-curtain[data-phase="revealing"] .razlo-curtain-back {
+    animation-duration: 120ms;
+    animation-delay: 0ms;
+  }
+  .razlo-curtain[data-phase="covering"] .razlo-curtain-crest,
+  .razlo-curtain[data-phase="revealing"] .razlo-curtain-crest {
+    animation-duration: 120ms;
+    animation-delay: 0ms;
+  }
+}

@@ -3,7 +3,7 @@ import { Project, Category } from '../types/project';
 export const PROJECTS: Project[] = [
   {
     id: '01',
-    title: 'veloria',
+    title: 'Veloria',
     category: 'Web Development',
     image: 'https://res.cloudinary.com/dv9jpkgrs/image/upload/v1772994247/veloria-git-main-rafael-bulezis-projects.vercel.app__sycozm.webp',
     description: "Veloria is a premier seafood destination on the Luanda coastline, blending fresh Atlantic flavors with sophisticated, panoramic ocean views. The experience celebrates Angola's rich maritime heritage through a refined, seasonal menu served in an elegant, sun-drenched setting.",
@@ -93,7 +93,7 @@ export const PROJECTS: Project[] = [
     image: 'https://res.cloudinary.com/dv9jpkgrs/image/upload/v1773073079/Whisk_c451e4d9353ac399ab1438a486573712dr_d8hsrf.jpg',
     videoUrl: 'https://youtu.be/F8s7b0EvDPs?si=G9GgY_6LK17Vxkak',
     fullVideoUrl: 'https://youtu.be/F8s7b0EvDPs?si=G9GgY_6LK17Vxkak',
-    description: 'A intense cinematic study of structure, justice, and authority.',
+    description: 'An intense cinematic study of structure, justice, and authority.',
     techStack: ['Directing', 'Cinematography', 'Sound Design'],
     year: '2026',
   },

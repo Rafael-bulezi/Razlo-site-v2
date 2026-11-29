@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="l2-sky" x1="0%" y1="0%" x2="0%" y2="62%">
+      <stop offset="0%" stop-color="#141826" />
+      <stop offset="38%" stop-color="#3C2620" />
+      <stop offset="74%" stop-color="#C9703C" />
+      <stop offset="100%" stop-color="#FFD49E" />
+    </linearGradient>
+    <linearGradient id="l2-sea" x1="0%" y1="58%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#E5985E" />
+      <stop offset="22%" stop-color="#4A2B1D" />
+      <stop offset="68%" stop-color="#120B08" />
+      <stop offset="100%" stop-color="#060403" />
+    </linearGradient>
+    <radialGradient id="l2-sun" cx="50%" cy="56%" r="34%">
+      <stop offset="0%" stop-color="#FFFCEB" stop-opacity="0.96" />
+      <stop offset="26%" stop-color="#FFC788" stop-opacity="0.62" />
+      <stop offset="64%" stop-color="#C86228" stop-opacity="0.22" />
+      <stop offset="100%" stop-color="#060403" stop-opacity="0" />
+    </radialGradient>
+    <radialGradient id="l2-waterglow" cx="50%" cy="0%" r="58%">
+      <stop offset="0%" stop-color="#FFE2B2" stop-opacity="0.64" />
+      <stop offset="45%" stop-color="#D47438" stop-opacity="0.24" />
+      <stop offset="100%" stop-color="#060403" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="l2-metal" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFF2E0" stop-opacity="0.90" />
+      <stop offset="44%" stop-color="#DD8E56" stop-opacity="0.72" />
+      <stop offset="100%" stop-color="#4A2310" stop-opacity="0.88" />
+    </linearGradient>
+  </defs>
+
+  <!-- Twilight Atlantic sky + ocean bay -->
+  <rect width="800" height="362" fill="url(#l2-sky)" />
+  <rect y="360" width="800" height="240" fill="url(#l2-sea)" />
+  <circle cx="400" cy="340" r="245" fill="url(#l2-sun)" />
+  <ellipse cx="400" cy="364" rx="220" ry="120" fill="url(#l2-waterglow)" />
+
+  <!-- Smooth layered coastal headlands + soft dusk bay curve -->
+  <path d="M0 362 Q140 330, 260 348 Q350 360, 440 344 Q580 318, 800 356 V368 H0 Z" fill="#181113" opacity="0.78" />
+  <path d="M180 360 V310 C180 302, 206 302, 206 310 V360 M216 360 V272 C216 264, 248 264, 248 272 V360 M544 360 V260 C544 252, 578 252, 578 260 V360 M588 360 V298 C588 292, 616 292, 616 298 V360" fill="#120C0E" opacity="0.90" />
+
+  <!-- Subtle sunlit coastal skyline reflections (soft horizontal shimmer lines) -->
+  <g stroke="#FFE5B8" stroke-linecap="round">
+    <line x1="250" y1="363" x2="550" y2="363" stroke-width="2.4" opacity="0.78" />
+    <line x1="296" y1="378" x2="504" y2="378" stroke-width="2" opacity="0.62" />
+    <line x1="330" y1="394" x2="470" y2="394" stroke-width="1.8" opacity="0.46" />
+    <line x1="354" y1="412" x2="446" y2="412" stroke-width="1.5" opacity="0.34" />
+    <line x1="370" y1="430" x2="430" y2="430" stroke-width="1.3" opacity="0.24" />
+  </g>
+
+  <!-- Obsidian architectural threshold arch looking outward -->
+  <path d="M0 0 H800 V600 H0 Z M230 98 C230 58, 570 58, 570 98 V474 H230 Z" fill="#0B0706" fill-rule="evenodd" opacity="0.94" />
+  <path d="M230 98 C230 58, 570 58, 570 98 V474 H230 Z" fill="none" stroke="url(#l2-metal)" stroke-width="3" />
+  <ellipse cx="400" cy="482" rx="185" ry="26" fill="url(#l2-waterglow)" opacity="0.52" />
+  <line x1="230" y1="474" x2="570" y2="474" stroke="#FFE9C8" stroke-opacity="0.72" stroke-width="2" />
+</svg>
