@@ -189,6 +189,51 @@ export default function Values() {
         />
       </svg>
 
+      <svg className="rv-accent rv-arc rv-arc--bl" viewBox="0 0 360 320" preserveAspectRatio="none" fill="none" aria-hidden="true">
+        <defs>
+          <linearGradient id={`rv-abl-${uid}`} x1="0" y1="290" x2="310" y2="30" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stopColor="#DF7D4C" stopOpacity="0.72" />
+            <stop offset="55%" stopColor="#E5B997" stopOpacity="0.46" />
+            <stop offset="100%" stopColor="#E5B997" stopOpacity="0" />
+          </linearGradient>
+        </defs>
+        <path
+          d="M-10 300 C85 245, 165 145, 325 22"
+          stroke={`url(#rv-abl-${uid})`}
+          strokeWidth="1.25"
+          strokeLinecap="round"
+          vectorEffect="non-scaling-stroke"
+        />
+        <path
+          d="M0 245 C95 235, 195 268, 290 315"
+          stroke="#E8CEB8"
+          strokeWidth="1.05"
+          strokeOpacity="0.58"
+          strokeLinecap="round"
+          vectorEffect="non-scaling-stroke"
+        />
+      </svg>
+
+      <svg className="rv-accent rv-star rv-star--bl" viewBox="0 0 38 46" fill="none" aria-hidden="true">
+        <defs>
+          <linearGradient id={`rv-sbl-g-${uid}`} x1="19" y1="1" x2="19" y2="45" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stopColor="#E8A979" />
+            <stop offset="50%" stopColor="#C85C28" />
+            <stop offset="100%" stopColor="#E8A979" />
+          </linearGradient>
+          <radialGradient id={`rv-sbl-c-${uid}`} cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stopColor="#F6C8A2" stopOpacity="0.88" />
+            <stop offset="50%" stopColor="#C85C28" stopOpacity="0.32" />
+            <stop offset="100%" stopColor="#C85C28" stopOpacity="0" />
+          </radialGradient>
+        </defs>
+        <path
+          d="M19 1 C19.1 20.6, 20.2 22.8, 37 23 C20.2 23.2, 19.1 25.4, 19 45 C18.9 25.4, 17.8 23.2, 1 23 C17.8 22.8, 18.9 20.6, 19 1 Z"
+          fill={`url(#rv-sbl-g-${uid})`}
+        />
+        <circle cx="19" cy="23" r="2.8" fill={`url(#rv-sbl-c-${uid})`} />
+      </svg>
+
       <svg className="rv-accent rv-arc rv-arc--right" viewBox="0 0 340 540" preserveAspectRatio="none" fill="none" aria-hidden="true">
         <defs>
           <linearGradient id={`rv-ar-${uid}`} x1="340" y1="14" x2="80" y2="532" gradientUnits="userSpaceOnUse">
@@ -281,51 +326,39 @@ export default function Values() {
           </div>
         </div>
 
-        {/* 2. Bottom-Left Satin-Metallic Rose-Copper Sphere */}
+        {/* 2. Bottom-Left Small Crystal Pearl Orb */}
         <div className="rv-sphere-wrap rv-sphere-wrap--bl">
           <div className="rv-sphere-inner rv-sphere-bl">
-            <svg viewBox="0 0 580 580" fill="none">
+            <svg viewBox="0 0 120 120" fill="none">
               <defs>
-                <clipPath id={`rv-bl-clip-${uid}`}><circle cx="290" cy="290" r="238" /></clipPath>
-                <radialGradient id={`rv-bl-ao-${uid}`} cx="50%" cy="50%" r="50%">
-                  <stop offset="0%" stopColor="#7E3B18" stopOpacity="0.22" />
-                  <stop offset="60%" stopColor="#A66A43" stopOpacity="0.10" />
-                  <stop offset="100%" stopColor="#F6EAE0" stopOpacity="0" />
+                <clipPath id={`rv-bl-clip-${uid}`}><circle cx="60" cy="56" r="44" /></clipPath>
+                <radialGradient id={`rv-bl-sh-${uid}`} cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stopColor="#965D38" stopOpacity="0.22" />
+                  <stop offset="100%" stopColor="#B07A54" stopOpacity="0" />
                 </radialGradient>
-                <radialGradient id={`rv-bl-met-${uid}`} cx="38%" cy="30%" r="72%" fx="33%" fy="24%">
-                  <stop offset="0%" stopColor="#F2CAA6" />
-                  <stop offset="16%" stopColor="#E8B388" />
-                  <stop offset="40%" stopColor="#D28B5B" />
-                  <stop offset="68%" stopColor="#A95B2E" />
-                  <stop offset="92%" stopColor="#7E3B18" />
-                  <stop offset="100%" stopColor="#6B2F11" />
+                <radialGradient id={`rv-bl-body-${uid}`} cx="38%" cy="32%" r="66%">
+                  <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.48" />
+                  <stop offset="48%" stopColor="#F8EDE4" stopOpacity="0.16" />
+                  <stop offset="100%" stopColor="#C4743A" stopOpacity="0.36" />
                 </radialGradient>
-                <radialGradient id={`rv-bl-sb-${uid}`} cx="46%" cy="42%" r="54%">
-                  <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.82" />
-                  <stop offset="38%" stopColor="#FFF7EF" stopOpacity="0.48" />
-                  <stop offset="76%" stopColor="#F6D5B8" stopOpacity="0.14" />
-                  <stop offset="100%" stopColor="#E8B388" stopOpacity="0" />
+                <radialGradient id={`rv-bl-amb-${uid}`} cx="74%" cy="62%" r="52%">
+                  <stop offset="0%" stopColor="#CC6C2B" stopOpacity="0.72" />
+                  <stop offset="100%" stopColor="#DE9560" stopOpacity="0" />
                 </radialGradient>
-                <radialGradient id={`rv-bl-sp-${uid}`} cx="50%" cy="50%" r="50%">
-                  <stop offset="0%" stopColor="#FFFDF9" stopOpacity="0.86" />
-                  <stop offset="42%" stopColor="#FCE0C6" stopOpacity="0.42" />
-                  <stop offset="100%" stopColor="#D28B5B" stopOpacity="0" />
-                </radialGradient>
-                <linearGradient id={`rv-bl-fr-${uid}`} x1="60%" y1="6%" x2="74%" y2="96%">
-                  <stop offset="0%" stopColor="#FFF9F3" stopOpacity="0.18" />
-                  <stop offset="28%" stopColor="#FFF9F3" stopOpacity="0.88" />
-                  <stop offset="76%" stopColor="#F2D8C2" stopOpacity="0.64" />
-                  <stop offset="100%" stopColor="#D9A37B" stopOpacity="0.12" />
+                <linearGradient id={`rv-bl-rim-${uid}`} x1="20" y1="16" x2="100" y2="96" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.94" />
+                  <stop offset="68%" stopColor="#BA632A" stopOpacity="0.74" />
+                  <stop offset="100%" stopColor="#FFFDF9" stopOpacity="0.90" />
                 </linearGradient>
               </defs>
-              <ellipse cx="308" cy="282" rx="246" ry="242" fill={`url(#rv-bl-ao-${uid})`} />
+              <ellipse cx="58" cy="102" rx="30" ry="7" fill={`url(#rv-bl-sh-${uid})`} />
               <g clipPath={`url(#rv-bl-clip-${uid})`}>
-                <circle cx="290" cy="290" r="238" fill={`url(#rv-bl-met-${uid})`} />
-                <ellipse cx="222" cy="146" rx="188" ry="102" transform="rotate(-18 222 146)" fill={`url(#rv-bl-sb-${uid})`} />
-                <path d="M 118 156 C 172 86, 266 56, 356 76" stroke="#FFFFFF" strokeWidth="14" strokeLinecap="round" strokeOpacity="0.58" />
-                <ellipse cx="448" cy="202" rx="54" ry="86" transform="rotate(-24 448 202)" fill={`url(#rv-bl-sp-${uid})`} />
-                <path d="M 516 248 A 232 232 0 0 1 402 496" stroke={`url(#rv-bl-fr-${uid})`} strokeWidth="10" strokeLinecap="round" />
+                <circle cx="60" cy="56" r="44" fill={`url(#rv-bl-body-${uid})`} />
+                <path d="M84 22 C102 38 104 72 84 90 C72 100 56 102 44 97 C66 94 84 78 88 56 C90 42 86 30 80 20 Z" fill={`url(#rv-bl-amb-${uid})`} />
+                <path d="M38 92 C50 100 70 100 82 91" stroke="#FFFDF8" strokeWidth="2.4" strokeLinecap="round" strokeOpacity="0.90" />
+                <ellipse cx="41" cy="33" rx="10" ry="4.8" transform="rotate(-34 41 33)" fill="#FFFFFF" fillOpacity="0.95" />
               </g>
+              <circle cx="60" cy="56" r="43.2" stroke={`url(#rv-bl-rim-${uid})`} strokeWidth="1.25" />
             </svg>
           </div>
         </div>

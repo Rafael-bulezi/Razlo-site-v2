@@ -1,34 +1,51 @@
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
-import { PROJECTS } from '../../data/projects';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { CATEGORIES, PROJECTS } from '../../data/projects';
 import { optimizeCloudinaryUrl } from '../../lib/utils';
-import { Project } from '../../types/project';
+import { Category, Project } from '../../types/project';
+import CategoryDial from './CategoryDial';
 import './MovingArchiveShowcase.css';
 
-/* Featured 6 real Razlo projects; HERO_SLOT = 2 centers "02 Reflecting the Glory of GOD" */
-const ARCHIVE_IDS = ['01', '13', '02', '04', '09', '11'] as const;
-const HERO_SLOT = 2;
+/* Flagship lead order when All is selected so unified porcelain/copper covers frame center */
+const ALL_LEAD_IDS = ['01', '23', '18', '24', '19', '17', '15', '03'] as const;
 
-const SLOT_CURVE = [
-  { slot: 0, scale: 0.68, y: -0.05, z: -140, ry: 12.5, rx: -0.8, rz: -1.8, opacity: 0.86, zIndex: 2 },
-  { slot: 1, scale: 0.80, y: 0.005, z: -58, ry: 7.5, rx: 0.2, rz: -0.9, opacity: 0.95, zIndex: 4 },
-  { slot: 2, scale: 1.12, y: -0.025, z: 32, ry: 0.0, rx: 0.0, rz: 0.0, opacity: 1.00, zIndex: 7 },
-  { slot: 3, scale: 0.80, y: 0.005, z: -58, ry: -7.5, rx: 0.2, rz: 0.9, opacity: 0.95, zIndex: 5 },
-  { slot: 4, scale: 0.68, y: -0.05, z: -140, ry: -12.5, rx: -0.8, rz: 1.8, opacity: 0.86, zIndex: 3 },
-  { slot: 5, scale: 0.56, y: -0.10, z: -210, ry: -15.0, rx: -1.5, rz: 2.3, opacity: 0.76, zIndex: 1 },
-] as const;
+const SLOT_BY_OFFSET: Record<
+  number,
+  { scale: number; y: number; z: number; ry: number; rx: number; rz: number; opacity: number; zIndex: number }
+> = {
+  [-2]: { scale: 0.68, y: -0.05, z: -140, ry: 12.5, rx: -0.8, rz: -1.8, opacity: 0.86, zIndex: 2 },
+  [-1]: { scale: 0.80, y: 0.005, z: -58, ry: 7.5, rx: 0.2, rz: -0.9, opacity: 0.95, zIndex: 4 },
+  0: { scale: 1.12, y: -0.025, z: 32, ry: 0.0, rx: 0.0, rz: 0.0, opacity: 1.00, zIndex: 7 },
+  1: { scale: 0.80, y: 0.005, z: -58, ry: -7.5, rx: 0.2, rz: 0.9, opacity: 0.95, zIndex: 5 },
+  2: { scale: 0.68, y: -0.05, z: -140, ry: -12.5, rx: -0.8, rz: 1.8, opacity: 0.86, zIndex: 3 },
+  3: { scale: 0.56, y: -0.10, z: -210, ry: -15.0, rx: -1.5, rz: 2.3, opacity: 0.76, zIndex: 1 },
+};
+
+const REFERENCE_CURVE_SLOTS = [-2, -1, 0, 1, 2, 3].map((k) => SLOT_BY_OFFSET[k]);
 
 const SHORT_CATEGORY: Record<string, string> = {
-  'Web Development': 'SITE',
-  'Video Production': 'VIDEO',
-  'Graphic Authority': 'BRAND',
+  Websites: 'SITE',
+  Videos: 'VIDEO',
+  'Web Apps': 'WEB APP',
+  Design: 'DESIGN',
 };
 
 const mod = (n: number, m: number) => ((n % m) + m) % m;
 
+function getSignedOffset(cardIdx: number, activeIdx: number, total: number): number {
+  if (total <= 1) return 0;
+  let d = mod(cardIdx - activeIdx, total);
+  if (total === 2) return d;
+  if (total === 3) return d > 1 ? d - total : d;
+  if (total === 4) return d > 2 ? d - total : d;
+  if (total === 5) return d > 2 ? d - total : d;
+  return d > 3 ? d - total : d;
+}
+
 function projectedHalfWidth(
   cardW: number,
   cardH: number,
-  slot: (typeof SLOT_CURVE)[number],
+  slot: { scale: number; z: number; ry: number; rz: number },
   perspective: number
 ) {
   const deg = Math.PI / 180;
@@ -54,14 +71,40 @@ export default function MovingArchiveShowcase({
   const stageRef = useRef<HTMLElement | null>(null);
   const cardRefs = useRef<(HTMLButtonElement | null)[]>([]);
 
-  const featured = useMemo<Project[]>(() => {
+  const [activeCategory, setActiveCategory] = useState<Category>('All');
+
+  const orderedAll = useMemo<Project[]>(() => {
     const byId = new Map(PROJECTS.map((p) => [p.id, p]));
-    return ARCHIVE_IDS.map((id) => byId.get(id)).filter((p): p is Project => Boolean(p));
+    const lead = ALL_LEAD_IDS.map((id) => byId.get(id)).filter((p): p is Project => Boolean(p));
+    const leadSet = new Set(lead.map((p) => p.id));
+    return [...lead, ...PROJECTS.filter((p) => !leadSet.has(p.id))];
   }, []);
 
+  const categoryCounts = useMemo<Partial<Record<Category, number>>>(() => {
+    const counts: Partial<Record<Category, number>> = { All: PROJECTS.length };
+    CATEGORIES.forEach((cat) => {
+      if (cat !== 'All') {
+        counts[cat] = PROJECTS.filter((p) => p.category === cat).length;
+      }
+    });
+    return counts;
+  }, []);
+
+  const featured = useMemo<Project[]>(() => {
+    if (activeCategory === 'All') return orderedAll;
+    return orderedAll.filter((p) => p.category === activeCategory);
+  }, [activeCategory, orderedAll]);
+
   const count = featured.length;
-  const [activeIndex, setActiveIndex] = useState(HERO_SLOT);
+  const [activeIndex, setActiveIndex] = useState(2);
   const [isDragging, setIsDragging] = useState(false);
+
+  const handleCategoryChange = (cat: Category) => {
+    setActiveCategory(cat);
+    const nextList = cat === 'All' ? orderedAll : orderedAll.filter((p) => p.category === cat);
+    const nextLen = nextList.length;
+    setActiveIndex(nextLen >= 5 ? 2 : nextLen >= 3 ? 1 : 0);
+  };
 
   const dragRef = useRef({
     active: false,
@@ -100,53 +143,79 @@ export default function MovingArchiveShowcase({
     const curveLift = parseFloat(rootSt.getPropertyValue('--ma-curve-lift')) || 0.90;
     const curveBiasY = parseFloat(rootSt.getPropertyValue('--ma-curve-bias-y')) || 0.025;
 
-    const gaps: number[] = [];
     let totalGapW = 0;
-    for (let i = 0; i < count - 1; i++) {
-      const g = baseGap * 0.5 * (SLOT_CURVE[i].scale + SLOT_CURVE[i + 1].scale);
-      gaps.push(g);
-      totalGapW += g;
+    for (let i = 0; i < REFERENCE_CURVE_SLOTS.length - 1; i++) {
+      totalGapW += baseGap * 0.5 * (REFERENCE_CURVE_SLOTS[i].scale + REFERENCE_CURVE_SLOTS[i + 1].scale);
     }
 
     let unitSum = 0;
-    for (let i = 0; i < count; i++) {
-      unitSum += projectedHalfWidth(1, 1 / aspect, SLOT_CURVE[i], P) * 2;
+    for (let i = 0; i < REFERENCE_CURVE_SLOTS.length; i++) {
+      unitSum += projectedHalfWidth(1, 1 / aspect, REFERENCE_CURVE_SLOTS[i], P) * 2;
     }
 
-    const cardW = Math.min((availW - totalGapW) / unitSum, (availH / 1.32) * aspect, 380);
+    const cardW = Math.min((availW - totalGapW) / unitSum, (availH / 1.32) * aspect, 360);
     const cardH = cardW / aspect;
     stage.style.setProperty('--ma-card-w', `${cardW.toFixed(2)}px`);
     stage.style.setProperty('--ma-card-h', `${cardH.toFixed(2)}px`);
 
-    const halfWidths = SLOT_CURVE.map((s) => projectedHalfWidth(cardW, cardH, s, P));
-    const screenXs = [0];
-    for (let i = 0; i < count - 1; i++) {
-      screenXs.push(screenXs[i] + halfWidths[i] + gaps[i] + halfWidths[i + 1]);
-    }
-    let centerShiftX = -screenXs[HERO_SLOT];
-    const rightEdge = screenXs[count - 1] + centerShiftX + halfWidths[count - 1];
-    const leftEdge = screenXs[0] + centerShiftX - halfWidths[0];
-    if (rightEdge > availW * 0.5) {
-      centerShiftX -= Math.min(35, rightEdge - availW * 0.5);
-    } else if (leftEdge < -availW * 0.5) {
-      centerShiftX += Math.min(35, -availW * 0.5 - leftEdge);
+    // Compute exact horizontal positions for offsets -2, -1, 0, +1, +2, +3 anchored at offset 0 -> x = 0
+    const hw: Record<number, number> = {};
+    [-2, -1, 0, 1, 2, 3].forEach((off) => {
+      hw[off] = projectedHalfWidth(cardW, cardH, SLOT_BY_OFFSET[off], P);
+    });
+    const gapStep = (a: number, b: number) =>
+      baseGap * 0.5 * (SLOT_BY_OFFSET[a].scale + SLOT_BY_OFFSET[b].scale);
+
+    const posX: Record<number, number> = { 0: 0 };
+    posX[1] = posX[0] + hw[0] + gapStep(0, 1) + hw[1];
+    posX[2] = posX[1] + hw[1] + gapStep(1, 2) + hw[2];
+    posX[3] = posX[2] + hw[2] + gapStep(2, 3) + hw[3];
+    posX[-1] = posX[0] - (hw[0] + gapStep(-1, 0) + hw[-1]);
+    posX[-2] = posX[-1] - (hw[-1] + gapStep(-2, -1) + hw[-2]);
+
+    let centerShiftX = 0;
+    if (count >= 6) {
+      const rightEdge = posX[3] + hw[3];
+      const leftEdge = posX[-2] - hw[-2];
+      if (rightEdge > availW * 0.5) {
+        centerShiftX = -Math.min(35, rightEdge - availW * 0.5);
+      } else if (leftEdge < -availW * 0.5) {
+        centerShiftX = Math.min(35, -availW * 0.5 - leftEdge);
+      }
     }
 
-    cardRefs.current.forEach((el, cardIdx) => {
-      if (!el) return;
-      const slotIdx = mod(cardIdx - activeIndex + HERO_SLOT, count);
-      const s = SLOT_CURVE[slotIdx];
-      const invP = (P - s.z) / P;
-      el.style.setProperty('--tx', `${((screenXs[slotIdx] + centerShiftX) * invP).toFixed(2)}px`);
-      el.style.setProperty('--ty', `${((s.y * curveLift + curveBiasY) * cardH * invP).toFixed(2)}px`);
-      el.style.setProperty('--tz', `${s.z}px`);
-      el.style.setProperty('--ry', `${s.ry}deg`);
-      el.style.setProperty('--rx', `${s.rx}deg`);
-      el.style.setProperty('--rz', `${s.rz}deg`);
-      el.style.setProperty('--scale', String(s.scale));
-      el.style.setProperty('--opacity', String(s.opacity));
-      el.style.setProperty('--z-index', String(s.zIndex));
-    });
+    for (let cardIdx = 0; cardIdx < count; cardIdx++) {
+      const el = cardRefs.current[cardIdx];
+      if (!el) continue;
+      const offset = getSignedOffset(cardIdx, activeIndex, count);
+      const slot = SLOT_BY_OFFSET[offset];
+      if (!slot) {
+        const dir = offset > 0 ? 1 : -1;
+        el.dataset.hidden = 'true';
+        el.style.setProperty('--tx', `${(dir * availW * 0.36).toFixed(2)}px`);
+        el.style.setProperty('--ty', `${(0.06 * cardH).toFixed(2)}px`);
+        el.style.setProperty('--tz', '-280px');
+        el.style.setProperty('--ry', `${dir * -16}deg`);
+        el.style.setProperty('--rx', '-2deg');
+        el.style.setProperty('--rz', `${dir * 2.5}deg`);
+        el.style.setProperty('--scale', '0.45');
+        el.style.setProperty('--opacity', '0');
+        el.style.setProperty('--z-index', '0');
+        continue;
+      }
+
+      delete el.dataset.hidden;
+      const invP = (P - slot.z) / P;
+      el.style.setProperty('--tx', `${((posX[offset] + centerShiftX) * invP).toFixed(2)}px`);
+      el.style.setProperty('--ty', `${((slot.y * curveLift + curveBiasY) * cardH * invP).toFixed(2)}px`);
+      el.style.setProperty('--tz', `${slot.z}px`);
+      el.style.setProperty('--ry', `${slot.ry}deg`);
+      el.style.setProperty('--rx', `${slot.rx}deg`);
+      el.style.setProperty('--rz', `${slot.rz}deg`);
+      el.style.setProperty('--scale', String(slot.scale));
+      el.style.setProperty('--opacity', String(slot.opacity));
+      el.style.setProperty('--z-index', String(slot.zIndex));
+    }
   }, [activeIndex, count]);
 
   useEffect(() => {
@@ -166,7 +235,7 @@ export default function MovingArchiveShowcase({
 
   const handlePointerDown = (e: React.PointerEvent<HTMLElement>) => {
     if (e.pointerType === 'mouse' && e.button !== 0) return;
-    if ((e.target as HTMLElement).closest('.ma-pagination, .ma-topbar, .ma-vault-easter-egg')) return;
+    if ((e.target as HTMLElement).closest('.ma-pagination, .ma-topbar, .ma-vault-easter-egg, .cd-dock')) return;
     const card = (e.target as HTMLElement).closest<HTMLElement>('.ma-card');
     dragRef.current = {
       active: true,
@@ -621,6 +690,7 @@ export default function MovingArchiveShowcase({
                   <img
                     src={optimizeCloudinaryUrl(project.image, 900)}
                     alt={`${project.title} — ${project.category}`}
+                    className={project.id === '19' ? 'is-widescreen' : undefined}
                     loading={idx < 3 ? 'eager' : 'lazy'}
                     decoding="async"
                   />
@@ -639,23 +709,55 @@ export default function MovingArchiveShowcase({
         })}
       </div>
 
-      {/* Bottom 6-Capsule Pagination + Scroll Cue */}
-      <nav className="ma-pagination" aria-label="Archive project pagination">
-        <div className="ma-dots" role="tablist" aria-label="Select featured project">
-          {featured.map((project, idx) => (
+      {/* Bottom Category Dial + Pagination */}
+      <nav className="ma-pagination" aria-label="Archive project category and pagination">
+        <CategoryDial
+          variant="archive"
+          activeCategory={activeCategory}
+          onChange={handleCategoryChange}
+          counts={categoryCounts}
+        />
+
+        {count <= 8 ? (
+          <div className="ma-dots" role="tablist" aria-label="Select featured project">
+            {featured.map((project, idx) => (
+              <button
+                key={project.id}
+                type="button"
+                role="tab"
+                aria-selected={idx === activeIndex}
+                aria-label={`Focus project ${idx + 1}: ${project.title}`}
+                className={`ma-dot${idx === activeIndex ? ' is-active' : ''}`}
+                onClick={() => focusProject(idx)}
+              />
+            ))}
+          </div>
+        ) : (
+          <div className="ma-counter-row">
             <button
-              key={project.id}
               type="button"
-              role="tab"
-              aria-selected={idx === activeIndex}
-              aria-label={`Focus project ${idx + 1}: ${project.title}`}
-              className={`ma-dot${idx === activeIndex ? ' is-active' : ''}`}
-              onClick={() => focusProject(idx)}
-            />
-          ))}
-        </div>
+              className="ma-step-btn"
+              aria-label="Previous project"
+              onClick={() => stepProject(-1)}
+            >
+              <ChevronLeft size={14} strokeWidth={2} />
+            </button>
+            <span className="ma-counter-val">
+              {String(activeIndex + 1).padStart(2, '0')} / {String(count).padStart(2, '0')}
+            </span>
+            <button
+              type="button"
+              className="ma-step-btn"
+              aria-label="Next project"
+              onClick={() => stepProject(1)}
+            >
+              <ChevronRight size={14} strokeWidth={2} />
+            </button>
+          </div>
+        )}
+
         <div className="ma-hint-row">
-          <p className="ma-hint" aria-hidden="true">DRAG TO EXPLORE</p>
+          <p className="ma-hint" aria-hidden="true">TURN DIAL OR DRAG TO EXPLORE</p>
         </div>
       </nav>
     </section>

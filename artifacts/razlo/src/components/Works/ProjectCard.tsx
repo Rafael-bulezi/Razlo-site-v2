@@ -107,11 +107,13 @@ const ProjectCard: React.FC<ProjectCardProps> = ({ project, index, onClick, onFu
           <span className="pc-pill pc-pill--dark">
             {hasVideo && <Play size={9} className="fill-current text-[#FFB692]" />}
             <span>
-              {project.category === 'Video Production'
+              {project.category === 'Videos'
                 ? 'VIDEO'
-                : project.category === 'Web Development'
+                : project.category === 'Websites'
                 ? 'SITE'
-                : 'BRAND'}
+                : project.category === 'Web Apps'
+                ? 'WEB APP'
+                : 'DESIGN'}
             </span>
             {hasGallery && (
               <>

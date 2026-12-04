@@ -1,12 +1,12 @@
 const routeLoaders: Record<string, () => Promise<unknown>> = {
-  '/': () => import('../pages/Home'),
+  '/': () => Promise.resolve(),
   '/works': () => import('../pages/Works'),
   '/about': () => import('../pages/About'),
   '/contact': () => import('../pages/Contact'),
   '/pricing': () => import('../pages/Pricing'),
 };
 
-const prefetched = new Set<string>();
+const prefetched = new Set<string>(['/']);
 
 export function preloadRoute(path: string): Promise<void> {
   const clean = path.split('?')[0].split('#')[0] || '/';

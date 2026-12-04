@@ -5,7 +5,6 @@ import {
   useCallback,
   useEffect,
   useRef,
-  startTransition,
   type ReactNode,
 } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
@@ -28,23 +27,22 @@ export function useCurtain() {
   return useContext(CurtainContext);
 }
 
-const COVER_MS = 460;
+const COVER_MS = 420;
 const POST_MOUNT_HOLD_MS = 220;
-const REVEAL_MS = 495;
+const REVEAL_MS = 480;
+const PREFETCH_TIMEOUT_MS = 1400;
+const FAILSAFE_RESET_MS = 2400;
 
 export function CurtainProvider({ children }: { children: ReactNode }) {
   const routerNavigate = useNavigate();
   const location = useLocation();
   const [phase, setPhase] = useState<CurtainPhase>('idle');
-  const lockRef = useRef(false);
+  const seqRef = useRef(0);
   const timersRef = useRef<number[]>([]);
-  const rafsRef = useRef<number[]>([]);
 
   const clearScheduled = useCallback(() => {
     timersRef.current.forEach((id) => window.clearTimeout(id));
     timersRef.current = [];
-    rafsRef.current.forEach((id) => cancelAnimationFrame(id));
-    rafsRef.current = [];
   }, []);
 
   useEffect(() => {
@@ -53,45 +51,64 @@ export function CurtainProvider({ children }: { children: ReactNode }) {
     };
   }, [clearScheduled]);
 
+  /* Hard failsafe: guarantee browser Back/Forward or unexpected stalls never trap the overlay */
+  useEffect(() => {
+    if (phase === 'idle') return;
+    const failsafe = window.setTimeout(() => {
+      setPhase('idle');
+    }, FAILSAFE_RESET_MS);
+    return () => window.clearTimeout(failsafe);
+  }, [phase]);
+
   const navigate = useCallback(
     (path: string) => {
-      const normalized = path.split('#')[0] || '/';
-      if (normalized === location.pathname && !path.includes('#')) {
+      const normalized = path.split('?')[0].split('#')[0] || '/';
+      const currentClean = location.pathname || '/';
+      if (normalized === currentClean && !path.includes('#')) {
+        clearScheduled();
+        seqRef.current += 1;
+        setPhase('idle');
         window.scrollTo({ top: 0, behavior: 'smooth' });
         return;
       }
 
-      if (lockRef.current) return;
-      lockRef.current = true;
+      const seq = ++seqRef.current;
       clearScheduled();
       setPhase('covering');
 
-      const prefetchPromise = preloadRoute(normalized);
+      const prefetchWithTimeout = Promise.race([
+        preloadRoute(normalized).catch(() => undefined),
+        new Promise<void>((resolve) => {
+          const t = window.setTimeout(resolve, PREFETCH_TIMEOUT_MS);
+          timersRef.current.push(t);
+        }),
+      ]);
 
       const coverTimer = window.setTimeout(async () => {
+        if (seq !== seqRef.current) return;
         setPhase('holding');
-        await prefetchPromise;
 
-        startTransition(() => {
-          routerNavigate(path);
-        });
-        scrollToTopImmediate();
+        try {
+          await prefetchWithTimeout;
+        } finally {
+          if (seq === seqRef.current) {
+            document.body.style.overflow = '';
+            routerNavigate(path);
+            scrollToTopImmediate();
 
-        const raf1 = requestAnimationFrame(() => {
-          const raf2 = requestAnimationFrame(() => {
             const holdTimer = window.setTimeout(() => {
+              if (seq !== seqRef.current) return;
               setPhase('revealing');
+
               const revealTimer = window.setTimeout(() => {
+                if (seq !== seqRef.current) return;
                 setPhase('idle');
-                lockRef.current = false;
               }, REVEAL_MS);
               timersRef.current.push(revealTimer);
             }, POST_MOUNT_HOLD_MS);
             timersRef.current.push(holdTimer);
-          });
-          rafsRef.current.push(raf2);
-        });
-        rafsRef.current.push(raf1);
+          }
+        }
       }, COVER_MS);
 
       timersRef.current.push(coverTimer);

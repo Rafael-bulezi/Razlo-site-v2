@@ -1,77 +1,20 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { AnimatePresence } from 'motion/react';
+import { ArrowUpRight, Play } from 'lucide-react';
 import { PROJECTS } from '../data/projects';
 import { Project } from '../types/project';
 import { useCurtain } from './Curtain';
 import { preloadRoute } from '../lib/routePrefetch';
-import { optimizeCloudinaryUrl } from '../lib/utils';
 import ProjectDetail from './Works/ProjectDetail';
 import './Hero.css';
 
-interface HeroTile {
-  id: string;
-  tileClass: string;
-  tag: string;
-  lines: string[];
-  image: string;
-  alt: string;
-  route?: string;
-  projectId?: string;
-}
-
-const HERO_TILES: HeroTile[] = [
-  {
-    id: 'tile-1',
-    tileClass: 'hb-tile-1',
-    tag: 'Brand',
-    lines: ['CULTURE'],
-    image: 'https://res.cloudinary.com/dv9jpkgrs/image/upload/v1775924514/A_high-end_editorial_202604111718_rfhgga.jpg',
-    alt: 'Razlo creative direction — Culture',
-    route: '/about',
-  },
-  {
-    id: 'tile-2',
-    tileClass: 'hb-tile-2',
-    tag: 'Digital',
-    lines: ['LUANDA'],
-    image: 'https://res.cloudinary.com/dv9jpkgrs/image/upload/v1772994247/veloria-git-main-rafael-bulezis-projects.vercel.app__sycozm.webp',
-    alt: 'Veloria coastal digital web experience in Luanda',
-    projectId: '01',
-  },
-  {
-    id: 'tile-3',
-    tileClass: 'hb-tile-3',
-    tag: 'Film',
-    lines: ['STORIES'],
-    image: 'https://res.cloudinary.com/dv9jpkgrs/image/upload/v1773073079/Whisk_c451e4d9353ac399ab1438a486573712dr_d8hsrf.jpg',
-    alt: 'Law and Order cinematic film production — Stories',
-    projectId: '13',
-  },
-  {
-    id: 'tile-4',
-    tileClass: 'hb-tile-4',
-    tag: 'Brand',
-    lines: ['AUTHENTIC'],
-    image: 'https://res.cloudinary.com/dv9jpkgrs/image/upload/v1775924519/keep_the_image_202604111713_jkcq2i.jpg',
-    alt: 'Founder Rafael Bulezi — Authentic',
-    route: '/about',
-  },
-  {
-    id: 'tile-5',
-    tileClass: 'hb-tile-5',
-    tag: 'Digital',
-    lines: ['DETAILS'],
-    image: 'https://res.cloudinary.com/dv9jpkgrs/image/upload/v1786785301/file_00000000dd2071f4b0fc8f0d1fbf30ce_i7qm0r.png',
-    alt: 'Razlo editorial visual world — Details',
-    route: '/works',
-  },
-];
-
-const FEATURED_MODAL_IDS = ['01', '13'];
+const FEATURED_MODAL_IDS = ['01', '23', '18', '24', '19', '17'];
 
 export default function Hero() {
   const { navigate } = useCurtain();
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
+  const [reelHovered, setReelHovered] = useState(false);
+  const reelVideoRef = useRef<HTMLVideoElement>(null);
 
   const modalProjects = FEATURED_MODAL_IDS
     .map((id) => PROJECTS.find((p) => p.id === id))
@@ -80,82 +23,205 @@ export default function Hero() {
     ? modalProjects.findIndex((p) => p.id === selectedProject.id)
     : -1;
 
-  const handleTileClick = (tile: HeroTile) => {
-    if (tile.projectId) {
-      const proj = PROJECTS.find((p) => p.id === tile.projectId);
-      if (proj) {
-        setSelectedProject(proj);
-        return;
-      }
-    }
-    if (tile.route) {
-      navigate(tile.route);
+  const openProjectById = (id: string) => {
+    const proj = PROJECTS.find((p) => p.id === id);
+    if (proj) setSelectedProject(proj);
+  };
+
+  const handleReelPreview = (active: boolean) => {
+    setReelHovered(active);
+    const vid = reelVideoRef.current;
+    if (!vid) return;
+    if (active) {
+      vid.play().catch(() => {});
+    } else {
+      vid.pause();
+      vid.currentTime = 0;
     }
   };
 
   return (
     <>
       <section className="hero-bento-sec">
+        {/* Subtle Decorative Curves & Terracotta Orbit Behind Hero Triptych */}
+        <svg
+          className="hero-curves"
+          viewBox="0 0 1440 900"
+          fill="none"
+          preserveAspectRatio="xMidYMid slice"
+          aria-hidden="true"
+        >
+          <path
+            d="M520 -40 C690 120, 990 185, 1320 40"
+            stroke="#E8CEB8"
+            strokeWidth="1.2"
+            opacity="0.65"
+          />
+          <path
+            d="M290 0 C430 220, 390 420, 270 610"
+            stroke="#ECD7C5"
+            strokeWidth="1.1"
+            opacity="0.5"
+          />
+          <ellipse
+            cx="955"
+            cy="705"
+            rx="345"
+            ry="128"
+            transform="rotate(-17 955 705)"
+            stroke="#DF7D4C"
+            strokeWidth="1.35"
+            opacity="0.72"
+          />
+          <path
+            d="M520 890 C680 790, 940 740, 1420 510"
+            stroke="#E5B997"
+            strokeWidth="1"
+            opacity="0.55"
+          />
+        </svg>
+
         <div className="hero-bento-inner">
+          {/* Left Editorial Copy Column — Split into Top/Bottom for Mobile Sandwich Layout */}
           <div className="hero-copy">
-            <p className="hero-kicker">
-              Based in <b>Luanda</b>
-            </p>
+            <div className="hero-copy-top">
+              <p className="hero-kicker">
+                Based in <b>Luanda</b>
+              </p>
 
-            <h1 className="hero-title">
-              <span className="hero-title-line">Digital</span>
-              <span className="hero-title-line">experiences</span>
-              <span className="hero-title-line">
-                that <span className="hero-move-pill razlo-glass-pill"><em>move</em></span>
-              </span>
-              <span className="hero-title-line">people.</span>
-            </h1>
+              <h1 className="hero-title">
+                <span className="hero-title-line">Digital</span>
+                <span className="hero-title-line">experiences</span>
+                <span className="hero-title-line">
+                  that <em className="hero-move-accent">move</em>
+                </span>
+                <span className="hero-title-line">people.</span>
+              </h1>
+            </div>
 
-            <p className="hero-lede">
-              Websites, brands and films made to move people.
-            </p>
+            <div className="hero-copy-bottom">
+              <p className="hero-lede">
+                Websites, brands and films made to move people.
+              </p>
 
-            <a
-              className="hero-cta"
-              href="/works"
-              onPointerEnter={() => preloadRoute('/works')}
-              onClick={(e) => {
-                e.preventDefault();
-                navigate('/works');
-              }}
-            >
-              View our work <span className="hero-cta-arrow" aria-hidden="true">→</span>
-            </a>
+              <div className="hero-cta-row">
+                <button
+                  type="button"
+                  className="hero-reel-btn"
+                  onClick={() => openProjectById('19')}
+                >
+                  <span className="hero-reel-orb" aria-hidden="true">
+                    <Play size={13} fill="#FFFFFF" strokeWidth={0} />
+                  </span>
+                  <span>Watch Showreel</span>
+                </button>
+
+                <a
+                  className="hero-cta"
+                  href="/works"
+                  onPointerEnter={() => preloadRoute('/works')}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    navigate('/works');
+                  }}
+                >
+                  View our work <span className="hero-cta-arrow" aria-hidden="true">→</span>
+                </a>
+              </div>
+            </div>
           </div>
 
-          <div className="hero-grid">
-            {HERO_TILES.map((tile) => (
-              <button
-                key={tile.id}
-                type="button"
-                className={`hb-tile ${tile.tileClass}`}
-                onPointerEnter={() => tile.route && preloadRoute(tile.route)}
-                onClick={() => handleTileClick(tile)}
-                aria-label={`${tile.tag} — ${tile.lines.join(' ')}`}
-              >
-                <img
-                  src={optimizeCloudinaryUrl(tile.image, 960)}
-                  alt={tile.alt}
-                  loading="eager"
-                  decoding="async"
-                />
-                <span className="hb-scrim" />
-                <span className="hb-tag">{tile.tag}</span>
-                <div className="hb-caption">
-                  <p className="hb-headline">
-                    {tile.lines.map((line) => (
-                      <span key={line}>{line}</span>
-                    ))}
-                  </p>
-                  <span className="hb-dash" aria-hidden="true" />
-                </div>
-              </button>
-            ))}
+          {/* Right Slanted 3-Panel Triptych: Architecture / Sites · Founder Center · Showreel */}
+          <div className="hero-triptych-stage">
+            <div className="hero-floating-orb" aria-hidden="true" />
+
+            <div className="hero-triptych">
+              {/* Panel 1 — Architectural & Websites Showcase */}
+              <div className="ht-wrap ht-wrap--left">
+                <button
+                  type="button"
+                  className="ht-card ht-card--left"
+                  onClick={() => openProjectById('01')}
+                  aria-label="Websites — Veloria coastal dining experience"
+                >
+                  <div className="ht-card-inner">
+                    <img
+                      src="/projects/covers/veloria.jpg"
+                      alt="Veloria coastal architecture and website showcase"
+                      loading="eager"
+                      decoding="sync"
+                    />
+                  </div>
+                  <div className="ht-hover-pill">
+                    <span>Websites</span>
+                    <ArrowUpRight size={12} strokeWidth={2.2} aria-hidden="true" />
+                  </div>
+                </button>
+              </div>
+
+              {/* Panel 2 — Founder Portrait Centered */}
+              <div className="ht-wrap ht-wrap--center">
+                <button
+                  type="button"
+                  className="ht-card ht-card--center ht-card--founder"
+                  onPointerEnter={() => preloadRoute('/about')}
+                  onClick={() => navigate('/about')}
+                  aria-label="Rafael Bulezi — Razlo Digital Studio"
+                >
+                  <div className="ht-card-inner">
+                    <img
+                      src="/projects/covers/rafael-founder.jpg"
+                      alt="Rafael Bulezi — Founder of Razlo Digital Studio"
+                      loading="eager"
+                      decoding="sync"
+                    />
+                  </div>
+                  <div className="ht-hover-pill">
+                    <span>The Studio</span>
+                    <ArrowUpRight size={12} strokeWidth={2.2} aria-hidden="true" />
+                  </div>
+                </button>
+              </div>
+
+              {/* Panel 3 — Motion Showreel (Hover Previews Video · Click Plays Full Showreel) */}
+              <div className="ht-wrap ht-wrap--right">
+                <button
+                  type="button"
+                  className={`ht-card ht-card--right ht-card--showreel${reelHovered ? ' is-playing' : ''}`}
+                  onMouseEnter={() => handleReelPreview(true)}
+                  onMouseLeave={() => handleReelPreview(false)}
+                  onFocus={() => handleReelPreview(true)}
+                  onBlur={() => handleReelPreview(false)}
+                  onClick={() => openProjectById('19')}
+                  aria-label="Motion Showreel — Click to watch Razlo Showreel"
+                >
+                  <div className="ht-card-inner">
+                    <img
+                      src="/projects/covers/razlo-showreel.jpg?v=2"
+                      alt="Razlo Digital Studio Cinema Showreel cover"
+                      loading="eager"
+                      decoding="sync"
+                    />
+                    {reelHovered && !selectedProject && (
+                      <video
+                        ref={reelVideoRef}
+                        src="/videos/razlo-motion-showcase.mp4"
+                        autoPlay
+                        muted
+                        loop
+                        playsInline
+                        className="ht-reel-video"
+                        aria-hidden="true"
+                      />
+                    )}
+                  </div>
+                  <div className="ht-hover-pill">
+                    <Play size={10} fill="currentColor" strokeWidth={0} aria-hidden="true" />
+                    <span>Showreel</span>
+                  </div>
+                </button>
+              </div>
+            </div>
           </div>
         </div>
       </section>
@@ -165,10 +231,18 @@ export default function Hero() {
           <ProjectDetail
             project={selectedProject}
             onClose={() => setSelectedProject(null)}
-            onPrev={() => selectedIndex > 0 && setSelectedProject(modalProjects[selectedIndex - 1])}
-            onNext={() => selectedIndex < modalProjects.length - 1 && setSelectedProject(modalProjects[selectedIndex + 1])}
-            hasPrev={selectedIndex > 0}
-            hasNext={selectedIndex < modalProjects.length - 1}
+            hasPrev={modalProjects.length > 1}
+            hasNext={modalProjects.length > 1}
+            onNext={() => {
+              const base = selectedIndex >= 0 ? selectedIndex : 0;
+              setSelectedProject(modalProjects[(base + 1) % modalProjects.length]);
+            }}
+            onPrev={() => {
+              const base = selectedIndex >= 0 ? selectedIndex : 0;
+              setSelectedProject(
+                modalProjects[(base - 1 + modalProjects.length) % modalProjects.length]
+              );
+            }}
           />
         )}
       </AnimatePresence>

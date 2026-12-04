@@ -20,7 +20,7 @@ const CustomVideo: React.FC<CustomVideoProps> = ({
   muted = false,
 }) => {
   const videoRef = useRef<HTMLVideoElement>(null);
-  const [playing, setPlaying] = useState(autoPlay);
+  const [playing, setPlaying] = useState(false);
   const [isMuted, setIsMuted] = useState(muted);
   const [progress, setProgress] = useState(0);
   const [showControls, setShowControls] = useState(true);
@@ -32,9 +32,26 @@ const CustomVideo: React.FC<CustomVideoProps> = ({
     const onTimeUpdate = () => {
       if (vid.duration) setProgress((vid.currentTime / vid.duration) * 100);
     };
+    const onPlay = () => setPlaying(true);
+    const onPause = () => setPlaying(false);
     vid.addEventListener('timeupdate', onTimeUpdate);
-    return () => vid.removeEventListener('timeupdate', onTimeUpdate);
-  }, []);
+    vid.addEventListener('play', onPlay);
+    vid.addEventListener('pause', onPause);
+
+    if (autoPlay) {
+      vid.play().catch(() => {
+        vid.muted = true;
+        setIsMuted(true);
+        vid.play().catch(() => {});
+      });
+    }
+
+    return () => {
+      vid.removeEventListener('timeupdate', onTimeUpdate);
+      vid.removeEventListener('play', onPlay);
+      vid.removeEventListener('pause', onPause);
+    };
+  }, [autoPlay, src]);
 
   const togglePlay = () => {
     const vid = videoRef.current;

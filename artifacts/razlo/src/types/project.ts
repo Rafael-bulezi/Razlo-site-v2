@@ -1,4 +1,4 @@
-export type Category = 'All' | 'Web Development' | 'Video Production' | 'Graphic Authority';
+export type Category = 'All' | 'Websites' | 'Videos' | 'Web Apps' | 'Design';
 
 export interface Project {
   id: string;

@@ -15,7 +15,7 @@ export default function FilterBar({ activeCategory, onCategoryChange, counts }: 
       {CATEGORIES.map((category) => (
         <button key={category} type="button" onClick={() => onCategoryChange(category)} className={cn('relative flex items-center gap-2 rounded-full px-3 py-2 text-[10px] font-bold uppercase tracking-[0.14em] transition-colors md:px-4', activeCategory === category ? 'text-white dark:text-black' : 'text-black/45 hover:text-black dark:text-white/45 dark:hover:text-white')}>
           {activeCategory === category && <motion.span layoutId="works-filter" className="absolute inset-0 -z-0 rounded-full bg-black dark:bg-white" transition={{ type: 'spring', bounce: 0.2, duration: 0.5 }} />}
-          <span className="relative z-10">{category === 'Graphic Authority' ? 'Graphic Design' : category}</span>
+          <span className="relative z-10">{category}</span>
           {counts && <span className="relative z-10 opacity-50">{String(counts[category]).padStart(2, '0')}</span>}
         </button>
       ))}

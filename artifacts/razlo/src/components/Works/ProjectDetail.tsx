@@ -75,8 +75,10 @@ const ProjectDetail: React.FC<ProjectDetailProps> = ({
               </div>
             ) : (
               <CustomVideo
+                key={project.id}
                 src={project.videoUrl!}
                 poster={optimizeCloudinaryUrl(project.image, 1200)}
+                autoPlay
                 className="w-full h-full object-contain"
               />
             )

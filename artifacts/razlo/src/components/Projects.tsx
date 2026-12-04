@@ -9,8 +9,16 @@ import { PROJECTS } from '../data/projects';
 import { Project } from '../types/project';
 import './Projects.css';
 
-/* Featured 5 projects ordered so "02 Reflecting the Glory of GOD" opens centered at slot 0 */
-const FEATURED_IDS = ['01', '03', '02', '04', '05'] as const;
+/* Featured flagship works shown 4-up in the Home showcase */
+const FEATURED_IDS = ['01', '23', '18', '24', '19', '17', '15', '03'] as const;
+const PAGE_SIZE = 4;
+
+const SHORT_CATEGORY: Record<string, string> = {
+  Websites: 'SITE',
+  Videos: 'VIDEO',
+  'Web Apps': 'WEB APP',
+  Design: 'DESIGN',
+};
 
 export default function Projects() {
   const { navigate } = useCurtain();
@@ -27,14 +35,19 @@ export default function Projects() {
     return FEATURED_IDS.map((id) => byId.get(id)).filter((p): p is Project => Boolean(p));
   }, []);
 
-  const [activeIndex, setActiveIndex] = useState(2);
+  const [pageIndex, setPageIndex] = useState(0);
   const [modalIndex, setModalIndex] = useState<number | null>(null);
 
   const dragRef = useRef({ active: false, startX: 0, startY: 0, moved: false });
   const suppressClickRef = useRef(false);
 
   const count = items.length;
-  const step = (delta: number) => setActiveIndex((prev) => (prev + delta + count) % count);
+  const pageCount = Math.max(1, Math.ceil(count / PAGE_SIZE));
+  const step = (delta: number) => {
+    if (pageCount <= 1) return;
+    setPageIndex((prev) => (prev + delta + pageCount) % pageCount);
+  };
+  const visibleItems = items.slice(pageIndex * PAGE_SIZE, pageIndex * PAGE_SIZE + PAGE_SIZE);
 
   const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     if (e.pointerType === 'mouse' && e.button !== 0) return;
@@ -219,46 +232,43 @@ export default function Projects() {
             </button>
 
             <div className="sp-deck">
-              {items.map((project, idx) => {
-                const slot = ((idx - activeIndex + 2 + count) % count) - 2;
-                const isCenter = slot === 0;
-                const displayNum = String(idx + 1).padStart(2, '0');
+              {visibleItems.map((project, idx) => {
+                const globalIndex = pageIndex * PAGE_SIZE + idx;
+                const catShort = SHORT_CATEGORY[project.category] ?? project.category.toUpperCase();
 
                 return (
                   <button
                     key={project.id}
                     type="button"
                     className="sp-card"
-                    data-slot={slot}
-                    aria-current={isCenter ? 'true' : undefined}
-                    aria-label={isCenter ? `Open ${project.title} details` : `Focus ${project.title}`}
+                    aria-label={`Open ${project.title} details`}
                     onClick={() => {
                       if (suppressClickRef.current) return;
-                      if (isCenter) setModalIndex(idx);
-                      else setActiveIndex(idx);
+                      setModalIndex(globalIndex);
                     }}
                   >
-                    <img
-                      src={optimizeCloudinaryUrl(project.image, 900)}
-                      alt={`${project.title} — ${project.category}`}
-                      className="sp-card__media"
-                      loading={Math.abs(slot) <= 1 ? 'eager' : 'lazy'}
-                      decoding="async"
-                    />
-                    <span className="sp-card__scrim" aria-hidden="true" />
-                    <span className="sp-card__badge">{displayNum}</span>
-
-                    <div className="sp-card__footer">
-                      <div className="sp-card__meta">
-                        <h3 className="sp-card__title">{project.title}</h3>
-                        <span className="sp-card__category">
-                          {project.category} · {project.year}
-                        </span>
+                    <div className="sp-card__core">
+                      <div className="sp-card__media">
+                        <img
+                          src={optimizeCloudinaryUrl(project.image, 900)}
+                          alt={`${project.title} — ${project.category}`}
+                          loading="eager"
+                          decoding="sync"
+                        />
                       </div>
-                      <span className="sp-card__cta" aria-hidden="true">
-                        <ArrowUpRight size={14} strokeWidth={2} />
-                      </span>
+
+                      <div className="sp-card__top">
+                        <span className="sp-card__kicker">{catShort}</span>
+                      </div>
+
+                      <footer className="sp-card__footer">
+                        <h3 className="sp-card__title">{project.title}</h3>
+                        <span className="sp-card__arrow" aria-hidden="true">
+                          <ArrowRight size={13} strokeWidth={2} />
+                        </span>
+                      </footer>
                     </div>
+                    <span className="sp-card__glass-rim" aria-hidden="true" />
                   </button>
                 );
               })}
@@ -267,7 +277,7 @@ export default function Projects() {
             <button
               type="button"
               className="sp-nav sp-nav--next"
-              aria-label="Next project"
+              aria-label="Next projects"
               onClick={() => step(1)}
             >
               <ArrowRight size={16} strokeWidth={1.85} />
@@ -275,6 +285,21 @@ export default function Projects() {
           </div>
 
           <div className="sp-bottom">
+            {pageCount > 1 && (
+              <div className="sp-dots" role="tablist" aria-label="Featured project pages">
+                {Array.from({ length: pageCount }, (_, i) => (
+                  <button
+                    key={i}
+                    type="button"
+                    role="tab"
+                    aria-selected={i === pageIndex}
+                    aria-label={`Show project set ${i + 1}`}
+                    className={`sp-dot${i === pageIndex ? ' is-active' : ''}`}
+                    onClick={() => setPageIndex(i)}
+                  />
+                ))}
+              </div>
+            )}
             <div className="sp-scroll-cue">
               <span className="sp-scroll-cue__rule sp-scroll-cue__rule--left" aria-hidden="true" />
               <button
