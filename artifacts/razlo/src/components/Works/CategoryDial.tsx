@@ -1,6 +1,7 @@
 import { useMemo, useRef } from 'react';
 import { Category } from '../../types/project';
 import { CATEGORIES } from '../../data/projects';
+import { useLanguage } from '../../i18n/LanguageContext';
 import { cn } from '../../lib/utils';
 import './CategoryDial.css';
 
@@ -21,6 +22,7 @@ export default function CategoryDial({
   variant = 'archive',
   className,
 }: CategoryDialProps) {
+  const { t, catLabel } = useLanguage();
   const wheelLockRef = useRef(0);
 
   const activeIdx = Math.max(0, CATEGORIES.indexOf(activeCategory));
@@ -54,9 +56,12 @@ export default function CategoryDial({
       <button
         type="button"
         className="cd-knob-btn"
-        aria-label={`Category dial: ${activeCategory}. Click to cycle next category`}
+        aria-label={t(
+          `Category dial: ${activeCategory}. Click to cycle next category`,
+          `Seletor de categoria: ${catLabel(activeCategory)}. Clique para avançar`
+        )}
         onClick={() => stepCategory(1)}
-        title="Click or scroll to turn dial"
+        title={t('Click or scroll to turn dial', 'Clique ou rode para girar o seletor')}
       >
         <span className="cd-ticks" aria-hidden="true">
           {[-60, -30, 0, 30, 60].map((deg, idx) => (
@@ -81,7 +86,11 @@ export default function CategoryDial({
       <span className="cd-divider" aria-hidden="true" />
 
       {/* Category Detent Arc / Selector Tabs */}
-      <div className="cd-detents" role="tablist" aria-label="Filter projects by category">
+      <div
+        className="cd-detents"
+        role="tablist"
+        aria-label={t('Filter projects by category', 'Filtrar projetos por categoria')}
+      >
         {CATEGORIES.map((category) => {
           const isActive = category === activeCategory;
           const countVal = counts?.[category];
@@ -95,7 +104,7 @@ export default function CategoryDial({
               className={cn('cd-detent', isActive && 'is-active')}
             >
               <span className="cd-detent-pip" aria-hidden="true" />
-              <span className="cd-detent-label">{category}</span>
+              <span className="cd-detent-label">{catLabel(category)}</span>
               {typeof countVal === 'number' && (
                 <span className="cd-detent-count">{String(countVal).padStart(2, '0')}</span>
               )}

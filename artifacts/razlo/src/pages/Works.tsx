@@ -9,12 +9,22 @@ import StudioCoversFan from '../components/Works/StudioCoversFan';
 import { PROJECTS } from '../data/projects';
 import { Project } from '../types/project';
 import { useDocumentMeta } from '../lib/useDocumentMeta';
+import { useLanguage } from '../i18n/LanguageContext';
 import './Works.css';
 
 export default function Works() {
+  const { t } = useLanguage();
+
   useDocumentMeta(
-    'Our Work — Web Design & Branding Projects | Razlo.digital Luanda',
-    "Browse Razlo.digital's portfolio of websites, brand identities, AI media, and video projects built for clients in Angola and across Africa."
+    t(
+      'Our Work — Web Design & Branding Projects | Razlo.digital Luanda',
+      'Nosso Trabalho — Web Design & Branding | Razlo.digital Luanda'
+    ),
+    t(
+      "Browse Razlo.digital's portfolio of websites, brand identities, AI media, and video projects built for clients in Angola and across Africa.",
+      'Explore o portfólio da Razlo.digital com websites, identidades visuais, média com IA e filmes criados em Angola e para toda a África.'
+    ),
+    '/works'
   );
 
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
@@ -26,13 +36,14 @@ export default function Works() {
 
   useEffect(() => {
     if (!vaultOpen) return;
+    const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') setVaultOpen(false);
     };
     window.addEventListener('keydown', onKey);
     return () => {
-      document.body.style.overflow = '';
+      document.body.style.overflow = prevOverflow;
       window.removeEventListener('keydown', onKey);
     };
   }, [vaultOpen]);
@@ -72,7 +83,7 @@ export default function Works() {
           className="wk-vault-backdrop"
           role="dialog"
           aria-modal="true"
-          aria-label="Studio covers and posters vault"
+          aria-label={t('Studio covers and posters vault', 'Cofre de capas e cartazes do estúdio')}
           onClick={(e) => {
             if (e.target === e.currentTarget) setVaultOpen(false);
           }}
@@ -81,7 +92,7 @@ export default function Works() {
             <button
               type="button"
               className="wk-vault-close"
-              aria-label="Close studio covers vault"
+              aria-label={t('Close studio covers vault', 'Fechar cofre de capas do estúdio')}
               onClick={() => setVaultOpen(false)}
             >
               <X size={18} />

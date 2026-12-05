@@ -13,6 +13,7 @@ import Footer from '../components/Footer';
 import CustomVideo from '../components/CustomVideo';
 import { useCurtain } from '../components/Curtain';
 import { useDocumentMeta } from '../lib/useDocumentMeta';
+import { useLanguage, type Language } from '../i18n/LanguageContext';
 import { cn } from '../lib/utils';
 import './About.css';
 
@@ -181,6 +182,122 @@ const PILLARS: Record<PillarKey, PillarInfo> = {
 
 const PILLAR_MOBILE_ORDER: PillarKey[] = ['clarity', 'hands', 'craft', 'direction'];
 
+const DISCIPLINES_PT: Record<DisciplineKey, Omit<DisciplineInfo, 'id' | 'image' | 'route'>> = {
+  web: {
+    eyebrow: 'DISCIPLINA 01 — SISTEMAS WEB',
+    label: 'Sistemas Web',
+    titlePrefix: 'Sistemas ',
+    titleItalic: 'Web',
+    desc: 'Arquitetamos plataformas digitais exclusivas, design systems e experiências web espaciais concebidas para desempenho fluido e rigor duradouro.',
+    capabilities: [
+      'Plataformas Interativas',
+      'Arquitetura de Design System',
+      'WebGL & Programação Criativa',
+      'Produtos Full-Stack',
+    ],
+    routeLabel: 'Ver websites ao vivo',
+  },
+  brand: {
+    eyebrow: 'DISCIPLINA 02 — IDENTIDADE VISUAL',
+    label: 'Identidade Visual',
+    titlePrefix: 'Identidade ',
+    titleItalic: 'Visual',
+    desc: 'Linguagens visuais táteis, tipografia editorial e direção de arte escultural para dar às empresas ambiciosas uma presença inconfundível.',
+    capabilities: [
+      'Estratégia de Marca & Naming',
+      'Sistemas Visuais & Tipográficos',
+      'Direção de Arte & Embalagem',
+      'Manuais & Kits de Marca',
+    ],
+    routeLabel: 'Explorar planos de identidade',
+  },
+  cinema: {
+    eyebrow: 'DISCIPLINA 03 — CINEMA & MOTION',
+    label: 'Cinema & Motion',
+    titlePrefix: 'Cinema & ',
+    titleItalic: 'Motion',
+    desc: 'De filmes de lançamento anamórficos a motion design cinético, realizamos narrativas visuais atmosféricas concebidas para captar a atenção.',
+    capabilities: [
+      'Filmes Comerciais & de Marca',
+      'Identidade em 3D & Motion',
+      'Sequências de Títulos & Reels',
+      'Color Grading & Sound Design',
+    ],
+    routeLabel: 'Ver filmes em destaque',
+  },
+  ai: {
+    eyebrow: 'DISCIPLINA 04 — DIREÇÃO DE IA',
+    label: 'Direção de IA',
+    titlePrefix: 'Direção ',
+    titleItalic: 'de IA',
+    desc: 'Critério humano aliado à inteligência generativa — criando pipelines visuais exclusivos, fotografia sintética e fluxos criativos inteligentes.',
+    capabilities: [
+      'Universos Visuais Generativos',
+      'Ajuste Fino de Modelos',
+      'Conceitos de Filme com IA',
+      'Sistemas de Automação Criativa',
+    ],
+    routeLabel: 'Ver planos de média IA',
+  },
+};
+
+const PILLARS_PT: Record<PillarKey, Omit<PillarInfo, 'id'>> = {
+  clarity: {
+    eyebrow: 'PRINCÍPIO 01 — CLAREZA',
+    labelLines: ['Clareza antes', 'do ornamento.'],
+    titlePrefix: 'Clareza ',
+    titleItalic: 'antes do ornamento.',
+    desc: 'Cada ecrã conquista atenção ao eliminar ruído visual. Desenhamos hierarquia, ritmo e espaço negativo para a mensagem chegar à primeira vista.',
+    points: [
+      'Hierarquia tipográfica editorial acima do excesso decorativo',
+      'Pontos focais intencionais que guiam o olhar naturalmente',
+      'Superfícies serenas de alto contraste que premiam a atenção',
+    ],
+  },
+  hands: {
+    eyebrow: 'PRINCÍPIO 02 — ACESSIBILIDADE & ALCANCE',
+    labelLines: ['Feito para', 'mãos reais.'],
+    titlePrefix: 'Feito para ',
+    titleItalic: 'mãos reais.',
+    desc: 'O bom rigor sente-se natural num telemóvel em Luanda e mantém a mesma presença num ecrã de cinema — rápido, tátil e resiliente em condições reais.',
+    points: [
+      'Layouts responsivos afinados para telemóvel e ecrãs largos',
+      'Recursos leves pensados para velocidade instantânea percebida',
+      'Alvos táteis intuitivos e navegação sem atrito',
+    ],
+  },
+  direction: {
+    eyebrow: 'PRINCÍPIO 03 — DIREÇÃO',
+    labelLines: ['Ferramentas', 'seguem direção.'],
+    titlePrefix: 'Ferramentas ',
+    titleItalic: 'seguem direção.',
+    desc: 'A tecnologia amplia o que um estúdio enxuto consegue construir, mas o critério humano e a direção criativa decidem o que realmente merece sair.',
+    points: [
+      'IA, WebGL e código aplicados apenas onde servem a história',
+      'Direção criativa sénior do primeiro esboço ao lançamento final',
+      'Sistemas coesos que as equipas escalam sem perder identidade',
+    ],
+  },
+  craft: {
+    eyebrow: 'PRINCÍPIO 04 — RIGOR',
+    labelLines: ['Rigor com', 'propósito.'],
+    titlePrefix: 'Rigor com ',
+    titleItalic: 'propósito.',
+    desc: 'Cada micro-interação, proporção e escolha de material carrega intenção — unindo criatividade, tecnologia e visão humana num trabalho duradouro.',
+    points: [
+      'Geometria precisa e paletas táteis com identidade própria',
+      'Execução integrada de marca, web, motion e IA sob o mesmo teto',
+      'Construído para distinguir marcas ambiciosas sem imitar ninguém',
+    ],
+  },
+};
+
+const getDiscipline = (key: DisciplineKey, lang: Language): DisciplineInfo =>
+  lang === 'pt' ? { ...DISCIPLINES[key], ...DISCIPLINES_PT[key] } : DISCIPLINES[key];
+
+const getPillar = (key: PillarKey, lang: Language): PillarInfo =>
+  lang === 'pt' ? { ...PILLARS[key], ...PILLARS_PT[key] } : PILLARS[key];
+
 const SECTION_IDS = ['ab-sec-1', 'ab-sec-2', 'ab-sec-3', 'ab-sec-4'] as const;
 
 function onTriggerKeyDown(e: ReactKeyboardEvent<Element>, action: () => void) {
@@ -191,9 +308,18 @@ function onTriggerKeyDown(e: ReactKeyboardEvent<Element>, action: () => void) {
 }
 
 export default function About() {
+  const { lang, t } = useLanguage();
+
   useDocumentMeta(
-    'About Razlo Digital Studio | Rafael Bulezi, Luanda',
-    'Razlo Digital is an independent creative technology studio led by Rafael Bulezi in Luanda, Angola.'
+    t(
+      'About Razlo Digital Studio | Rafael Bulezi, Luanda',
+      'Sobre a Razlo Digital Studio | Rafael Bulezi, Luanda'
+    ),
+    t(
+      'Razlo Digital is an independent creative technology studio led by Rafael Bulezi in Luanda, Angola.',
+      'Razlo Digital é um estúdio independente de tecnologia criativa liderado por Rafael Bulezi em Luanda, Angola.'
+    ),
+    '/about'
   );
 
   const uid = useId().replace(/:/g, '');
@@ -289,13 +415,13 @@ export default function About() {
     if (!drawerView) return 'RAZLO DIGITAL';
     switch (drawerView.kind) {
       case 'discipline':
-        return DISCIPLINES[drawerView.id].eyebrow;
+        return getDiscipline(drawerView.id, lang).eyebrow;
       case 'work':
-        return 'SELECTED PRACTICE';
+        return t('SELECTED PRACTICE', 'PRÁTICA SELECIONADA');
       case 'pillar':
-        return PILLARS[drawerView.id].eyebrow;
+        return getPillar(drawerView.id, lang).eyebrow;
       case 'approach':
-        return 'OUR STUDIO — APPROACH';
+        return t('OUR STUDIO — APPROACH', 'O NOSSO ESTÚDIO — ABORDAGEM');
     }
   })();
 
@@ -336,20 +462,33 @@ export default function About() {
         <div className="ab-hero-inner">
           <div className="ab-hero-kicker-row">
             <span className="ab-hero-kicker-label">
-              <strong>RAZLO DIGITAL</strong> — THE STUDIO
+              <strong>RAZLO DIGITAL</strong> — {t('THE STUDIO', 'O ESTÚDIO')}
             </span>
             <span className="ab-hero-kicker-rule" aria-hidden="true" />
           </div>
 
           <div className="ab-hero-copy-block">
             <h1 className="ab-hero-h1">
-              <span>A studio</span>
-              <span>built for</span>
-              <em>presence.</em>
+              {lang === 'pt' ? (
+                <>
+                  <span>Um estúdio</span>
+                  <span>criado para</span>
+                  <em>presença.</em>
+                </>
+              ) : (
+                <>
+                  <span>A studio</span>
+                  <span>built for</span>
+                  <em>presence.</em>
+                </>
+              )}
             </h1>
 
             <p className="ab-hero-sub">
-              Independent web engineering, visual identity, cinema, and AI direction crafted under one roof in Angola by Rafael Bulezi.
+              {t(
+                'Independent web engineering, visual identity, cinema, and AI direction crafted under one roof in Angola by Rafael Bulezi.',
+                'Engenharia web independente, identidade visual, cinema e direção de IA criados sob o mesmo teto em Angola por Rafael Bulezi.'
+              )}
             </p>
 
             <div className="ab-hero-cta-row">
@@ -361,7 +500,7 @@ export default function About() {
                 <span className="ab-story-orb" aria-hidden="true">
                   <Play size={14} fill="#FFFFFF" strokeWidth={0} />
                 </span>
-                <span className="ab-story-label">Watch our story</span>
+                <span className="ab-story-label">{t('Watch our story', 'Ver a nossa história')}</span>
               </button>
 
               <button
@@ -369,7 +508,7 @@ export default function About() {
                 className="ab-hero-works-link"
                 onClick={() => navigate('/works')}
               >
-                <span>Explore selected works</span>
+                <span>{t('Explore selected works', 'Explorar obras selecionadas')}</span>
                 <ArrowUpRight size={14} strokeWidth={2} aria-hidden="true" />
               </button>
             </div>
@@ -377,7 +516,7 @@ export default function About() {
         </div>
 
         {/* Concept 4 Right Vertical Chapter Rail */}
-        <aside className="ab-rail" aria-label="Section navigation">
+        <aside className="ab-rail" aria-label={t('Section navigation', 'Navegação por secção')}>
           <span className="ab-rail-line" aria-hidden="true" />
           <div className="ab-rail-counter" aria-live="polite">
             <span className="ab-rail-current">{String(activeChapter + 1).padStart(2, '0')}</span>
@@ -387,7 +526,7 @@ export default function About() {
             <button
               type="button"
               className="ab-rail-btn"
-              aria-label="Previous section"
+              aria-label={t('Previous section', 'Secção anterior')}
               disabled={activeChapter === 0}
               onClick={() => jumpChapter(-1)}
             >
@@ -396,7 +535,7 @@ export default function About() {
             <button
               type="button"
               className="ab-rail-btn"
-              aria-label="Next section"
+              aria-label={t('Next section', 'Próxima secção')}
               disabled={activeChapter === SECTION_IDS.length - 1}
               onClick={() => jumpChapter(1)}
             >
@@ -480,19 +619,31 @@ export default function About() {
           <section id="ab-sec-2" className="ab-disciplines" aria-labelledby="ab-disc-heading">
             <div className="ab-disc-copy">
               <div className="ab-disc-kicker">
-                <span className="ab-disc-kicker-label">RAZLO DIGITAL — OUR DISCIPLINES</span>
+                <span className="ab-disc-kicker-label">
+                  {t('RAZLO DIGITAL — OUR DISCIPLINES', 'RAZLO DIGITAL — NOSSAS DISCIPLINAS')}
+                </span>
                 <span className="ab-disc-kicker-line" aria-hidden="true" />
               </div>
 
               <h2 id="ab-disc-heading" className="ab-disc-headline">
-                <span className="line-top">Four disciplines</span>
-                <span className="line-italic">in harmony.</span>
+                <span className="line-top">{t('Four disciplines', 'Quatro disciplinas')}</span>
+                <span className="line-italic">{t('in harmony.', 'em harmonia.')}</span>
               </h2>
 
               <p className="ab-disc-sub">
-                A creative studio where technology,
-                <br />
-                storytelling and innovation meet.
+                {lang === 'pt' ? (
+                  <>
+                    Um estúdio criativo onde tecnologia,
+                    <br />
+                    narrativa e inovação se encontram.
+                  </>
+                ) : (
+                  <>
+                    A creative studio where technology,
+                    <br />
+                    storytelling and innovation meet.
+                  </>
+                )}
               </p>
 
               <button
@@ -500,7 +651,7 @@ export default function About() {
                 className="ab-disc-cta"
                 onClick={() => setDrawerView({ kind: 'work' })}
               >
-                <span>Explore our work</span>
+                <span>{t('Explore our work', 'Explorar o nosso trabalho')}</span>
                 <svg className="ab-disc-cta-arrow" viewBox="0 0 36 16" fill="none" aria-hidden="true">
                   <line x1="1" y1="8" x2="33" y2="8" stroke="currentColor" strokeWidth="1.35" />
                   <polyline
@@ -516,7 +667,7 @@ export default function About() {
             </div>
 
             {/* Desktop Sculptural SVG Collage Layer (1600x900 Coordinate Space) */}
-            <div className="ab-disc-collage" aria-label="Four creative disciplines showcase">
+            <div className="ab-disc-collage" aria-label={t('Four creative disciplines showcase', 'Mostra das quatro disciplinas criativas')}>
               <svg
                 className="ab-disc-svg"
                 viewBox="0 0 1600 900"
@@ -647,7 +798,7 @@ export default function About() {
                     strokeWidth="1.8"
                   />
                   <text x="1034" y="142" fontSize="34" className="ab-disc-title-svg">
-                    Web Systems
+                    {getDiscipline('web', lang).label}
                   </text>
                   <g transform="translate(1053, 178)">
                     <circle
@@ -702,7 +853,7 @@ export default function About() {
                     strokeWidth="1.8"
                   />
                   <text x="964" y="380" fontSize="33.5" className="ab-disc-title-svg">
-                    Brand Identity
+                    {getDiscipline('brand', lang).label}
                   </text>
                   <g transform="translate(983, 416)">
                     <circle
@@ -757,7 +908,7 @@ export default function About() {
                     strokeWidth="1.8"
                   />
                   <text x="785" y="601" fontSize="32.5" letterSpacing="-0.025em" className="ab-disc-title-svg">
-                    Cinema &amp; Motion
+                    {getDiscipline('cinema', lang).label}
                   </text>
                   <g transform="translate(805, 637)">
                     <circle
@@ -826,7 +977,7 @@ export default function About() {
                     strokeWidth="1.9"
                   />
                   <text x="930" y="766" fontSize="33.5" className="ab-disc-title-svg">
-                    AI Direction
+                    {getDiscipline('ai', lang).label}
                   </text>
                   <g transform="translate(949, 802)">
                     <circle
@@ -855,9 +1006,9 @@ export default function About() {
             </div>
 
             {/* Mobile Stacked Discipline Cards (below 860px) */}
-            <div className="ab-disc-mobile" aria-label="Four creative disciplines">
+            <div className="ab-disc-mobile" aria-label={t('Four creative disciplines', 'Quatro disciplinas criativas')}>
               {DISCIPLINE_ORDER.map((key) => {
-                const item = DISCIPLINES[key];
+                const item = getDiscipline(key, lang);
                 return (
                   <button
                     key={key}
@@ -884,21 +1035,33 @@ export default function About() {
             <div className="ab-orbital-frame">
               <div className="ab-orbit-copy">
                 <div className="ab-orbit-eyebrow">
-                  <span className="ab-orbit-eyebrow-label">OUR STUDIO</span>
+                  <span className="ab-orbit-eyebrow-label">{t('OUR STUDIO', 'O NOSSO ESTÚDIO')}</span>
                   <span className="ab-orbit-eyebrow-line" aria-hidden="true" />
                 </div>
 
                 <h2 id="ab-orbit-heading" className="ab-orbit-headline">
-                  <span className="line-top">Less noise.</span>
-                  <span className="line-italic">More signal.</span>
+                  <span className="line-top">{t('Less noise.', 'Menos ruído.')}</span>
+                  <span className="line-italic">{t('More signal.', 'Mais sinal.')}</span>
                 </h2>
 
                 <p className="ab-orbit-body">
-                  A focused studio where
-                  <br />
-                  creativity, technology and
-                  <br />
-                  human insight move together.
+                  {lang === 'pt' ? (
+                    <>
+                      Um estúdio focado onde
+                      <br />
+                      criatividade, tecnologia e
+                      <br />
+                      visão humana avançam juntas.
+                    </>
+                  ) : (
+                    <>
+                      A focused studio where
+                      <br />
+                      creativity, technology and
+                      <br />
+                      human insight move together.
+                    </>
+                  )}
                 </p>
 
                 <button
@@ -906,7 +1069,7 @@ export default function About() {
                   className="ab-orbit-cta"
                   onClick={() => setDrawerView({ kind: 'approach' })}
                 >
-                  <span>Discover our approach</span>
+                  <span>{t('Discover our approach', 'Descobrir a nossa abordagem')}</span>
                   <svg className="ab-orbit-cta-arrow" viewBox="0 0 24 14" fill="none" aria-hidden="true">
                     <line x1="1" y1="7" x2="21" y2="7" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
                     <polyline
@@ -1096,10 +1259,10 @@ export default function About() {
                         <line x1="-8" y1="14.5" x2="8" y2="14.5" />
                       </g>
                       <text x="1106" y="134" fontSize="29" className="ab-node-label">
-                        Clarity
+                        {getPillar('clarity', lang).labelLines[0]}
                       </text>
                       <text x="1106" y="164" fontSize="25.5" className="ab-node-label">
-                        before ornament.
+                        {getPillar('clarity', lang).labelLines[1]}
                       </text>
                     </g>
                   </g>
@@ -1138,10 +1301,10 @@ export default function About() {
                         <circle cx="0" cy="11.2" r="1.1" fill="#df5814" stroke="none" />
                       </g>
                       <text x="1380" y="416" fontSize="28" className="ab-node-label">
-                        Built for
+                        {getPillar('hands', lang).labelLines[0]}
                       </text>
                       <text x="1380" y="446" fontSize="25" className="ab-node-label">
-                        everyday hands.
+                        {getPillar('hands', lang).labelLines[1]}
                       </text>
                     </g>
                   </g>
@@ -1180,10 +1343,10 @@ export default function About() {
                         <circle cx="0" cy="0" r="1.4" fill="#df5814" stroke="none" />
                       </g>
                       <text x="1106" y="702" fontSize="28" className="ab-node-label">
-                        Tools follow
+                        {getPillar('direction', lang).labelLines[0]}
                       </text>
                       <text x="1106" y="732" fontSize="25.5" className="ab-node-label">
-                        direction.
+                        {getPillar('direction', lang).labelLines[1]}
                       </text>
                     </g>
                   </g>
@@ -1224,10 +1387,10 @@ export default function About() {
                         <path d="M 4,-13 V -9" />
                       </g>
                       <text x="828" y="416" fontSize="29" className="ab-node-label">
-                        Craft
+                        {getPillar('craft', lang).labelLines[0]}
                       </text>
                       <text x="828" y="446" fontSize="25.5" className="ab-node-label">
-                        with purpose.
+                        {getPillar('craft', lang).labelLines[1]}
                       </text>
                     </g>
                   </g>
@@ -1236,9 +1399,9 @@ export default function About() {
             </div>
 
             {/* Mobile Stacked Principles Grid (below 860px) */}
-            <div className="ab-mobile-orbit-grid" aria-label="Studio principles">
+            <div className="ab-mobile-orbit-grid" aria-label={t('Studio principles', 'Princípios do estúdio')}>
               {PILLAR_MOBILE_ORDER.map((key) => {
-                const p = PILLARS[key];
+                const p = getPillar(key, lang);
                 return (
                   <button
                     key={key}
@@ -1328,9 +1491,17 @@ export default function About() {
           <section id="ab-sec-4" className="ab-invite">
             <div className="ab-invite-glass">
               <div>
-                <p className="ab-manifesto-kicker">Start a conversation</p>
+                <p className="ab-manifesto-kicker">{t('Start a conversation', 'Iniciar conversa')}</p>
                 <h2 className="ab-invite-h2">
-                  Ready to build something <em>unmistakable?</em>
+                  {lang === 'pt' ? (
+                    <>
+                      Pronto para criar algo <em>inconfundível?</em>
+                    </>
+                  ) : (
+                    <>
+                      Ready to build something <em>unmistakable?</em>
+                    </>
+                  )}
                 </h2>
               </div>
 
@@ -1339,7 +1510,7 @@ export default function About() {
                 className="ab-copper-pill"
                 onClick={() => navigate('/contact')}
               >
-                <span>Book a discovery call</span>
+                <span>{t('Book a discovery call', 'Agendar chamada')}</span>
                 <span className="ab-pill-orb" aria-hidden="true">
                   <ArrowUpRight size={15} strokeWidth={2} />
                 </span>
@@ -1369,7 +1540,7 @@ export default function About() {
           <button
             type="button"
             className="ab-drawer-close"
-            aria-label="Close panel"
+            aria-label={t('Close panel', 'Fechar painel')}
             onClick={() => setDrawerView(null)}
           >
             <X size={18} strokeWidth={1.8} />
@@ -1378,7 +1549,7 @@ export default function About() {
 
         <div className="ab-drawer-body">
           {drawerView?.kind === 'discipline' && (() => {
-            const d = DISCIPLINES[drawerView.id];
+            const d = getDiscipline(drawerView.id, lang);
             return (
               <>
                 <img className="ab-drawer-hero-img" src={d.image} alt={d.label} />
@@ -1387,7 +1558,7 @@ export default function About() {
                   <em>{d.titleItalic}</em>
                 </h2>
                 <p className="ab-drawer-desc">{d.desc}</p>
-                <p className="ab-drawer-label">Core Capabilities</p>
+                <p className="ab-drawer-label">{t('Core Capabilities', 'Capacidades Principais')}</p>
                 <ul className="ab-drawer-caps">
                   {d.capabilities.map((cap) => (
                     <li key={cap} className="ab-drawer-cap">
@@ -1401,7 +1572,7 @@ export default function About() {
                     className="ab-drawer-btn"
                     onClick={() => goToRoute('/contact')}
                   >
-                    <span>Start a project</span>
+                    <span>{t('Start a project', 'Iniciar projeto')}</span>
                     <ArrowUpRight size={16} strokeWidth={2} aria-hidden="true" />
                   </button>
                   <button
@@ -1420,14 +1591,25 @@ export default function About() {
           {drawerView?.kind === 'work' && (
             <>
               <h2 className="ab-drawer-title" id="abDrawerHeading">
-                Four disciplines <em>in harmony.</em>
+                {lang === 'pt' ? (
+                  <>
+                    Quatro disciplinas <em>em harmonia.</em>
+                  </>
+                ) : (
+                  <>
+                    Four disciplines <em>in harmony.</em>
+                  </>
+                )}
               </h2>
               <p className="ab-drawer-desc">
-                Explore our four integrated studio practices—each built to elevate the others into cohesive flagship experiences.
+                {t(
+                  'Explore our four integrated studio practices—each built to elevate the others into cohesive flagship experiences.',
+                  'Explore as nossas quatro práticas integradas — cada uma pensada para elevar as outras em experiências coesas de referência.'
+                )}
               </p>
               <div className="ab-drawer-stack">
                 {DISCIPLINE_ORDER.map((key) => {
-                  const d = DISCIPLINES[key];
+                  const d = getDiscipline(key, lang);
                   return (
                     <button
                       key={key}
@@ -1450,7 +1632,7 @@ export default function About() {
                   className="ab-drawer-btn"
                   onClick={() => goToRoute('/works')}
                 >
-                  <span>Browse full archive</span>
+                  <span>{t('Browse full archive', 'Explorar arquivo completo')}</span>
                   <ArrowUpRight size={16} strokeWidth={2} aria-hidden="true" />
                 </button>
                 <button
@@ -1458,7 +1640,7 @@ export default function About() {
                   className="ab-drawer-btn ab-drawer-btn--ghost"
                   onClick={() => goToRoute('/contact')}
                 >
-                  <span>Commission the studio</span>
+                  <span>{t('Commission the studio', 'Contratar o estúdio')}</span>
                   <ArrowRight size={15} strokeWidth={1.8} aria-hidden="true" />
                 </button>
               </div>
@@ -1466,7 +1648,7 @@ export default function About() {
           )}
 
           {drawerView?.kind === 'pillar' && (() => {
-            const p = PILLARS[drawerView.id];
+            const p = getPillar(drawerView.id, lang);
             return (
               <>
                 <h2 className="ab-drawer-title" id="abDrawerHeading">
@@ -1474,7 +1656,7 @@ export default function About() {
                   <em>{p.titleItalic}</em>
                 </h2>
                 <p className="ab-drawer-desc">{p.desc}</p>
-                <p className="ab-drawer-label">How It Shows Up</p>
+                <p className="ab-drawer-label">{t('How It Shows Up', 'Como Se Aplica')}</p>
                 <div className="ab-drawer-stack">
                   {p.points.map((pt) => (
                     <div key={pt} className="ab-pillar-card">
@@ -1488,7 +1670,7 @@ export default function About() {
                     className="ab-drawer-btn"
                     onClick={() => setDrawerView({ kind: 'approach' })}
                   >
-                    <span>All four principles</span>
+                    <span>{t('All four principles', 'Os quatro princípios')}</span>
                     <ArrowRight size={16} strokeWidth={2} aria-hidden="true" />
                   </button>
                   <button
@@ -1496,7 +1678,7 @@ export default function About() {
                     className="ab-drawer-btn ab-drawer-btn--ghost"
                     onClick={() => goToRoute('/contact')}
                   >
-                    <span>Book a discovery call</span>
+                    <span>{t('Book a discovery call', 'Agendar chamada')}</span>
                     <ArrowUpRight size={15} strokeWidth={1.8} aria-hidden="true" />
                   </button>
                 </div>
@@ -1507,14 +1689,25 @@ export default function About() {
           {drawerView?.kind === 'approach' && (
             <>
               <h2 className="ab-drawer-title" id="abDrawerHeading">
-                Less noise. <em>More signal.</em>
+                {lang === 'pt' ? (
+                  <>
+                    Menos ruído. <em>Mais sinal.</em>
+                  </>
+                ) : (
+                  <>
+                    Less noise. <em>More signal.</em>
+                  </>
+                )}
               </h2>
               <p className="ab-drawer-desc">
-                A focused studio where creativity, technology and human insight move together. Select any principle below to explore how we work.
+                {t(
+                  'A focused studio where creativity, technology and human insight move together. Select any principle below to explore how we work.',
+                  'Um estúdio focado onde criatividade, tecnologia e visão humana avançam juntas. Escolha qualquer princípio abaixo para ver como trabalhamos.'
+                )}
               </p>
               <div className="ab-drawer-stack">
                 {(['clarity', 'hands', 'direction', 'craft'] as PillarKey[]).map((key) => {
-                  const p = PILLARS[key];
+                  const p = getPillar(key, lang);
                   return (
                     <button
                       key={key}
@@ -1537,7 +1730,7 @@ export default function About() {
                   className="ab-drawer-btn"
                   onClick={() => goToRoute('/contact')}
                 >
-                  <span>Start a project</span>
+                  <span>{t('Start a project', 'Iniciar projeto')}</span>
                   <ArrowUpRight size={16} strokeWidth={2} aria-hidden="true" />
                 </button>
               </div>
@@ -1557,7 +1750,7 @@ export default function About() {
             className="ab-story-backdrop"
             role="dialog"
             aria-modal="true"
-            aria-label="Watch Razlo Digital story reel"
+            aria-label={t('Watch Razlo Digital story reel', 'Ver vídeo institucional da Razlo Digital')}
             onClick={(e) => {
               if (e.target === e.currentTarget) setStoryOpen(false);
             }}
@@ -1572,7 +1765,7 @@ export default function About() {
               <button
                 type="button"
                 className="ab-story-close"
-                aria-label="Close studio story video"
+                aria-label={t('Close studio story video', 'Fechar vídeo institucional')}
                 onClick={() => setStoryOpen(false)}
               >
                 <X size={18} strokeWidth={2} />

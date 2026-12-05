@@ -1,19 +1,21 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { useCurtain } from './Curtain';
+import { useLanguage } from '../i18n/LanguageContext';
 import { preloadRoute } from '../lib/routePrefetch';
 import RazloLogo from './RazloLogo';
 import './Footer.css';
 
 const LINKS = [
-  { label: 'Home', path: '/' },
-  { label: 'Works', path: '/works' },
-  { label: 'About', path: '/about' },
-  { label: 'Pricing', path: '/pricing' },
-  { label: 'Contact', path: '/contact' },
+  { label: 'Home', labelPt: 'Início', path: '/' },
+  { label: 'Works', labelPt: 'Trabalhos', path: '/works' },
+  { label: 'About', labelPt: 'Sobre', path: '/about' },
+  { label: 'Pricing', labelPt: 'Preços', path: '/pricing' },
+  { label: 'Contact', labelPt: 'Contacto', path: '/contact' },
 ];
 
 const Footer = () => {
   const { navigate } = useCurtain();
+  const { lang, t } = useLanguage();
   const uid = useId().replace(/:/g, '');
   const [email, setEmail] = useState('');
   const [toastMsg, setToastMsg] = useState('');
@@ -37,10 +39,10 @@ const Footer = () => {
     e.preventDefault();
     const val = email.trim();
     if (!val || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val)) {
-      showToast('Please enter a valid email address.');
+      showToast(t('Please enter a valid email address.', 'Introduza um endereço de e-mail válido.'));
       return;
     }
-    showToast(`You're in the loop — subscribed ${val}`);
+    showToast(t(`You're in the loop — subscribed ${val}`, `Subscrito com sucesso — ${val}`));
     setEmail('');
   };
 
@@ -214,7 +216,7 @@ const Footer = () => {
 
           {/* Column 2: Explore */}
           <nav aria-label="Footer navigation">
-            <div className="ft-eyebrow">EXPLORE</div>
+            <div className="ft-eyebrow">{t('EXPLORE', 'EXPLORAR')}</div>
             <ul className="ft-explore-list">
               {LINKS.map((link) => (
                 <li key={link.path}>
@@ -227,7 +229,7 @@ const Footer = () => {
                       navigate(link.path);
                     }}
                   >
-                    <span>{link.label}</span>
+                    <span>{lang === 'pt' ? link.labelPt : link.label}</span>
                     <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                       <path d="M4.5 11.5L11.5 4.5M5.5 4.5H11.5V10.5" />
                     </svg>
@@ -241,11 +243,12 @@ const Footer = () => {
 
           {/* Column 3: Stay In The Loop */}
           <div className="ft-loop-col">
-            <div className="ft-eyebrow">STAY IN THE LOOP</div>
+            <div className="ft-eyebrow">{t('STAY IN THE LOOP', 'FIQUE A PAR')}</div>
             <h2 className="ft-loop-heading">
-              Get the latest updates,
+              {t('Get the latest updates,', 'Receba as últimas novidades,')}
               <br />
-              projects and <em>ideas</em>.
+              {t('projects and ', 'projetos e ')}
+              <em>{t('ideas', 'ideias')}</em>.
             </h2>
             <form className="ft-glass-form" onSubmit={handleSubmit} noValidate>
               <svg className="ft-input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -255,14 +258,14 @@ const Footer = () => {
               <input
                 type="email"
                 className="ft-glass-input"
-                placeholder="Your email address"
-                aria-label="Your email address"
+                placeholder={t('Your email address', 'O seu e-mail')}
+                aria-label={t('Your email address', 'O seu e-mail')}
                 autoComplete="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 required
               />
-              <button type="submit" className="ft-submit-orb" aria-label="Subscribe to newsletter">
+              <button type="submit" className="ft-submit-orb" aria-label={t('Subscribe to newsletter', 'Subscrever newsletter')}>
                 <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                   <path d="M4 10h12M11 5l5 5-5 5" />
                 </svg>
@@ -274,7 +277,7 @@ const Footer = () => {
         {/* Bottom Frosted Liquid-Glass Copyright Capsule */}
         <div className="ft-capsule">
           <div className="ft-capsule-left">
-            &copy; {new Date().getFullYear()} Razlo Digital. All rights reserved.
+            &copy; {new Date().getFullYear()} Razlo Digital. {t('All rights reserved.', 'Todos os direitos reservados.')}
           </div>
           <div className="ft-capsule-center" aria-hidden="true">
             <span className="ft-center-rule" />
@@ -292,11 +295,11 @@ const Footer = () => {
             </span>
             <span className="ft-loc-divider" aria-hidden="true" />
             <span className="ft-craft-item">
-              <span>Crafted with</span>
+              <span>{t('Crafted with', 'Criado com')}</span>
               <svg className="ft-copper-heart" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
                 <path d="M8 14.2S1.5 9.9 1.5 5.4A3.4 3.4 0 0 1 8 3.6a3.4 3.4 0 0 1 6.5 1.8C14.5 9.9 8 14.2 8 14.2z" />
               </svg>
-              <span>by Razlo</span>
+              <span>{t('by Razlo', 'pela Razlo')}</span>
             </span>
           </div>
         </div>

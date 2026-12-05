@@ -4,14 +4,16 @@ import { ArrowUpRight, Play } from 'lucide-react';
 import { PROJECTS } from '../data/projects';
 import { Project } from '../types/project';
 import { useCurtain } from './Curtain';
+import { useLanguage } from '../i18n/LanguageContext';
 import { preloadRoute } from '../lib/routePrefetch';
 import ProjectDetail from './Works/ProjectDetail';
 import './Hero.css';
 
-const FEATURED_MODAL_IDS = ['01', '23', '18', '24', '19', '17'];
+const FEATURED_MODAL_IDS = ['01', '23', '18', '24', '19', '05', '17'];
 
 export default function Hero() {
   const { navigate } = useCurtain();
+  const { lang, t } = useLanguage();
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
   const [reelHovered, setReelHovered] = useState(false);
   const reelVideoRef = useRef<HTMLVideoElement>(null);
@@ -86,22 +88,42 @@ export default function Hero() {
           <div className="hero-copy">
             <div className="hero-copy-top">
               <p className="hero-kicker">
-                Based in <b>Luanda</b>
+                {lang === 'pt' ? (
+                  <>Com sede em <b>Luanda</b></>
+                ) : (
+                  <>Based in <b>Luanda</b></>
+                )}
               </p>
 
               <h1 className="hero-title">
-                <span className="hero-title-line">Digital</span>
-                <span className="hero-title-line">experiences</span>
-                <span className="hero-title-line">
-                  that <em className="hero-move-accent">move</em>
-                </span>
-                <span className="hero-title-line">people.</span>
+                {lang === 'pt' ? (
+                  <>
+                    <span className="hero-title-line">Experiências</span>
+                    <span className="hero-title-line">digitais</span>
+                    <span className="hero-title-line">
+                      que <em className="hero-move-accent">movem</em>
+                    </span>
+                    <span className="hero-title-line">pessoas.</span>
+                  </>
+                ) : (
+                  <>
+                    <span className="hero-title-line">Digital</span>
+                    <span className="hero-title-line">experiences</span>
+                    <span className="hero-title-line">
+                      that <em className="hero-move-accent">move</em>
+                    </span>
+                    <span className="hero-title-line">people.</span>
+                  </>
+                )}
               </h1>
             </div>
 
             <div className="hero-copy-bottom">
               <p className="hero-lede">
-                Websites, brands and films made to move people.
+                {t(
+                  'Websites, brands and films made to move people.',
+                  'Websites, marcas e filmes feitos para mover pessoas.'
+                )}
               </p>
 
               <div className="hero-cta-row">
@@ -113,20 +135,8 @@ export default function Hero() {
                   <span className="hero-reel-orb" aria-hidden="true">
                     <Play size={13} fill="#FFFFFF" strokeWidth={0} />
                   </span>
-                  <span>Watch Showreel</span>
+                  <span>{t('Watch Showreel', 'Ver Showreel')}</span>
                 </button>
-
-                <a
-                  className="hero-cta"
-                  href="/works"
-                  onPointerEnter={() => preloadRoute('/works')}
-                  onClick={(e) => {
-                    e.preventDefault();
-                    navigate('/works');
-                  }}
-                >
-                  View our work <span className="hero-cta-arrow" aria-hidden="true">→</span>
-                </a>
               </div>
             </div>
           </div>
@@ -153,7 +163,7 @@ export default function Hero() {
                     />
                   </div>
                   <div className="ht-hover-pill">
-                    <span>Websites</span>
+                    <span>{t('Websites', 'Sites')}</span>
                     <ArrowUpRight size={12} strokeWidth={2.2} aria-hidden="true" />
                   </div>
                 </button>
@@ -177,7 +187,7 @@ export default function Hero() {
                     />
                   </div>
                   <div className="ht-hover-pill">
-                    <span>The Studio</span>
+                    <span>{t('The Studio', 'O Estúdio')}</span>
                     <ArrowUpRight size={12} strokeWidth={2.2} aria-hidden="true" />
                   </div>
                 </button>

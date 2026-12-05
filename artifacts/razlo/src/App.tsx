@@ -1,6 +1,7 @@
 import { lazy, Suspense } from 'react';
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 import { CurtainProvider, useCurtain } from './components/Curtain';
+import { LanguageProvider, useLanguage } from './i18n/LanguageContext';
 import RazloLogo from './components/RazloLogo';
 import Home from './pages/Home';
 
@@ -11,17 +12,18 @@ const Pricing = lazy(() => import('./pages/Pricing'));
 
 function NotFoundPage() {
   const { navigate } = useCurtain();
+  const { t } = useLanguage();
   return (
     <section className="min-h-screen flex flex-col items-center justify-center bg-[#F5F3EF] dark:bg-[#0E0E0E] px-6 text-center text-[#0E0E0E] dark:text-white">
       <RazloLogo size={56} mode="shutter" framed className="mb-6" />
       <p className="text-[10px] font-bold uppercase tracking-[0.3em] text-[#B15D2E] dark:text-[#FFB692]">
-        404 · Page not found
+        {t('404 · Page not found', '404 · Página não encontrada')}
       </p>
       <h1 className="mt-4 font-serif text-4xl sm:text-5xl tracking-tight">
-        Nothing lives at this address.
+        {t('Nothing lives at this address.', 'Não existe nada neste endereço.')}
       </h1>
       <p className="mt-4 max-w-md text-sm text-black/60 dark:text-white/60">
-        The page you requested has moved or does not exist.
+        {t('The page you requested has moved or does not exist.', 'A página que procura foi movida ou não existe.')}
       </p>
       <a
         href="/"
@@ -31,7 +33,7 @@ function NotFoundPage() {
         }}
         className="mt-8 inline-flex items-center gap-2 rounded-full border border-[#B15D2E]/40 px-6 py-3 text-[11px] font-bold uppercase tracking-[0.22em] text-[#B15D2E] dark:text-[#FFB692] hover:bg-[#B15D2E] hover:text-white transition-colors"
       >
-        Back to Home →
+        {t('Back to Home →', 'Voltar ao Início →')}
       </a>
     </section>
   );
@@ -59,8 +61,10 @@ function AppContent() {
 
 export default function App() {
   return (
-    <Router>
-      <AppContent />
-    </Router>
+    <LanguageProvider>
+      <Router>
+        <AppContent />
+      </Router>
+    </LanguageProvider>
   );
 }

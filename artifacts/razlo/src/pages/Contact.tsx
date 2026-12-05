@@ -3,16 +3,30 @@ import { useSearchParams } from 'react-router-dom';
 import { ArrowUpRight, Check, ChevronDown, Clock, Mail, MapPin, MessageCircle } from 'lucide-react';
 import Navbar from '../components/Navbar';
 import { useDocumentMeta } from '../lib/useDocumentMeta';
+import { useLanguage, type Language } from '../i18n/LanguageContext';
 import './Contact.css';
 
-const SERVICES = ['Web Development', 'AI SEO', 'Video Production', 'Brand Identity', 'AI Media', 'Other'];
+interface SelectOption {
+  value: string;
+  labelEn: string;
+  labelPt: string;
+}
 
-const BUDGETS = [
-  'Under $200',
-  '$200 – $500',
-  '$500 – $900',
-  '$900+',
-  "Let's discuss",
+const SERVICES: SelectOption[] = [
+  { value: 'Web Development', labelEn: 'Web Development', labelPt: 'Desenvolvimento Web' },
+  { value: 'AI SEO', labelEn: 'AI SEO', labelPt: 'AI SEO' },
+  { value: 'Video Production', labelEn: 'Video Production', labelPt: 'Produção de Vídeo' },
+  { value: 'Brand Identity', labelEn: 'Brand Identity', labelPt: 'Identidade de Marca' },
+  { value: 'AI Media', labelEn: 'AI Media', labelPt: 'Média com IA' },
+  { value: 'Other', labelEn: 'Other', labelPt: 'Outro' },
+];
+
+const BUDGETS: SelectOption[] = [
+  { value: 'Under $200', labelEn: 'Under $200', labelPt: 'Abaixo de $200' },
+  { value: '$200 – $500', labelEn: '$200 – $500', labelPt: '$200 – $500' },
+  { value: '$500 – $900', labelEn: '$500 – $900', labelPt: '$500 – $900' },
+  { value: '$900+', labelEn: '$900+', labelPt: '$900+' },
+  { value: "Let's discuss", labelEn: "Let's discuss", labelPt: 'Vamos conversar' },
 ];
 
 interface GlassSelectProps {
@@ -20,16 +34,21 @@ interface GlassSelectProps {
   label: string;
   value: string;
   placeholder: string;
-  options: string[];
+  options: SelectOption[];
+  lang: Language;
   onChange: (value: string) => void;
 }
 
-function GlassSelect({ id, label, value, placeholder, options, onChange }: GlassSelectProps) {
+function GlassSelect({ id, label, value, placeholder, options, lang, onChange }: GlassSelectProps) {
   const [open, setOpen] = useState(false);
-  const [focusIdx, setFocusIdx] = useState<number>(() => Math.max(0, options.indexOf(value)));
+  const [focusIdx, setFocusIdx] = useState<number>(() =>
+    Math.max(0, options.findIndex((o) => o.value === value))
+  );
   const wrapRef = useRef<HTMLDivElement | null>(null);
   const triggerRef = useRef<HTMLButtonElement | null>(null);
   const listboxId = `${id}-listbox`;
+  const getLabel = (opt: SelectOption) => (lang === 'pt' ? opt.labelPt : opt.labelEn);
+  const selectedOpt = options.find((o) => o.value === value);
 
   useEffect(() => {
     if (!open) return;
@@ -57,7 +76,7 @@ function GlassSelect({ id, label, value, placeholder, options, onChange }: Glass
       e.preventDefault();
       if (!open) {
         setOpen(true);
-        setFocusIdx(Math.max(0, options.indexOf(value)));
+        setFocusIdx(Math.max(0, options.findIndex((o) => o.value === value)));
       } else {
         setFocusIdx((prev) => (prev + 1) % options.length);
       }
@@ -65,7 +84,7 @@ function GlassSelect({ id, label, value, placeholder, options, onChange }: Glass
       e.preventDefault();
       if (!open) {
         setOpen(true);
-        setFocusIdx(Math.max(0, options.indexOf(value)));
+        setFocusIdx(Math.max(0, options.findIndex((o) => o.value === value)));
       } else {
         setFocusIdx((prev) => (prev - 1 + options.length) % options.length);
       }
@@ -73,7 +92,7 @@ function GlassSelect({ id, label, value, placeholder, options, onChange }: Glass
       if (open) {
         e.preventDefault();
         const picked = options[focusIdx];
-        if (picked) onChange(picked);
+        if (picked) onChange(picked.value);
         setOpen(false);
         triggerRef.current?.focus();
       }
@@ -92,13 +111,13 @@ function GlassSelect({ id, label, value, placeholder, options, onChange }: Glass
         aria-expanded={open}
         aria-controls={listboxId}
         onClick={() => {
-          setFocusIdx(Math.max(0, options.indexOf(value)));
+          setFocusIdx(Math.max(0, options.findIndex((o) => o.value === value)));
           setOpen((v) => !v);
         }}
         onKeyDown={handleKeyDown}
         className={`ct-select-trigger${value ? ' ct-has-value' : ''}`}
       >
-        <span className="ct-select-value">{value || placeholder}</span>
+        <span className="ct-select-value">{selectedOpt ? getLabel(selectedOpt) : placeholder}</span>
         <ChevronDown className="ct-select-chevron" size={14} strokeWidth={2} aria-hidden="true" />
       </button>
 
@@ -111,22 +130,22 @@ function GlassSelect({ id, label, value, placeholder, options, onChange }: Glass
           onKeyDown={handleKeyDown}
         >
           {options.map((opt, idx) => {
-            const selected = opt === value;
+            const selected = opt.value === value;
             const focused = idx === focusIdx;
             return (
               <li
-                key={opt}
+                key={opt.value}
                 role="option"
                 aria-selected={selected}
                 className={`ct-select-option${selected ? ' is-selected' : ''}${focused ? ' is-focused' : ''}`}
                 onMouseEnter={() => setFocusIdx(idx)}
                 onClick={() => {
-                  onChange(opt);
+                  onChange(opt.value);
                   setOpen(false);
                   triggerRef.current?.focus();
                 }}
               >
-                <span>{opt}</span>
+                <span>{getLabel(opt)}</span>
                 {selected && <Check size={13} strokeWidth={2.2} className="ct-select-check" aria-hidden="true" />}
               </li>
             );
@@ -145,28 +164,40 @@ const CATEGORY_TO_SERVICE: Record<string, string> = {
   Partnership: 'Other',
 };
 
-function getPrefill(searchParams: URLSearchParams) {
+function getPrefill(searchParams: URLSearchParams, lang: Language) {
   const plan = searchParams.get('plan') || '';
   const category = searchParams.get('category') || '';
   const service = CATEGORY_TO_SERVICE[category] || '';
   let message = '';
   if (plan && category) {
-    message = `Hi! I'm interested in the ${plan} (${category}) plan.`;
+    message =
+      lang === 'pt'
+        ? `Olá! Tenho interesse no plano ${plan} (${category}).`
+        : `Hi! I'm interested in the ${plan} (${category}) plan.`;
   } else if (category === 'Partnership') {
-    message = `Hi! I'd like to apply for an equity / revenue-share partnership.`;
+    message =
+      lang === 'pt'
+        ? 'Olá! Gostaria de me candidatar a uma parceria por participação ou partilha de receita.'
+        : "Hi! I'd like to apply for an equity / revenue-share partnership.";
   }
   return { service, message };
 }
 
 export default function Contact() {
+  const { lang, t } = useLanguage();
+
   useDocumentMeta(
-    'Contact — Razlo Digital Studio',
-    "Get in touch with Razlo Digital Studio. Tell us about your project and we'll get back to you within 24 hours."
+    t('Contact — Razlo Digital Studio', 'Contacto — Razlo Digital Studio'),
+    t(
+      "Get in touch with Razlo Digital Studio. Tell us about your project and we'll get back to you within 24 hours.",
+      'Entre em contacto com a Razlo Digital Studio. Conte-nos sobre o seu projeto e responderemos em menos de 24 horas.'
+    ),
+    '/contact'
   );
 
   const uid = useId().replace(/:/g, '');
   const [searchParams] = useSearchParams();
-  const initialPrefill = getPrefill(searchParams);
+  const initialPrefill = getPrefill(searchParams, lang);
 
   const [formData, setFormData] = useState({
     name: '',
@@ -178,14 +209,14 @@ export default function Contact() {
   const [submitted, setSubmitted] = useState(false);
 
   useEffect(() => {
-    const prefill = getPrefill(searchParams);
+    const prefill = getPrefill(searchParams, lang);
     if (!prefill.service && !prefill.message) return;
     setFormData((prev) => ({
       ...prev,
       service: prefill.service || prev.service,
       message: prefill.message || prev.message,
     }));
-  }, [searchParams]);
+  }, [searchParams, lang]);
 
   const handleChange = (
     e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>
@@ -195,7 +226,14 @@ export default function Contact() {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    const msg = `Hi! I'm ${formData.name} (${formData.email}). I'm interested in ${formData.service || 'your services'}. Budget: ${formData.budget || 'TBD'}. ${formData.message}`;
+    const serviceObj = SERVICES.find((s) => s.value === formData.service);
+    const serviceDisplay = serviceObj ? (lang === 'pt' ? serviceObj.labelPt : serviceObj.labelEn) : '';
+    const budgetObj = BUDGETS.find((b) => b.value === formData.budget);
+    const budgetDisplay = budgetObj ? (lang === 'pt' ? budgetObj.labelPt : budgetObj.labelEn) : '';
+    const msg =
+      lang === 'pt'
+        ? `Olá! Sou ${formData.name} (${formData.email}). Tenho interesse em ${serviceDisplay || 'os vossos serviços'}. Orçamento: ${budgetDisplay || 'A definir'}. ${formData.message}`
+        : `Hi! I'm ${formData.name} (${formData.email}). I'm interested in ${serviceDisplay || 'your services'}. Budget: ${budgetDisplay || 'TBD'}. ${formData.message}`;
     window.open(`https://wa.me/244926183068?text=${encodeURIComponent(msg)}`, '_blank');
     setSubmitted(true);
   };
@@ -294,19 +332,33 @@ export default function Contact() {
           <div className="ct-editorial">
             <span className="ct-eyebrow">
               <span className="ct-eyebrow-dot" aria-hidden="true" />
-              <span>Contact us</span>
+              <span>{t('Contact us', 'Fale connosco')}</span>
             </span>
 
             <div className="ct-headline-block">
               <h1 className="ct-h1">
-                Let&apos;s start
-                <br />
-                something
-                <em>real.</em>
+                {lang === 'pt' ? (
+                  <>
+                    Vamos começar
+                    <br />
+                    algo
+                    <em>real.</em>
+                  </>
+                ) : (
+                  <>
+                    Let&apos;s start
+                    <br />
+                    something
+                    <em>real.</em>
+                  </>
+                )}
               </h1>
 
               <p className="ct-lede">
-                Have a project in mind? Reach out to us. We&apos;d love to hear about your ideas and help bring them to life.
+                {t(
+                  "Have a project in mind? Reach out to us. We'd love to hear about your ideas and help bring them to life.",
+                  'Tem um projeto em mente? Fale connosco. Queremos ouvir as suas ideias e ajudar a torná-las realidade.'
+                )}
               </p>
             </div>
 
@@ -317,7 +369,7 @@ export default function Contact() {
                 </span>
                 <div>
                   <p className="ct-info-title">Luanda, Angola</p>
-                  <p className="ct-info-sub">Our studio</p>
+                  <p className="ct-info-sub">{t('Our studio', 'O nosso estúdio')}</p>
                 </div>
               </div>
 
@@ -327,7 +379,7 @@ export default function Contact() {
                 </span>
                 <div>
                   <p className="ct-info-title">contact@razlo.digital</p>
-                  <p className="ct-info-sub">Drop us a line</p>
+                  <p className="ct-info-sub">{t('Drop us a line', 'Envie um e-mail')}</p>
                 </div>
               </a>
 
@@ -341,8 +393,8 @@ export default function Contact() {
                   <Clock size={16} />
                 </span>
                 <div>
-                  <p className="ct-info-title">Mon – Sat, 9AM – 6PM</p>
-                  <p className="ct-info-sub">WhatsApp direct</p>
+                  <p className="ct-info-title">{t('Mon – Sat, 9AM – 6PM', 'Seg – Sáb, 9h – 18h')}</p>
+                  <p className="ct-info-sub">{t('WhatsApp direct', 'WhatsApp direto')}</p>
                 </div>
               </a>
             </div>
@@ -355,7 +407,7 @@ export default function Contact() {
                 <div className="ct-row">
                   <div className="ct-field">
                     <label htmlFor={`ct-name-${uid}`}>
-                      Your name <span className="ct-req">*</span>
+                      {t('Your name', 'O seu nome')} <span className="ct-req">*</span>
                     </label>
                     <input
                       id={`ct-name-${uid}`}
@@ -370,14 +422,14 @@ export default function Contact() {
 
                   <div className="ct-field">
                     <label htmlFor={`ct-email-${uid}`}>
-                      Your email <span className="ct-req">*</span>
+                      {t('Your email', 'O seu e-mail')} <span className="ct-req">*</span>
                     </label>
                     <input
                       id={`ct-email-${uid}`}
                       type="email"
                       name="email"
                       required
-                      placeholder="you@domain.com"
+                      placeholder={t('you@domain.com', 'voce@dominio.com')}
                       value={formData.email}
                       onChange={handleChange}
                     />
@@ -386,25 +438,27 @@ export default function Contact() {
 
                 <div className="ct-row">
                   <div className="ct-field ct-field--select">
-                    <label htmlFor={`ct-service-${uid}`}>Service needed</label>
+                    <label htmlFor={`ct-service-${uid}`}>{t('Service needed', 'Serviço pretendido')}</label>
                     <GlassSelect
                       id={`ct-service-${uid}`}
-                      label="Service needed"
+                      label={t('Service needed', 'Serviço pretendido')}
                       value={formData.service}
-                      placeholder="Select a service…"
+                      placeholder={t('Select a service…', 'Escolha um serviço…')}
                       options={SERVICES}
+                      lang={lang}
                       onChange={(service) => setFormData((prev) => ({ ...prev, service }))}
                     />
                   </div>
 
                   <div className="ct-field ct-field--select">
-                    <label htmlFor={`ct-budget-${uid}`}>Budget range</label>
+                    <label htmlFor={`ct-budget-${uid}`}>{t('Budget range', 'Orçamento estimado')}</label>
                     <GlassSelect
                       id={`ct-budget-${uid}`}
-                      label="Budget range"
+                      label={t('Budget range', 'Orçamento estimado')}
                       value={formData.budget}
-                      placeholder="Select a range…"
+                      placeholder={t('Select a range…', 'Escolha um intervalo…')}
                       options={BUDGETS}
+                      lang={lang}
                       onChange={(budget) => setFormData((prev) => ({ ...prev, budget }))}
                     />
                   </div>
@@ -412,21 +466,24 @@ export default function Contact() {
 
                 <div className="ct-field">
                   <label htmlFor={`ct-msg-${uid}`}>
-                    Tell us about your project <span className="ct-req">*</span>
+                    {t('Tell us about your project', 'Conte-nos sobre o seu projeto')} <span className="ct-req">*</span>
                   </label>
                   <textarea
                     id={`ct-msg-${uid}`}
                     name="message"
                     required
                     rows={3}
-                    placeholder="Describe your project, goals, timeline…"
+                    placeholder={t(
+                      'Describe your project, goals, timeline…',
+                      'Descreva o seu projeto, objetivos, prazos…'
+                    )}
                     value={formData.message}
                     onChange={handleChange}
                   />
                 </div>
 
                 <button type="submit" className="ct-submit-btn">
-                  <span>Send Message</span>
+                  <span>{t('Send Message', 'Enviar Mensagem')}</span>
                   <ArrowUpRight size={16} />
                 </button>
               </form>
@@ -436,13 +493,24 @@ export default function Contact() {
                   <MessageCircle size={24} />
                 </div>
                 <h2>
-                  Message <em>dispatched.</em>
+                  {lang === 'pt' ? (
+                    <>
+                      Mensagem <em>enviada.</em>
+                    </>
+                  ) : (
+                    <>
+                      Message <em>dispatched.</em>
+                    </>
+                  )}
                 </h2>
                 <p>
-                  We&apos;ve opened a conversation on WhatsApp with your details. Our team will review your brief and respond within 24 hours.
+                  {t(
+                    "We've opened a conversation on WhatsApp with your details. Our team will review your brief and respond within 24 hours.",
+                    'Abrimos uma conversa no WhatsApp com os seus dados. A nossa equipa analisará o briefing e responderá em 24 horas.'
+                  )}
                 </p>
                 <button type="button" onClick={reset} className="ct-reset">
-                  <span>Send another</span>
+                  <span>{t('Send another', 'Enviar outra')}</span>
                   <ArrowUpRight size={14} />
                 </button>
               </div>
@@ -453,11 +521,14 @@ export default function Contact() {
 
       {/* Bottom Copyright & Social Strip (Facebook, Instagram, YouTube) */}
       <footer className="ct-bottom-bar">
-        <p className="ct-copyright">&copy; {new Date().getFullYear()} Razlo Digital. All rights reserved.</p>
+        <p className="ct-copyright">
+          &copy; {new Date().getFullYear()} Razlo Digital.{' '}
+          {t('All rights reserved.', 'Todos os direitos reservados.')}
+        </p>
         <div className="ct-follow">
-          <span className="ct-follow-label">Follow us</span>
+          <span className="ct-follow-label">{t('Follow us', 'Siga-nos')}</span>
           <span className="ct-follow-rule" aria-hidden="true" />
-          <div className="ct-social-row" aria-label="Social media">
+          <div className="ct-social-row" aria-label={t('Social media', 'Redes sociais')}>
             <a
               href="https://facebook.com"
               target="_blank"

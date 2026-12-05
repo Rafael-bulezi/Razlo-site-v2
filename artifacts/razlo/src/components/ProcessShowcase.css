@@ -6,9 +6,9 @@
   --pm-stage-w: min(100vw, calc(100svh * 16 / 9));
   --pm-stage-h: calc(var(--pm-stage-w) * 9 / 16);
 
-  --pm-pill-w: calc(var(--pm-stage-w) * 0.148);
+  --pm-pill-w: calc(var(--pm-stage-w) * 0.170);
   --pm-pill-h: calc(var(--pm-stage-h) * 0.205);
-  --pm-pill-active-w: calc(var(--pm-stage-w) * 0.180);
+  --pm-pill-active-w: calc(var(--pm-stage-w) * 0.206);
   --pm-pill-active-h: calc(var(--pm-stage-h) * 0.248);
 
   --pm-ink: #0d0b0a;
@@ -111,7 +111,7 @@
   min-height: min(var(--pm-stage-h), 100svh);
   padding:
     clamp(4.5rem, 9.5vh, 6.2rem)
-    calc(var(--pm-stage-w) * 0.044)
+    calc(var(--pm-stage-w) * 0.024)
     clamp(2.5rem, 7vh, 5rem);
   display: grid;
   grid-template-rows: auto 1fr auto;
@@ -213,15 +213,31 @@
 
 .pm-bridge {
   flex: 1 1 0;
-  max-width: calc(var(--pm-stage-w) * 0.042);
-  min-width: calc(var(--pm-stage-w) * 0.024);
-  height: 16px;
+  max-width: calc(var(--pm-stage-w) * 0.038);
+  min-width: calc(var(--pm-stage-w) * 0.016);
+  height: 24px;
   display: block;
   overflow: visible;
   position: relative;
   z-index: 1;
-  margin: 0 -5px;
+  margin: 0 -4px;
   pointer-events: none;
+  filter: drop-shadow(0 2px 6px rgba(214, 108, 36, 0.24));
+}
+
+.pm-bridge__flow {
+  animation: pm-water-flow 2.5s linear infinite;
+  animation-delay: calc((var(--bridge-idx, 1) - 1) * -0.45s);
+  will-change: transform;
+}
+
+@keyframes pm-water-flow {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(46px);
+  }
 }
 
 /* Inactive Porcelain-Crystal Droplet Pill */
@@ -236,7 +252,7 @@
   justify-content: center;
   isolation: isolate;
   z-index: 2;
-  padding: 0 14px;
+  padding: 0 10px;
   cursor: pointer;
 
   background:
@@ -289,6 +305,47 @@
   pointer-events: none;
   background: radial-gradient(ellipse at 50% 35%, rgba(196, 164, 140, 0.30) 0%, rgba(220, 195, 176, 0.12) 56%, transparent 100%);
   transition: all 460ms var(--pm-ease);
+}
+
+/* Sequential warm copper aura ripple synced as the water current passes 01 -> 05 */
+.pm-pill::after {
+  content: '';
+  position: absolute;
+  inset: -4px;
+  border-radius: inherit;
+  z-index: 0;
+  pointer-events: none;
+  border: 1.5px solid rgba(232, 126, 52, 0.56);
+  background: radial-gradient(
+    ellipse at 50% 50%,
+    rgba(246, 178, 120, 0.18) 0%,
+    rgba(232, 126, 52, 0.08) 65%,
+    transparent 100%
+  );
+  opacity: 0;
+  transform: scale(0.97);
+  animation: pm-pill-aura 4.5s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+  animation-delay: calc(var(--pill-idx, 0) * 0.55s);
+  will-change: transform, opacity;
+}
+
+.pm-pill.is-active::after {
+  border-color: rgba(236, 118, 38, 0.78);
+}
+
+@keyframes pm-pill-aura {
+  0%, 100% {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+  16% {
+    opacity: 0.78;
+    transform: scale(1.015);
+  }
+  38% {
+    opacity: 0;
+    transform: scale(1.065);
+  }
 }
 
 /* Active Luminous Peach-Copper Liquid-Glass Hero Pill */
@@ -356,15 +413,15 @@
 
 .pm-pill__num {
   font-family: var(--font-sans);
-  font-size: clamp(10.5px, calc(var(--pm-stage-w) * 0.0094), 13.5px);
-  font-weight: 600;
+  font-size: clamp(11px, calc(var(--pm-stage-w) * 0.0098), 14px);
+  font-weight: 700;
   line-height: 1;
   letter-spacing: 0.06em;
   color: var(--pm-copper-label);
 }
 
 .pm-pill.is-active .pm-pill__num {
-  font-size: clamp(11.5px, calc(var(--pm-stage-w) * 0.0102), 14.5px);
+  font-size: clamp(12px, calc(var(--pm-stage-w) * 0.0108), 15px);
 }
 
 .pm-pill__icon {
@@ -381,17 +438,17 @@
 
 .pm-pill__title {
   font-family: var(--font-serif);
-  font-size: clamp(11.5px, calc(var(--pm-stage-w) * 0.0108), 16px);
-  font-weight: 500;
+  font-size: clamp(12px, calc(var(--pm-stage-w) * 0.0114), 16.5px);
+  font-weight: 700;
   line-height: 1.18;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.015em;
   color: var(--pm-ink);
   white-space: nowrap;
   transition: font-size 380ms var(--pm-ease);
 }
 
 .pm-pill.is-active .pm-pill__title {
-  font-size: clamp(12.5px, calc(var(--pm-stage-w) * 0.0120), 18px);
+  font-size: clamp(13px, calc(var(--pm-stage-w) * 0.0126), 18.5px);
 }
 
 /* 4. Bottom Progress Indicator Bar */
@@ -676,8 +733,8 @@
   .pm-headline { white-space: normal; }
   .pm-stepper { flex-wrap: wrap; gap: 22px 18px; }
   .pm-bridge { display: none; }
-  .pm-pill { flex: 0 0 206px; height: 146px; border-radius: 73px; }
-  .pm-pill.is-active { flex-basis: 234px; height: 166px; border-radius: 83px; }
+  .pm-pill { flex: 0 0 236px; height: 146px; border-radius: 73px; }
+  .pm-pill.is-active { flex-basis: 268px; height: 166px; border-radius: 83px; }
 }
 
 @media (max-width: 820px) {
@@ -692,6 +749,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .pm-orb { animation: none; }
+  .pm-orb,
+  .pm-bridge__flow,
+  .pm-pill::after { animation: none; }
   .pm-pill, .pm-drawer, .pm-drawer-backdrop, .pm-progress__seg { transition-duration: 0.01ms !important; }
 }

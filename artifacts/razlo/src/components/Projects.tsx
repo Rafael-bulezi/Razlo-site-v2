@@ -2,6 +2,7 @@ import { useId, useMemo, useRef, useState } from 'react';
 import { AnimatePresence } from 'motion/react';
 import { ArrowLeft, ArrowRight, ArrowUpRight, ChevronDown } from 'lucide-react';
 import { useCurtain } from './Curtain';
+import { useLanguage } from '../i18n/LanguageContext';
 import CrystalBubble from './CrystalBubble';
 import ProjectDetail from './Works/ProjectDetail';
 import { optimizeCloudinaryUrl } from '../lib/utils';
@@ -10,18 +11,12 @@ import { Project } from '../types/project';
 import './Projects.css';
 
 /* Featured flagship works shown 4-up in the Home showcase */
-const FEATURED_IDS = ['01', '23', '18', '24', '19', '17', '15', '03'] as const;
+const FEATURED_IDS = ['01', '23', '18', '24', '19', '05', '17', '15'] as const;
 const PAGE_SIZE = 4;
-
-const SHORT_CATEGORY: Record<string, string> = {
-  Websites: 'SITE',
-  Videos: 'VIDEO',
-  'Web Apps': 'WEB APP',
-  Design: 'DESIGN',
-};
 
 export default function Projects() {
   const { navigate } = useCurtain();
+  const { t, shortCatLabel, localizeProject } = useLanguage();
   const uid = useId().replace(/:/g, '');
   const torusBandId = `sp-torus-band-${uid}`;
   const torusInnerId = `sp-torus-inner-${uid}`;
@@ -199,17 +194,17 @@ export default function Projects() {
           <header className="sp-header">
             <div className="sp-badge">
               <span className="sp-badge__dot" aria-hidden="true" />
-              <span className="sp-badge__label">Selected Projects</span>
+              <span className="sp-badge__label">{t('Selected Projects', 'Projetos Selecionados')}</span>
             </div>
 
             <h2 id="sp-heading" className="sp-title">
-              <span className="sp-title__primary">Our best</span>
-              <span className="sp-title__accent">work.</span>
+              <span className="sp-title__primary">{t('Our best', 'O nosso melhor')}</span>
+              <span className="sp-title__accent">{t('work.', 'trabalho.')}</span>
             </h2>
 
             <p className="sp-sub">
-              A glimpse into some of our most impactful projects.<br />
-              Built with creativity, precision and purpose.
+              {t('A glimpse into some of our most impactful projects.', 'Um olhar sobre alguns dos nossos projetos de maior impacto.')}<br />
+              {t('Built with creativity, precision and purpose.', 'Construídos com criatividade, precisão e propósito.')}
             </p>
 
             <span className="sp-connector" aria-hidden="true" />
@@ -232,9 +227,10 @@ export default function Projects() {
             </button>
 
             <div className="sp-deck">
-              {visibleItems.map((project, idx) => {
+              {visibleItems.map((rawProject, idx) => {
+                const project = localizeProject(rawProject);
                 const globalIndex = pageIndex * PAGE_SIZE + idx;
-                const catShort = SHORT_CATEGORY[project.category] ?? project.category.toUpperCase();
+                const catShort = shortCatLabel(rawProject.category);
 
                 return (
                   <button
@@ -323,7 +319,7 @@ export default function Projects() {
                 navigate('/works');
               }}
             >
-              <span>View full archive</span>
+              <span>{t('View full archive', 'Ver arquivo completo')}</span>
               <ArrowUpRight size={12} />
             </a>
           </div>
@@ -333,7 +329,7 @@ export default function Projects() {
       <AnimatePresence>
         {activeModalProject && modalIndex !== null && (
           <ProjectDetail
-            project={activeModalProject}
+            project={localizeProject(activeModalProject)}
             onClose={() => setModalIndex(null)}
             onPrev={() => setModalIndex((modalIndex - 1 + count) % count)}
             onNext={() => setModalIndex((modalIndex + 1) % count)}

@@ -6,11 +6,21 @@ import ProcessShowcase from '../components/ProcessShowcase';
 import Footer from '../components/Footer';
 import SectionCompartment from '../components/SectionCompartment';
 import { useDocumentMeta } from '../lib/useDocumentMeta';
+import { useLanguage } from '../i18n/LanguageContext';
 
 const Home = () => {
+  const { t } = useLanguage();
+
   useDocumentMeta(
-    'Razlo Digital Studio — AI SEO, Web & Video',
-    'Razlo Digital Studio is a creative technology agency specializing in AI SEO, immersive web development, and cinematic video production. Based in Luanda.'
+    t(
+      'Razlo Digital Studio — AI SEO, Web & Video',
+      'Razlo Digital Studio — AI SEO, Web & Vídeo'
+    ),
+    t(
+      'Razlo Digital Studio is a creative technology agency specializing in AI SEO, immersive web development, and cinematic video production. Based in Luanda.',
+      'Razlo Digital Studio é uma agência de tecnologia criativa especializada em AI SEO, desenvolvimento web imersivo e produção cinematográfica. Sediada em Luanda.'
+    ),
+    '/'
   );
 
   return (

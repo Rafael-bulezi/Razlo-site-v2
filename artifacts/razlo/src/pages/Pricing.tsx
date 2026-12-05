@@ -6,46 +6,182 @@ import Footer from '../components/Footer';
 import Button from '../components/ui/razlo-button';
 import { useCurtain } from '../components/Curtain';
 import { useDocumentMeta } from '../lib/useDocumentMeta';
+import { useLanguage } from '../i18n/LanguageContext';
 import { cn } from '../lib/utils';
 import './Pricing.css';
 
 type Currency = 'USD' | 'AOA';
 type PricingCategory = 'Web' | 'AI Media' | 'Video' | 'Graphic Design' | 'Partnership';
 
+const CATEGORY_PT: Record<PricingCategory, string> = {
+  Web: 'Web',
+  'AI Media': 'Média IA',
+  Video: 'Vídeo',
+  'Graphic Design': 'Design Gráfico',
+  Partnership: 'Parceria',
+};
+
 interface PricingPlan {
   name: string;
   priceUSD: number;
   features: string[];
+  featuresPt: string[];
   note: string;
+  notePt: string;
   isFeatured?: boolean;
   badgeLabel?: string;
+  badgeLabelPt?: string;
 }
 
 const EXCHANGE_RATE = 950;
 const PRICING_DATA: Record<PricingCategory, PricingPlan[]> = {
   Web: [
-    { name: 'Starter', priceUSD: 50, note: 'Hawkers, vendors, individual pros', features: ['1-page landing site', 'Mobile responsive', 'WhatsApp + contact button', 'Google Maps embed', '1 revision round'] },
-    { name: 'Essential', priceUSD: 300, note: 'Small businesses, clinics, cafés', features: ['Up to 5 pages', 'CMS (self-editable)', 'Basic SEO setup', 'Contact form', '2 revision rounds'] },
-    { name: 'Professional', priceUSD: 520, note: 'Growing SMEs, restaurants, NGOs', isFeatured: true, badgeLabel: 'Most popular', features: ['Up to 15 pages', 'Motion / animations', 'Booking or catalog system', 'Full SEO + Analytics', '4 revision rounds'] },
-    { name: 'Enterprise', priceUSD: 750, note: 'Corporates, banks, large brands', features: ['Unlimited pages', 'E-commerce or dashboard', 'API integrations', 'Multilingual (PT/EN)', '3-month support'] },
+    {
+      name: 'Starter',
+      priceUSD: 50,
+      note: 'Hawkers, vendors, individual pros',
+      notePt: 'Vendedores locais, profissionais liberais',
+      features: ['1-page landing site', 'Mobile responsive', 'WhatsApp + contact button', 'Google Maps embed', '1 revision round'],
+      featuresPt: ['Landing page de 1 página', 'Responsivo para telemóvel', 'Botão WhatsApp + contacto', 'Mapa Google integrado', '1 ronda de revisões'],
+    },
+    {
+      name: 'Essential',
+      priceUSD: 300,
+      note: 'Small businesses, clinics, cafés',
+      notePt: 'Pequenos negócios, clínicas, cafés',
+      features: ['Up to 5 pages', 'CMS (self-editable)', 'Basic SEO setup', 'Contact form', '2 revision rounds'],
+      featuresPt: ['Até 5 páginas', 'CMS (editável por si)', 'Configuração SEO básica', 'Formulário de contacto', '2 rondas de revisões'],
+    },
+    {
+      name: 'Professional',
+      priceUSD: 520,
+      note: 'Growing SMEs, restaurants, NGOs',
+      notePt: 'PMEs em crescimento, restaurantes, ONGs',
+      isFeatured: true,
+      badgeLabel: 'Most popular',
+      badgeLabelPt: 'Mais popular',
+      features: ['Up to 15 pages', 'Motion / animations', 'Booking or catalog system', 'Full SEO + Analytics', '4 revision rounds'],
+      featuresPt: ['Até 15 páginas', 'Motion e animações', 'Sistema de reservas ou catálogo', 'SEO completo + Analytics', '4 rondas de revisões'],
+    },
+    {
+      name: 'Enterprise',
+      priceUSD: 750,
+      note: 'Corporates, banks, large brands',
+      notePt: 'Empresas, bancos, grandes marcas',
+      features: ['Unlimited pages', 'E-commerce or dashboard', 'API integrations', 'Multilingual (PT/EN)', '3-month support'],
+      featuresPt: ['Páginas ilimitadas', 'E-commerce ou painel', 'Integrações de API', 'Multilíngue (PT/EN)', '3 meses de suporte'],
+    },
   ],
   'AI Media': [
-    { name: 'Spark', priceUSD: 50, note: 'Instagram / TikTok starters', features: ['5 AI short-form videos', 'AI voiceover (PT or EN)', 'Branded captions', '1 revision per video'] },
-    { name: 'Social', priceUSD: 350, note: 'Active brand social channels', features: ['12 AI videos (mixed formats)', 'AI-generated imagery pack', 'Trend-aligned formats', '2 revision rounds'] },
-    { name: 'Campaign', priceUSD: 520, note: 'Product launches, activations', isFeatured: true, badgeLabel: 'Best value', features: ['30 mixed content pieces', '1 hero AI film (60–90s)', 'Content calendar + strategy', 'Platform formatting included', '3 revision rounds'] },
-    { name: 'Production', priceUSD: 700, note: 'Agencies, major brands', features: ['60+ pieces (full month)', '3 hero films up to 3 min', 'AI brand universe build', 'Full distribution strategy', 'Unlimited revisions'] },
+    {
+      name: 'Spark',
+      priceUSD: 50,
+      note: 'Instagram / TikTok starters',
+      notePt: 'Iniciantes no Instagram / TikTok',
+      features: ['5 AI short-form videos', 'AI voiceover (PT or EN)', 'Branded captions', '1 revision per video'],
+      featuresPt: ['5 vídeos curtos com IA', 'Locução IA (PT ou EN)', 'Legendas com a marca', '1 revisão por vídeo'],
+    },
+    {
+      name: 'Social',
+      priceUSD: 350,
+      note: 'Active brand social channels',
+      notePt: 'Canais sociais ativos de marcas',
+      features: ['12 AI videos (mixed formats)', 'AI-generated imagery pack', 'Trend-aligned formats', '2 revision rounds'],
+      featuresPt: ['12 vídeos IA (formatos mistos)', 'Pacote de imagens geradas por IA', 'Formatos alinhados às tendências', '2 rondas de revisões'],
+    },
+    {
+      name: 'Campaign',
+      priceUSD: 520,
+      note: 'Product launches, activations',
+      notePt: 'Lançamentos de produto, ativações',
+      isFeatured: true,
+      badgeLabel: 'Best value',
+      badgeLabelPt: 'Melhor valor',
+      features: ['30 mixed content pieces', '1 hero AI film (60–90s)', 'Content calendar + strategy', 'Platform formatting included', '3 revision rounds'],
+      featuresPt: ['30 peças de conteúdo variadas', '1 filme principal IA (60–90s)', 'Calendário + estratégia de conteúdo', 'Adaptação por plataforma incluída', '3 rondas de revisões'],
+    },
+    {
+      name: 'Production',
+      priceUSD: 700,
+      note: 'Agencies, major brands',
+      notePt: 'Agências, grandes marcas',
+      features: ['60+ pieces (full month)', '3 hero films up to 3 min', 'AI brand universe build', 'Full distribution strategy', 'Unlimited revisions'],
+      featuresPt: ['60+ peças (mês completo)', '3 filmes principais até 3 min', 'Universo visual da marca com IA', 'Estratégia completa de distribuição', 'Revisões ilimitadas'],
+    },
   ],
   Video: [
-    { name: 'Cut', priceUSD: 50, note: 'Raw footage that needs polish', features: ['Up to 3 min final cut', 'Color grading', 'Basic audio cleanup', '1 export format'] },
-    { name: 'Edit', priceUSD: 250, note: 'Brand videos, event recaps', features: ['Up to 8 min final runtime', 'Pro color grading', 'Sound design', 'VFX cleanup (10 shots)', '2 export formats'] },
-    { name: 'Shoot', priceUSD: 550, note: 'Brand films, product films', isFeatured: true, badgeLabel: 'Most popular', features: ['1-day shoot in Luanda', 'Location scouting', 'Full post-production', 'BTS content pack', 'Delivery in 10 days'] },
-    { name: 'Feature', priceUSD: 875, note: 'Documentaries, corporate films', features: ['Multi-day production', 'Drone coverage', 'AI-enhanced VFX', 'Original / licensed score', 'Full rights transfer'] },
+    {
+      name: 'Cut',
+      priceUSD: 50,
+      note: 'Raw footage that needs polish',
+      notePt: 'Material bruto que precisa de acabamento',
+      features: ['Up to 3 min final cut', 'Color grading', 'Basic audio cleanup', '1 export format'],
+      featuresPt: ['Corte final até 3 min', 'Correção de cor', 'Limpeza básica de áudio', '1 formato de exportação'],
+    },
+    {
+      name: 'Edit',
+      priceUSD: 250,
+      note: 'Brand videos, event recaps',
+      notePt: 'Vídeos de marca, resumos de eventos',
+      features: ['Up to 8 min final runtime', 'Pro color grading', 'Sound design', 'VFX cleanup (10 shots)', '2 export formats'],
+      featuresPt: ['Duração final até 8 min', 'Color grading profissional', 'Sound design', 'Limpeza VFX (10 planos)', '2 formatos de exportação'],
+    },
+    {
+      name: 'Shoot',
+      priceUSD: 550,
+      note: 'Brand films, product films',
+      notePt: 'Filmes de marca e produto',
+      isFeatured: true,
+      badgeLabel: 'Most popular',
+      badgeLabelPt: 'Mais popular',
+      features: ['1-day shoot in Luanda', 'Location scouting', 'Full post-production', 'BTS content pack', 'Delivery in 10 days'],
+      featuresPt: ['1 dia de rodagem em Luanda', 'Pesquisa de localizações', 'Pós-produção completa', 'Pacote de bastidores (BTS)', 'Entrega em 10 dias'],
+    },
+    {
+      name: 'Feature',
+      priceUSD: 875,
+      note: 'Documentaries, corporate films',
+      notePt: 'Documentários, filmes institucionais',
+      features: ['Multi-day production', 'Drone coverage', 'AI-enhanced VFX', 'Original / licensed score', 'Full rights transfer'],
+      featuresPt: ['Produção em vários dias', 'Cobertura aérea com drone', 'VFX melhorado por IA', 'Banda sonora original / licenciada', 'Transferência total de direitos'],
+    },
   ],
   'Graphic Design': [
-    { name: 'Mark', priceUSD: 50, note: 'Startups needing something fast', features: ['1 logo concept', '2 color variants', 'PNG + SVG files', '1 revision round'] },
-    { name: 'Identity', priceUSD: 100, note: 'New businesses, personal brands', features: ['Logo suite (3 variants)', 'Typography system', 'Color palette', 'Business card design', 'All source files'] },
-    { name: 'System', priceUSD: 140, note: 'Scaling businesses, retail', isFeatured: true, badgeLabel: 'Most complete', features: ['Full brand guidelines PDF', 'Logo suite (5 variants)', 'Stationery set', 'Social template kit (12)', 'Brand voice guide', '3 revision rounds'] },
-    { name: 'Rebrand', priceUSD: 175, note: 'Established brands needing a refresh', features: ['Brand audit + competitor analysis', 'Full identity overhaul', 'Digital + print asset library', 'Signage / environmental design', '3-month consistency support'] },
+    {
+      name: 'Mark',
+      priceUSD: 50,
+      note: 'Startups needing something fast',
+      notePt: 'Startups que precisam de rapidez',
+      features: ['1 logo concept', '2 color variants', 'PNG + SVG files', '1 revision round'],
+      featuresPt: ['1 conceito de logótipo', '2 variantes de cor', 'Ficheiros PNG + SVG', '1 ronda de revisões'],
+    },
+    {
+      name: 'Identity',
+      priceUSD: 100,
+      note: 'New businesses, personal brands',
+      notePt: 'Novos negócios, marcas pessoais',
+      features: ['Logo suite (3 variants)', 'Typography system', 'Color palette', 'Business card design', 'All source files'],
+      featuresPt: ['Suite de logótipo (3 variantes)', 'Sistema tipográfico', 'Paleta de cores', 'Cartão de visita', 'Todos os ficheiros fonte'],
+    },
+    {
+      name: 'System',
+      priceUSD: 140,
+      note: 'Scaling businesses, retail',
+      notePt: 'Negócios em escala, retalho',
+      isFeatured: true,
+      badgeLabel: 'Most complete',
+      badgeLabelPt: 'Mais completo',
+      features: ['Full brand guidelines PDF', 'Logo suite (5 variants)', 'Stationery set', 'Social template kit (12)', 'Brand voice guide', '3 revision rounds'],
+      featuresPt: ['Manual completo da marca em PDF', 'Suite de logótipo (5 variantes)', 'Conjunto de papelaria', 'Kit de templates sociais (12)', 'Guia de tom de voz', '3 rondas de revisões'],
+    },
+    {
+      name: 'Rebrand',
+      priceUSD: 175,
+      note: 'Established brands needing a refresh',
+      notePt: 'Marcas estabelecidas em renovação',
+      features: ['Brand audit + competitor analysis', 'Full identity overhaul', 'Digital + print asset library', 'Signage / environmental design', '3-month consistency support'],
+      featuresPt: ['Auditoria da marca + análise de concorrência', 'Renovação completa da identidade', 'Biblioteca digital + impressão', 'Sinalética / design ambiental', '3 meses de acompanhamento'],
+    },
   ],
   Partnership: [],
 };
@@ -62,9 +198,18 @@ function formatPrice(priceUSD: number, currency: Currency) {
 }
 
 export default function Pricing() {
+  const { lang, t } = useLanguage();
+
   useDocumentMeta(
-    'Pricing — Affordable Web Design & Branding in Angola | Razlo.digital',
-    'Transparent web design, video, AI media, and branding pricing in Angola. Plans starting from $50 with no hidden fees.'
+    t(
+      'Pricing — Affordable Web Design & Branding in Angola | Razlo.digital',
+      'Preços — Web Design e Branding Acessíveis em Angola | Razlo.digital'
+    ),
+    t(
+      'Transparent web design, video, AI media, and branding pricing in Angola. Plans starting from $50 with no hidden fees.',
+      'Preços transparentes para web design, vídeo, média com IA e branding em Angola. Planos a partir de $50 sem custos ocultos.'
+    ),
+    '/pricing'
   );
 
   const uid = useId().replace(/:/g, '');
@@ -107,25 +252,28 @@ export default function Pricing() {
         <header className="pr-header">
           <p className="pr-kicker">
             <span className="pr-kicker-dot" aria-hidden="true" />
-            <span>Razlo.digital / Investment</span>
+            <span>{t('Razlo.digital / Investment', 'Razlo.digital / Investimento')}</span>
           </p>
 
           <h1 className="pr-h1">
-            Simple,{' '}
+            {t('Simple,', 'Preços')}{' '}
             <span className="pr-pill">
-              <em>transparent</em>
+              <em>{t('transparent', 'simples')}</em>
             </span>{' '}
-            pricing.
+            {t('pricing.', 'e transparentes.')}
           </h1>
 
           <p className="pr-lede">
-            Clear pricing built for growing brands. Choose a starting point, then shape the details around your goals.
+            {t(
+              'Clear pricing built for growing brands. Choose a starting point, then shape the details around your goals.',
+              'Preços claros pensados para marcas em crescimento. Escolha um ponto de partida e ajustamos os detalhes aos seus objetivos.'
+            )}
           </p>
         </header>
 
         {/* ============ CONTROLS BAR ============ */}
         <div className="pr-controls">
-          <div className="pr-cats" role="tablist" aria-label="Pricing categories">
+          <div className="pr-cats" role="tablist" aria-label={t('Pricing categories', 'Categorias de preço')}>
             {CATEGORIES.map((item) => {
               const active = category === item;
               return (
@@ -137,13 +285,13 @@ export default function Pricing() {
                   onClick={() => setCategory(item)}
                   className={cn('pr-cat', active && 'pr-cat-on')}
                 >
-                  {item}
+                  {lang === 'pt' ? CATEGORY_PT[item] : item}
                 </button>
               );
             })}
           </div>
 
-          <div className="pr-currency" role="group" aria-label="Currency selector">
+          <div className="pr-currency" role="group" aria-label={t('Currency selector', 'Seletor de moeda')}>
             <button
               type="button"
               onClick={() => setCurrency('USD')}
@@ -160,7 +308,7 @@ export default function Pricing() {
             >
               AOA
             </button>
-            <span className="pr-cur-tag">currency</span>
+            <span className="pr-cur-tag">{t('currency', 'moeda')}</span>
           </div>
         </div>
 
@@ -177,32 +325,66 @@ export default function Pricing() {
             >
               <div className="pr-partner-main">
                 <div className="pr-partner-rule" />
-                <h2>Equity &amp; revenue-share partnerships.</h2>
-                <p className="pr-partner-sub">For early-stage startups and high-growth brands</p>
+                <h2>
+                  {t(
+                    'Equity & revenue-share partnerships.',
+                    'Parcerias por participação ou partilha de receita.'
+                  )}
+                </h2>
+                <p className="pr-partner-sub">
+                  {t(
+                    'For early-stage startups and high-growth brands',
+                    'Para startups em fase inicial e marcas em rápido crescimento'
+                  )}
+                </p>
                 <p className="pr-partner-body">
-                  We invest our design, engineering, and storytelling power in exchange for equity or shared upside. We only take 2–3 partner brands per cohort to ensure deep focus.
+                  {t(
+                    'We invest our design, engineering, and storytelling power in exchange for equity or shared upside. We only take 2–3 partner brands per cohort to ensure deep focus.',
+                    'Investimos o nosso poder de design, engenharia e narrativa em troca de participação ou receita partilhada. Aceitamos apenas 2 a 3 marcas parceiras por ciclo para garantir foco total.'
+                  )}
                 </p>
                 <Button variant="copper" size="lg" onClick={() => navigate('/contact?category=Partnership')}>
-                  Apply for partnership <ArrowUpRight size={15} />
+                  {t('Apply for partnership', 'Candidatar-se a parceria')} <ArrowUpRight size={15} />
                 </Button>
               </div>
 
               <div className="pr-partner-cards">
                 <div className="pr-partner-card">
-                  <h3>What we bring</h3>
+                  <h3>{t('What we bring', 'O que trazemos')}</h3>
                   <ul>
-                    <li><span className="pr-partner-mark">✦</span> Full digital design &amp; branding</li>
-                    <li><span className="pr-partner-mark">✦</span> Production-grade React/Next.js code</li>
-                    <li><span className="pr-partner-mark">✦</span> AI content engine &amp; video strategy</li>
-                    <li><span className="pr-partner-mark">✦</span> Ongoing optimization &amp; maintenance</li>
+                    <li>
+                      <span className="pr-partner-mark">✦</span>{' '}
+                      {t('Full digital design & branding', 'Design digital e branding completo')}
+                    </li>
+                    <li>
+                      <span className="pr-partner-mark">✦</span>{' '}
+                      {t('Production-grade React/Next.js code', 'Código React/Next.js pronto para produção')}
+                    </li>
+                    <li>
+                      <span className="pr-partner-mark">✦</span>{' '}
+                      {t('AI content engine & video strategy', 'Motor de conteúdo IA e estratégia de vídeo')}
+                    </li>
+                    <li>
+                      <span className="pr-partner-mark">✦</span>{' '}
+                      {t('Ongoing optimization & maintenance', 'Otimização e manutenção contínua')}
+                    </li>
                   </ul>
                 </div>
                 <div className="pr-partner-card">
-                  <h3>Who qualifies</h3>
+                  <h3>{t('Who qualifies', 'Quem se qualifica')}</h3>
                   <ul>
-                    <li><span className="pr-partner-mark">✦</span> Clear market validation or initial traction</li>
-                    <li><span className="pr-partner-mark">✦</span> Dedicated founding team in Angola or remote</li>
-                    <li><span className="pr-partner-mark">✦</span> High-growth digital or consumer model</li>
+                    <li>
+                      <span className="pr-partner-mark">✦</span>{' '}
+                      {t('Clear market validation or initial traction', 'Validação clara de mercado ou tração inicial')}
+                    </li>
+                    <li>
+                      <span className="pr-partner-mark">✦</span>{' '}
+                      {t('Dedicated founding team in Angola or remote', 'Equipa fundadora dedicada em Angola ou remota')}
+                    </li>
+                    <li>
+                      <span className="pr-partner-mark">✦</span>{' '}
+                      {t('High-growth digital or consumer model', 'Modelo digital ou de consumo de alto crescimento')}
+                    </li>
                   </ul>
                 </div>
               </div>
@@ -215,11 +397,15 @@ export default function Pricing() {
               exit={{ opacity: 0, y: -12 }}
               transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
               className="pr-grid"
-              aria-label={`${category} pricing plans`}
+              aria-label={t(`${category} pricing plans`, `Planos de ${CATEGORY_PT[category]}`)}
             >
               {PRICING_DATA[category].map((plan) => {
                 const featured = Boolean(plan.isFeatured);
                 const formattedPrice = formatPrice(plan.priceUSD, currency);
+                const catDisplay = lang === 'pt' ? CATEGORY_PT[category] : category;
+                const badgeDisplay = lang === 'pt' ? plan.badgeLabelPt : plan.badgeLabel;
+                const noteDisplay = lang === 'pt' ? plan.notePt : plan.note;
+                const featuresList = lang === 'pt' ? plan.featuresPt : plan.features;
                 return (
                   <article
                     key={plan.name}
@@ -227,20 +413,22 @@ export default function Pricing() {
                   >
                     <div className="pr-card-top">
                       <div className="pr-card-head">
-                        <span className="pr-card-kicker">{category} · Plan</span>
-                        {featured && plan.badgeLabel && (
-                          <span className="pr-card-badge">{plan.badgeLabel}</span>
+                        <span className="pr-card-kicker">
+                          {catDisplay} · {t('Plan', 'Plano')}
+                        </span>
+                        {featured && badgeDisplay && (
+                          <span className="pr-card-badge">{badgeDisplay}</span>
                         )}
                       </div>
 
                       <h2 className="pr-card-title">{plan.name}</h2>
                       <p className="pr-card-price">{formattedPrice}</p>
-                      <p className="pr-card-note">{plan.note}</p>
+                      <p className="pr-card-note">{noteDisplay}</p>
 
                       <div className="pr-card-rule" />
 
                       <ul className="pr-card-features">
-                        {plan.features.map((feature) => (
+                        {featuresList.map((feature) => (
                           <li key={feature}>
                             <Check size={13} strokeWidth={2.2} aria-hidden="true" />
                             <span>{feature}</span>
@@ -258,7 +446,7 @@ export default function Pricing() {
                         )
                       }
                     >
-                      <span>Start with this plan</span>
+                      <span>{t('Start with this plan', 'Começar com este plano')}</span>
                       <ArrowUpRight size={14} strokeWidth={2} aria-hidden="true" />
                     </button>
                   </article>
@@ -277,12 +465,23 @@ export default function Pricing() {
           </div>
 
           <div className="pr-unsure-copy">
-            <p className="pr-unsure-k">Not sure which tier?</p>
+            <p className="pr-unsure-k">{t('Not sure which tier?', 'Indeciso sobre o plano?')}</p>
             <h2 className="pr-unsure-h">
-              Let&apos;s talk it <em>through.</em>
+              {lang === 'pt' ? (
+                <>
+                  Vamos conversar <em>juntos.</em>
+                </>
+              ) : (
+                <>
+                  Let&apos;s talk it <em>through.</em>
+                </>
+              )}
             </h2>
             <p className="pr-unsure-lede">
-              Book a free 15-minute discovery call. We&apos;ll help you pick the right plan.
+              {t(
+                "Book a free 15-minute discovery call. We'll help you pick the right plan.",
+                'Agende uma chamada gratuita de 15 minutos. Ajudamos a escolher o plano certo.'
+              )}
             </p>
           </div>
 
@@ -291,7 +490,7 @@ export default function Pricing() {
             className="pr-unsure-cta"
             onClick={() => navigate('/contact')}
           >
-            <span>Book a discovery call</span>
+            <span>{t('Book a discovery call', 'Agendar chamada')}</span>
             <ArrowUpRight size={15} strokeWidth={2} aria-hidden="true" />
           </button>
         </section>

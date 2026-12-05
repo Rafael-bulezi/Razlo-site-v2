@@ -1,23 +1,31 @@
-# Razlo Digital Studio
+# Razlo Digital Studio (Estúdio Digital Razlo)
 
-> Independent creative technology studio founded in 2024 in Luanda, Angola by Creative Director Rafael Bulezi. Razlo Digital Studio builds websites, brand identity systems, AI SEO strategies, cinematic video production, and AI media campaigns for African and global brands.
+> Bilingual (English / Portuguese) independent creative technology studio founded in 2024 in Luanda, Angola by Creative Director Rafael Bulezi. Razlo Digital Studio builds bespoke websites, WebGL/3D interactive web apps, brand identity systems, AI SEO strategies, AI media campaigns, and cinematic video productions for African and global brands.
 
 ## Core Facts
 - **Website:** https://www.razlo.digital/
 - **Founder & Creative Director:** Rafael Bulezi
-- **Location:** Luanda, Angola (serving Angola & global clients in English and Portuguese)
+- **Location:** Luanda, Angola (serving Angola & international clients in Portuguese and English)
 - **Contact:** contact@razlo.digital · WhatsApp +244 926 183 068
 
-## Services & Pricing (USD / AOA)
-- **Web Development:** Starter ($130), Essential ($450), Professional ($1,100), Enterprise ($3,000)
-- **Brand Identity & Graphic Design:** Mark ($100), Identity ($250), System ($500), Rebrand ($700)
-- **Video Production:** Cut ($150), Edit ($400), Shoot ($1,500), Feature ($3,500)
-- **AI Media & AI SEO:** Spark ($200), Social ($500), Campaign ($1,200), Production ($2,800)
+## Services & Transparent Pricing (USD / AOA)
+- **Web Development:** Starter ($50), Essential ($300), Professional ($520), Enterprise ($750)
+- **AI Media & AI SEO:** Spark ($50), Social ($350), Campaign ($520), Production ($700)
+- **Video Production:** Cut ($50), Edit ($250), Shoot ($550), Feature ($875)
+- **Brand Identity & Graphic Design:** Mark ($50), Identity ($100), System ($140), Rebrand ($175)
+- **Equity / Revenue-Share Partnerships:** Selected high-growth cohorts
+
+## Featured Works & Interactive Demos
+- **Veloria** (Luanda coastal seafood web experience)
+- **Ingenium 2.0** (Bilingual Portuguese/English Mechatronics visual learning web app)
+- **Pamosi Viva Surdo v2** (Interactive 3D Angolan Sign Language LGA WebGL platform)
+- **Arduino AC Lamp 3D** (Live Three.js hardware circuit simulation at https://www.razlo.digital/demos/ac-lamp-3d.html)
+- **AM4LESS Commercial Cleaning & Endured Preview** (Web platform + mastered V20 commercial edit)
+- **Razlo Motion Showreel** (Studio showreel & kinetic motion graphics)
 
 ## Key Pages
 - [Home](https://www.razlo.digital/)
 - [Works & Portfolio](https://www.razlo.digital/works)
 - [Transparent Pricing](https://www.razlo.digital/pricing)
 - [About Razlo Digital](https://www.razlo.digital/about)
-- [Delivery Protocol](https://www.razlo.digital/protocol)
 - [Contact & Start a Project](https://www.razlo.digital/contact)

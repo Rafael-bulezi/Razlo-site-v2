@@ -8,6 +8,7 @@ import MediaCarousel from '../MediaCarousel';
 import CustomVideo from '../CustomVideo';
 import { YouTubeEmbed } from '../YouTubeEmbed';
 import { isYouTubeUrl, convertToGoogleDriveEmbed, isGoogleDriveUrl } from '../../data/projects';
+import { useLanguage } from '../../i18n/LanguageContext';
 
 interface ProjectDetailProps {
   project: Project;
@@ -26,6 +27,8 @@ const ProjectDetail: React.FC<ProjectDetailProps> = ({
   hasPrev,
   hasNext,
 }) => {
+  const { t, catLabel, localizeProject } = useLanguage();
+  const localized = localizeProject(project);
   useEffect(() => {
     document.body.style.overflow = 'hidden';
     const handleKey = (e: KeyboardEvent) => {
@@ -106,28 +109,28 @@ const ProjectDetail: React.FC<ProjectDetailProps> = ({
           <div className="flex flex-col gap-6">
             <div className="flex items-center gap-3">
               <span className="text-[0.65rem] font-bold tracking-[0.25em] uppercase text-[#B15D2E] dark:text-[#FFB692]">
-                {project.category}
+                {catLabel(localized.category as any)}
               </span>
               <span className="text-black/20 dark:text-white/20">·</span>
               <span className="text-xs font-medium text-black/40 dark:text-white/40 tracking-wider">
-                {project.year}
+                {localized.year}
               </span>
             </div>
 
             <h2 className="font-serif text-4xl lg:text-5xl leading-[0.9] text-black dark:text-white capitalize tracking-tight">
-              {project.title}
+              {localized.title}
             </h2>
 
             <p className="text-black/70 dark:text-white/70 text-sm leading-relaxed mt-2">
-              {project.description}
+              {localized.description}
             </p>
 
             <div className="mt-4">
               <h4 className="text-[0.65rem] font-bold tracking-[0.2em] uppercase text-black/40 dark:text-white/40 mb-3">
-                Stack
+                {t('Stack', 'Tecnologias')}
               </h4>
               <div className="flex flex-wrap gap-2">
-                {project.techStack.map((tech) => (
+                {localized.techStack.map((tech) => (
                   <span
                     key={tech}
                     className="text-[0.65rem] font-medium tracking-wider px-3 py-1.5 rounded-full border border-black/10 dark:border-white/10 text-black/60 dark:text-white/60 uppercase"
@@ -141,7 +144,7 @@ const ProjectDetail: React.FC<ProjectDetailProps> = ({
             {hasGallery && hasVideo && (
               <div className="mt-6">
                 <h4 className="text-[0.65rem] font-bold tracking-[0.2em] uppercase text-black/40 dark:text-white/40 mb-4">
-                  Stills
+                  {t('Stills', 'Fotogramas')}
                 </h4>
                 <MediaGallery images={project.gallery!} />
               </div>
@@ -154,7 +157,7 @@ const ProjectDetail: React.FC<ProjectDetailProps> = ({
                 rel="noopener noreferrer"
                 className="mt-4 inline-flex items-center gap-2 text-xs font-bold tracking-widest uppercase text-[#B15D2E] dark:text-[#FFB692] hover:text-black dark:hover:text-white transition-colors"
               >
-                Visit Site <ExternalLink size={14} />
+                {t('Visit Site', 'Visitar Site')} <ExternalLink size={14} />
               </a>
             )}
           </div>
@@ -167,7 +170,7 @@ const ProjectDetail: React.FC<ProjectDetailProps> = ({
               onClick={onPrev}
               disabled={!hasPrev}
               className="flex h-10 w-12 items-center justify-center rounded-full text-black/60 hover:text-black hover:bg-black/5 disabled:opacity-30 disabled:cursor-not-allowed dark:text-white/60 dark:hover:text-white dark:hover:bg-white/5 transition-all"
-              aria-label="Previous project"
+              aria-label={t('Previous project', 'Projeto anterior')}
             >
               <ChevronLeft size={18} strokeWidth={2} />
             </button>
@@ -177,9 +180,9 @@ const ProjectDetail: React.FC<ProjectDetailProps> = ({
             <button
               onClick={onClose}
               className="flex h-10 px-5 items-center justify-center rounded-full text-[10px] font-bold tracking-[0.2em] uppercase text-black hover:bg-black/5 dark:text-white dark:hover:bg-white/5 transition-all gap-2"
-              aria-label="Close project"
+              aria-label={t('Close project', 'Fechar projeto')}
             >
-              Close <X size={14} strokeWidth={2.5} />
+              {t('Close', 'Fechar')} <X size={14} strokeWidth={2.5} />
             </button>
 
             <div className="w-px h-6 bg-black/10 dark:bg-white/10 mx-1" />
@@ -188,7 +191,7 @@ const ProjectDetail: React.FC<ProjectDetailProps> = ({
               onClick={onNext}
               disabled={!hasNext}
               className="flex h-10 w-12 items-center justify-center rounded-full text-black/60 hover:text-black hover:bg-black/5 disabled:opacity-30 disabled:cursor-not-allowed dark:text-white/60 dark:hover:text-white dark:hover:bg-white/5 transition-all"
-              aria-label="Next project"
+              aria-label={t('Next project', 'Próximo projeto')}
             >
               <ChevronRight size={18} strokeWidth={2} />
             </button>

@@ -15,22 +15,30 @@
   <link rel="preconnect" href="https://res.cloudinary.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Space+Grotesk:wght@300;400;500;600;700&display=swap" />
   <link rel="canonical" href="https://www.razlo.digital/" />
-  <meta name="theme-color" content="#0E0E0E" />
+  <link rel="alternate" hreflang="en" href="https://www.razlo.digital/" />
+  <link rel="alternate" hreflang="pt" href="https://www.razlo.digital/?lang=pt" />
+  <link rel="alternate" hreflang="x-default" href="https://www.razlo.digital/" />
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+  <meta name="theme-color" content="#FAF0E6" />
+  <meta name="author" content="Rafael Bulezi — Razlo Digital Studio" />
 
-  <meta name="description" content="Razlo Digital Studio is a creative technology agency specializing in AI SEO and immersive digital products. Based in Luanda, we bridge the gap between high-end video production and full-stack web development using React and Vite." />
+  <meta name="description" content="Razlo Digital Studio is a bilingual creative technology studio in Luanda, Angola specializing in web development, brand identity, AI SEO, AI media, and cinematic video production." />
 
   <!-- Open Graph -->
   <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Razlo Digital Studio" />
+  <meta property="og:locale" content="en_US" />
+  <meta property="og:locale:alternate" content="pt_PT" />
   <meta property="og:url" content="https://www.razlo.digital/" />
   <meta property="og:title" content="Razlo Digital Studio — AI SEO, Web Development &amp; Video Production" />
-  <meta property="og:description" content="Razlo Digital Studio is a creative technology agency specializing in AI SEO and immersive digital products. Based in Luanda, we bridge the gap between high-end video production and full-stack web development using React and Vite." />
+  <meta property="og:description" content="Razlo Digital Studio is a bilingual creative technology studio in Luanda, Angola specializing in web development, brand identity, AI SEO, and cinematic video production." />
   <meta property="og:image" content="https://res.cloudinary.com/dv9jpkgrs/image/upload/v1772982988/razolo_logo_cliped_gx7kyt.jpg" />
 
   <!-- Twitter Card -->
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:url" content="https://www.razlo.digital/" />
   <meta name="twitter:title" content="Razlo Digital Studio — AI SEO, Web Development &amp; Video Production" />
-  <meta name="twitter:description" content="Razlo Digital Studio is a creative technology agency specializing in AI SEO and immersive digital products." />
+  <meta name="twitter:description" content="Razlo Digital Studio is a bilingual creative technology studio in Luanda, Angola specializing in web development, brand identity, AI SEO, and video production." />
   <meta name="twitter:image" content="https://res.cloudinary.com/dv9jpkgrs/image/upload/v1772982988/razolo_logo_cliped_gx7kyt.jpg" />
 
   <!-- Structured Data (JSON-LD) -->
@@ -39,24 +47,28 @@
     "@context": "https://schema.org",
     "@graph": [
       {
-        "@type": "Organization",
+        "@type": ["Organization", "ProfessionalService"],
         "@id": "https://www.razlo.digital/#organization",
         "name": "Razlo Digital Studio",
+        "alternateName": ["Razlo Digital", "Estúdio Digital Razlo"],
         "url": "https://www.razlo.digital/",
         "logo": {
           "@type": "ImageObject",
           "url": "https://www.razlo.digital/favicon.svg"
         },
-        "description": "Razlo Digital Studio is a creative technology agency specializing in AI SEO, web development, and cinematic video production.",
+        "image": "https://res.cloudinary.com/dv9jpkgrs/image/upload/v1772982988/razolo_logo_cliped_gx7kyt.jpg",
+        "description": "Razlo Digital Studio is an independent creative technology agency in Luanda, Angola specializing in AI SEO, bespoke web development, brand identity, AI media, and cinema production.",
+        "foundingDate": "2024",
         "founder": {
-          "@type": "Person",
-          "name": "Rafael Bulezi"
+          "@id": "https://www.razlo.digital/#founder"
         },
         "address": {
           "@type": "PostalAddress",
           "addressLocality": "Luanda",
           "addressCountry": "AO"
         },
+        "areaServed": ["Luanda", "Angola", "Worldwide"],
+        "knowsLanguage": ["English", "Portuguese"],
         "contactPoint": {
           "@type": "ContactPoint",
           "telephone": "+244926183068",
@@ -66,6 +78,14 @@
         }
       },
       {
+        "@type": "Person",
+        "@id": "https://www.razlo.digital/#founder",
+        "name": "Rafael Bulezi",
+        "jobTitle": "Founder & Creative Director",
+        "worksFor": { "@id": "https://www.razlo.digital/#organization" },
+        "knowsLanguage": ["Portuguese", "English"]
+      },
+      {
         "@type": "WebSite",
         "@id": "https://www.razlo.digital/#website",
         "url": "https://www.razlo.digital/",
@@ -73,7 +93,7 @@
         "publisher": {
           "@id": "https://www.razlo.digital/#organization"
         },
-        "inLanguage": "en"
+        "inLanguage": ["en", "pt"]
       }
     ]
   }

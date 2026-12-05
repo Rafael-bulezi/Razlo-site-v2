@@ -1,28 +1,53 @@
 import { useId, useRef, useState } from 'react';
+import { useLanguage } from '../i18n/LanguageContext';
 import './Values.css';
 
 interface ValuePillar {
   name: string;
+  namePt: string;
   lead: string;
   pill: string;
   tail: string;
+  leadPt: string;
+  pillPt: string;
+  tailPtLine1: string;
+  tailPtLine2?: string;
   breakBeforeTail?: boolean;
 }
 
 const PILLARS: ValuePillar[] = [
-  { name: 'Craft', lead: 'We obsess over', pill: 'craft', tail: 'in every detail.' },
+  {
+    name: 'Craft',
+    namePt: 'Rigor',
+    lead: 'We obsess over',
+    pill: 'craft',
+    tail: 'in every detail.',
+    leadPt: 'Cuidamos do',
+    pillPt: 'rigor',
+    tailPtLine1: 'em cada detalhe.',
+  },
   {
     name: 'Care',
+    namePt: 'Cuidado',
     lead: 'We build with',
     pill: 'care',
     tail: 'behind the screen.',
+    leadPt: 'Criamos com',
+    pillPt: 'cuidado',
+    tailPtLine1: 'pelas pessoas',
+    tailPtLine2: 'por trás do ecrã.',
     breakBeforeTail: true,
   },
   {
     name: 'Connection',
+    namePt: 'Conexão',
     lead: 'We foster',
     pill: 'connection',
     tail: 'every touchpoint.',
+    leadPt: 'Geramos',
+    pillPt: 'conexão',
+    tailPtLine1: 'em cada',
+    tailPtLine2: 'ponto de contacto.',
     breakBeforeTail: true,
   },
 ];
@@ -31,7 +56,7 @@ function PillarIcon({ name }: { name: string }) {
   if (name === 'Craft') {
     return (
       <svg
-        className="rv-orb__icon"
+        className="rv-orb__icon rv-orb__icon--craft"
         viewBox="0 0 36 36"
         fill="none"
         stroke="currentColor"
@@ -41,17 +66,19 @@ function PillarIcon({ name }: { name: string }) {
         focusable="false"
         aria-hidden="true"
       >
-        <path d="M12.5 25.5L9.5 17.5C11.4 13.6 15.2 9.2 18 4.5C20.8 9.2 24.6 13.6 26.5 17.5L23.5 25.5" />
-        <line x1="18" y1="6.4" x2="18" y2="15.3" strokeWidth="1.65" />
-        <circle cx="18" cy="17.5" r="2.1" />
-        <rect x="11.5" y="25.5" width="13" height="5" rx="1.5" />
+        <g className="rv-icon-motion rv-icon-motion--craft">
+          <path d="M12.5 25.5L9.5 17.5C11.4 13.6 15.2 9.2 18 4.5C20.8 9.2 24.6 13.6 26.5 17.5L23.5 25.5" />
+          <line className="rv-craft-slit" x1="18" y1="6.4" x2="18" y2="15.3" strokeWidth="1.65" />
+          <circle className="rv-craft-eye" cx="18" cy="17.5" r="2.1" />
+          <rect x="11.5" y="25.5" width="13" height="5" rx="1.5" />
+        </g>
       </svg>
     );
   }
   if (name === 'Care') {
     return (
       <svg
-        className="rv-orb__icon"
+        className="rv-orb__icon rv-orb__icon--care"
         viewBox="0 0 36 36"
         fill="none"
         stroke="currentColor"
@@ -61,13 +88,15 @@ function PillarIcon({ name }: { name: string }) {
         focusable="false"
         aria-hidden="true"
       >
-        <path d="M18 29.5C17.4 29 6 21.4 6 13.4C6 9 9.4 6.2 13.2 6.2C15.5 6.2 17.1 7.4 18 9.2C18.9 7.4 20.5 6.2 22.8 6.2C26.6 6.2 30 9 30 13.4C30 21.4 18.6 29 18 29.5Z" />
+        <g className="rv-icon-motion rv-icon-motion--care">
+          <path d="M18 29.5C17.4 29 6 21.4 6 13.4C6 9 9.4 6.2 13.2 6.2C15.5 6.2 17.1 7.4 18 9.2C18.9 7.4 20.5 6.2 22.8 6.2C26.6 6.2 30 9 30 13.4C30 21.4 18.6 29 18 29.5Z" />
+        </g>
       </svg>
     );
   }
   return (
     <svg
-      className="rv-orb__icon"
+      className="rv-orb__icon rv-orb__icon--connection"
       viewBox="0 0 36 36"
       fill="none"
       stroke="currentColor"
@@ -77,22 +106,25 @@ function PillarIcon({ name }: { name: string }) {
       focusable="false"
       aria-hidden="true"
     >
-      <line x1="18" y1="15.8" x2="18" y2="10.1" />
-      <line x1="20.66" y1="17.73" x2="26.08" y2="15.97" />
-      <line x1="19.65" y1="20.87" x2="23" y2="25.48" />
-      <line x1="16.35" y1="20.87" x2="13" y2="25.48" />
-      <line x1="15.34" y1="17.73" x2="9.92" y2="15.97" />
-      <circle cx="18" cy="18.6" r="2.8" />
-      <circle cx="18" cy="7.6" r="2.5" />
-      <circle cx="28.46" cy="15.2" r="2.5" />
-      <circle cx="24.47" cy="27.5" r="2.5" />
-      <circle cx="11.53" cy="27.5" r="2.5" />
-      <circle cx="7.54" cy="15.2" r="2.5" />
+      <g className="rv-icon-motion rv-icon-motion--connection">
+        <line x1="18" y1="15.8" x2="18" y2="10.1" />
+        <line x1="20.66" y1="17.73" x2="26.08" y2="15.97" />
+        <line x1="19.65" y1="20.87" x2="23" y2="25.48" />
+        <line x1="16.35" y1="20.87" x2="13" y2="25.48" />
+        <line x1="15.34" y1="17.73" x2="9.92" y2="15.97" />
+        <circle className="rv-conn-core" cx="18" cy="18.6" r="2.8" />
+        <circle className="rv-conn-node rv-conn-node--1" cx="18" cy="7.6" r="2.5" />
+        <circle className="rv-conn-node rv-conn-node--2" cx="28.46" cy="15.2" r="2.5" />
+        <circle className="rv-conn-node rv-conn-node--3" cx="24.47" cy="27.5" r="2.5" />
+        <circle className="rv-conn-node rv-conn-node--4" cx="11.53" cy="27.5" r="2.5" />
+        <circle className="rv-conn-node rv-conn-node--5" cx="7.54" cy="15.2" r="2.5" />
+      </g>
     </svg>
   );
 }
 
 export default function Values() {
+  const { lang, t } = useLanguage();
   const uid = useId().replace(/:/g, '');
   const [activeIdx, setActiveIdx] = useState<number>(-1);
   const cardRefs = useRef<(HTMLButtonElement | null)[]>([]);
@@ -120,9 +152,13 @@ export default function Values() {
 
   const nextCueIdx = activeIdx >= PILLARS.length - 1 ? -1 : activeIdx + 1;
   const cueAriaLabel =
-    nextCueIdx === -1 ? 'Show all values' : `Spotlight ${PILLARS[nextCueIdx].name}`;
+    nextCueIdx === -1
+      ? t('Show all values', 'Mostrar todos os valores')
+      : t(`Spotlight ${PILLARS[nextCueIdx].name}`, `Destacar ${PILLARS[nextCueIdx].namePt}`);
   const liveStatus =
-    activeIdx === -1 ? 'Showing all three values' : `Highlighting ${PILLARS[activeIdx].name}`;
+    activeIdx === -1
+      ? t('Showing all three values', 'A mostrar os três valores')
+      : t(`Highlighting ${PILLARS[activeIdx].name}`, `Em destaque: ${PILLARS[activeIdx].namePt}`);
 
   return (
     <section
@@ -480,25 +516,28 @@ export default function Values() {
       {/* Foreground Content */}
       <div className="rv-container">
         <header className="rv-header">
-          <div className="rv-badge" role="note" aria-label="Razlo Digital — Our Values">
+          <div className="rv-badge" role="note" aria-label={t('Razlo Digital — Our Values', 'Razlo Digital — Nossos Valores')}>
             <span className="rv-badge-dot" aria-hidden="true" />
             <span className="rv-badge-text">
               <span className="rv-badge-brand">RAZLO</span>
               <span className="rv-badge-sep" aria-hidden="true">&middot;</span>
               <span className="rv-badge-meta">DIGITAL</span>
               <span className="rv-badge-sep" aria-hidden="true">&middot;</span>
-              <span className="rv-badge-meta">OUR VALUES</span>
+              <span className="rv-badge-meta">{t('OUR VALUES', 'NOSSOS VALORES')}</span>
             </span>
           </div>
 
           <h2 id="rv-hero-heading" className="rv-hero">
-            <span className="rv-hero-line-1">We approach every project with</span>
+            <span className="rv-hero-line-1">
+              {t('We approach every project with', 'Abordamos cada projeto com')}
+            </span>
             <span className="rv-hero-line-2">
               <span className="rv-clarity-pill">
-                <em className="rv-clarity-text">clarity</em>
+                <em className="rv-clarity-text">{t('clarity', 'clareza')}</em>
               </span>
               <span className="rv-hero-italic-tail">
-                <span className="rv-em-dash" aria-hidden="true">&mdash;</span>honest and open.
+                <span className="rv-em-dash" aria-hidden="true">&mdash;</span>
+                {t('honest and open.', 'honesta e transparente.')}
               </span>
             </span>
           </h2>
@@ -506,7 +545,9 @@ export default function Values() {
 
         {/* Value Cards Stack */}
         <div className="rv-stack">
-          <div className="rv-spine" aria-hidden="true" />
+          <div className="rv-spine" aria-hidden="true">
+            <span className="rv-spine-runner" />
+          </div>
 
           <ol className="rv-pillars" id="rv-values-list">
             {PILLARS.map((pillar, i) => {
@@ -532,26 +573,45 @@ export default function Values() {
                     aria-pressed={i === activeIdx}
                     onClick={() => applySpotlight(activeIdx === i ? -1 : i)}
                   >
+                    <span className="rv-card__sheen" aria-hidden="true" />
                     <span className="rv-orb" aria-hidden="true">
                       <PillarIcon name={pillar.name} />
                     </span>
                     <span className="rv-card-text">
-                      {pillar.lead}{' '}
-                      <em className="rv-pill-accent">{pillar.pill}</em>{' '}
-                      {pillar.name === 'Care' ? (
+                      {lang === 'pt' ? (
                         <>
-                          for the humans{' '}
-                          <br />
-                          behind the screen.
-                        </>
-                      ) : pillar.name === 'Connection' ? (
-                        <>
-                          across{' '}
-                          <br />
-                          every touchpoint.
+                          {pillar.leadPt}{' '}
+                          <em className="rv-pill-accent">{pillar.pillPt}</em>{' '}
+                          {pillar.tailPtLine2 ? (
+                            <>
+                              {pillar.tailPtLine1}{' '}
+                              <br />
+                              {pillar.tailPtLine2}
+                            </>
+                          ) : (
+                            pillar.tailPtLine1
+                          )}
                         </>
                       ) : (
-                        pillar.tail
+                        <>
+                          {pillar.lead}{' '}
+                          <em className="rv-pill-accent">{pillar.pill}</em>{' '}
+                          {pillar.name === 'Care' ? (
+                            <>
+                              for the humans{' '}
+                              <br />
+                              behind the screen.
+                            </>
+                          ) : pillar.name === 'Connection' ? (
+                            <>
+                              across{' '}
+                              <br />
+                              every touchpoint.
+                            </>
+                          ) : (
+                            pillar.tail
+                          )}
+                        </>
                       )}
                     </span>
                   </button>
@@ -562,7 +622,7 @@ export default function Values() {
         </div>
 
         {/* Bottom -----v----- Scroll Chevron Divider */}
-        <div className="rv-scroll-cue" role="group" aria-label="Explore our values">
+        <div className="rv-scroll-cue" role="group" aria-label={t('Explore our values', 'Explore os nossos valores')}>
           <span className="rv-scroll-cue__rule rv-scroll-cue__rule--left" aria-hidden="true" />
           <button
             type="button"

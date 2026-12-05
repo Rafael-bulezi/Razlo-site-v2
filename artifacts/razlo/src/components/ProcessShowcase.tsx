@@ -1,61 +1,97 @@
-import { Fragment, useEffect, useId, useState } from 'react';
+import { Fragment, useEffect, useId, useState, type CSSProperties } from 'react';
 import { ArrowLeft, ArrowRight, X } from 'lucide-react';
+import { useLanguage } from '../i18n/LanguageContext';
 import './ProcessShowcase.css';
 
 interface ProtocolPhase {
   id: string;
   title: string;
+  titlePt: string;
   duration: string;
+  durationPt: string;
   description: string;
+  descriptionPt: string;
   details: string[];
+  detailsPt: string[];
   output: string;
+  outputPt: string;
 }
 
 const PHASES: ProtocolPhase[] = [
   {
     id: '01',
     title: 'Discovery Call',
+    titlePt: 'Chamada de Descoberta',
     duration: '1–2 days',
+    durationPt: '1–2 dias',
     description:
       'A focused conversation to understand your brand, goals, timeline, and competitive landscape. We listen before we talk.',
+    descriptionPt:
+      'Uma conversa focada para compreender a sua marca, objetivos, prazos e mercado. Ouvimos primeiro antes de propor.',
     details: ['Brand questionnaire', 'Goals alignment', 'Scope outline'],
+    detailsPt: ['Questionário da marca', 'Alinhamento de objetivos', 'Definição do âmbito'],
     output: 'Output → a short discovery brief.',
+    outputPt: 'Resultado → breve resumo estratégico.',
   },
   {
     id: '02',
     title: 'Strategic Proposal',
+    titlePt: 'Proposta Estratégica',
     duration: '2–3 days',
+    durationPt: '2–3 dias',
     description:
       'We craft a tailored proposal — not a template. Deliverables, timeline, investment, and the exact team working on your project.',
+    descriptionPt:
+      'Criamos uma proposta à medida — sem modelos genéricos. Entregáveis, cronograma, investimento e equipa dedicada.',
     details: ['Custom proposal', 'Timeline & milestones', 'Fixed pricing'],
+    detailsPt: ['Proposta personalizada', 'Cronograma e marcos', 'Preço fixo'],
     output: 'Output → direction + fixed pricing, signed off.',
+    outputPt: 'Resultado → direção + orçamento fixo aprovado.',
   },
   {
     id: '03',
     title: 'Design & Architecture',
+    titlePt: 'Design & Arquitetura',
     duration: '1–2 weeks',
+    durationPt: '1–2 semanas',
     description:
       'Before a line of code is written, we design. Wireframes, visual direction, motion principles, and technical architecture.',
+    descriptionPt:
+      'Antes de escrever código, desenhamos. Wireframes, direção visual, movimento e arquitetura técnica.',
     details: ['Design mockups', 'Motion direction', 'Tech stack decision'],
+    detailsPt: ['Protótipos visuais', 'Direção de movimento', 'Arquitetura técnica'],
     output: 'Output → mockups, motion direction, stack.',
+    outputPt: 'Resultado → protótipos, direção visual e stack.',
   },
   {
     id: '04',
     title: 'Build & Iterate',
+    titlePt: 'Desenvolvimento',
     duration: '2–6 weeks',
+    durationPt: '2–6 semanas',
     description:
       'Agile development with weekly check-ins. You see progress, give feedback, and watch the product come to life.',
+    descriptionPt:
+      'Desenvolvimento ágil com pontos de situação semanais para acompanhar e validar cada avanço.',
     details: ['Weekly builds', 'Feedback cycles', 'QA & testing'],
+    detailsPt: ['Entregas semanais', 'Ciclos de feedback', 'Testes e qualidade'],
     output: 'Output → weekly builds you can click.',
+    outputPt: 'Resultado → versões semanais testáveis.',
   },
   {
     id: '05',
     title: 'Launch & Handoff',
+    titlePt: 'Lançamento & Entrega',
     duration: '3–5 days',
+    durationPt: '3–5 dias',
     description:
       'We deploy, monitor, and hand off with full documentation. You leave with everything you need to own and grow your digital presence.',
+    descriptionPt:
+      'Publicamos, monitorizamos e entregamos com documentação completa para gerir e escalar a sua presença digital.',
     details: ['Live deployment', 'Documentation', 'Training session'],
+    detailsPt: ['Publicação em produção', 'Documentação completa', 'Sessão de formação'],
     output: 'Output → a shipped product you own.',
+    outputPt: 'Resultado → produto publicado sob o seu controlo.',
   },
 ];
 
@@ -110,6 +146,7 @@ function StepIcon({ id }: { id: string }) {
 }
 
 export default function ProcessShowcase() {
+  const { lang, t } = useLanguage();
   const uid = useId().replace(/:/g, '');
   const [activeIndex, setActiveIndex] = useState(2);
   const [drawerOpen, setDrawerOpen] = useState(false);
@@ -140,9 +177,11 @@ export default function ProcessShowcase() {
   const idRimTl = `pm-rtl-${uid}`;
   const idRimBr = `pm-rbr-${uid}`;
   const idBridgeV = `pm-brv-${uid}`;
-  const idBridgeD = `pm-brd-${uid}`;
+  const idBridgeFlow = `pm-brf-${uid}`;
   const idBridgeS = `pm-brs-${uid}`;
-  const idBridgeSym = `pm-brsym-${uid}`;
+  const idBridgeClip = `pm-brc-${uid}`;
+  const bridgePath =
+    'M 0 3 C 2.5 7.5, 5.2 9, 9.5 9 L 36.5 9 C 40.8 9, 43.5 7.5, 46 3 L 46 21 C 43.5 16.5, 40.8 15, 36.5 15 L 9.5 15 C 5.2 15, 2.5 16.5, 0 21 Z';
   const idGlassWall = `pm-gw-${uid}`;
   const idGlassBev = `pm-gb-${uid}`;
   const idDomeCres = `pm-dc-${uid}`;
@@ -188,31 +227,34 @@ export default function ProcessShowcase() {
             </linearGradient>
 
             <linearGradient id={idBridgeV} x1="0%" y1="0%" x2="0%" y2="100%">
-              <stop offset="0%" stopColor="#E5955C" />
-              <stop offset="46%" stopColor="#C86224" />
-              <stop offset="100%" stopColor="#A44412" />
+              <stop offset="0%" stopColor="#FFF4E8" stopOpacity="0.62" />
+              <stop offset="28%" stopColor="#F4A564" stopOpacity="0.72" />
+              <stop offset="68%" stopColor="#D86520" stopOpacity="0.82" />
+              <stop offset="100%" stopColor="#FFEAD4" stopOpacity="0.54" />
             </linearGradient>
 
-            <linearGradient id={idBridgeD} x1="0%" y1="0%" x2="100%" y2="0%">
-              <stop offset="0%" stopColor="#A44412" stopOpacity="0.55" />
-              <stop offset="20%" stopColor="#C86224" stopOpacity="0" />
-              <stop offset="50%" stopColor="#E5955C" stopOpacity="0.18" />
-              <stop offset="80%" stopColor="#C86224" stopOpacity="0" />
-              <stop offset="100%" stopColor="#A44412" stopOpacity="0.55" />
+            <linearGradient id={idBridgeFlow} x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stopColor="#FFE8D0" stopOpacity="0.14" />
+              <stop offset="15%" stopColor="#F59442" stopOpacity="0.76" />
+              <stop offset="25%" stopColor="#FFF8EE" stopOpacity="0.96" />
+              <stop offset="35%" stopColor="#DB5D16" stopOpacity="0.72" />
+              <stop offset="50%" stopColor="#FFE8D0" stopOpacity="0.14" />
+              <stop offset="65%" stopColor="#F59442" stopOpacity="0.76" />
+              <stop offset="75%" stopColor="#FFF8EE" stopOpacity="0.96" />
+              <stop offset="85%" stopColor="#DB5D16" stopOpacity="0.72" />
+              <stop offset="100%" stopColor="#FFE8D0" stopOpacity="0.14" />
             </linearGradient>
 
             <linearGradient id={idBridgeS} x1="0%" y1="0%" x2="100%" y2="0%">
-              <stop offset="0%" stopColor="#F6C9A2" stopOpacity="0.15" />
-              <stop offset="18%" stopColor="#F6C9A2" stopOpacity="0.70" />
-              <stop offset="82%" stopColor="#F6C9A2" stopOpacity="0.70" />
-              <stop offset="100%" stopColor="#F6C9A2" stopOpacity="0.15" />
+              <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.24" />
+              <stop offset="18%" stopColor="#FFFFFF" stopOpacity="0.88" />
+              <stop offset="82%" stopColor="#FFFFFF" stopOpacity="0.88" />
+              <stop offset="100%" stopColor="#FFFFFF" stopOpacity="0.24" />
             </linearGradient>
 
-            <symbol id={idBridgeSym} viewBox="0 0 46 16">
-              <path d="M 0 1.6 C 1.8 5.6, 4.2 6.9, 8.5 6.9 L 37.5 6.9 C 41.8 6.9, 44.2 5.6, 46 1.6 L 46 14.4 C 44.2 10.4, 41.8 9.1, 37.5 9.1 L 8.5 9.1 C 4.2 9.1, 1.8 10.4, 0 14.4 Z" fill={`url(#${idBridgeV})`} />
-              <path d="M 0 1.6 C 1.8 5.6, 4.2 6.9, 8.5 6.9 L 37.5 6.9 C 41.8 6.9, 44.2 5.6, 46 1.6 L 46 14.4 C 44.2 10.4, 41.8 9.1, 37.5 9.1 L 8.5 9.1 C 4.2 9.1, 1.8 10.4, 0 14.4 Z" fill={`url(#${idBridgeD})`} />
-              <path d="M 1.4 3.8 C 3.1 6.5, 5.1 7.45, 8.5 7.45 L 37.5 7.45 C 40.9 7.45, 42.9 6.5, 44.6 3.8" fill="none" stroke={`url(#${idBridgeS})`} strokeWidth="0.65" strokeLinecap="round" />
-            </symbol>
+            <clipPath id={idBridgeClip} clipPathUnits="userSpaceOnUse">
+              <path d={bridgePath} />
+            </clipPath>
 
             <linearGradient id={idGlassWall} x1="15%" y1="0%" x2="82%" y2="100%">
               <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.96" />
@@ -330,40 +372,72 @@ export default function ProcessShowcase() {
               <span className="pm-eyebrow__rule" aria-hidden="true" />
               <span className="pm-eyebrow__pill">
                 <span className="pm-eyebrow__dot" aria-hidden="true" />
-                <span>OUR PROCESS</span>
+                <span>{t('OUR PROCESS', 'O NOSSO PROCESSO')}</span>
               </span>
               <span className="pm-eyebrow__rule pm-eyebrow__rule--right" aria-hidden="true" />
             </div>
 
             <h2 className="pm-headline" id="pm-heading">
-              How the work <em>moves.</em>
+              {t('How the work', 'Como o trabalho')} <em>{t('moves.', 'avança.')}</em>
             </h2>
 
             <p className="pm-subtitle">
-              From idea to impact &mdash; a refined process designed
+              {t('From idea to impact — a refined process designed', 'Da ideia ao impacto — um processo refinado pensado')}
               <br />
-              to bring your vision to life.
+              {t('to bring your vision to life.', 'para dar vida à sua visão.')}
             </p>
           </header>
 
           <div className="pm-stepper" role="tablist" aria-label="Five-stage process stepper">
             {PHASES.map((phase, idx) => {
               const isAct = idx === activeIndex;
+              const phaseTitle = lang === 'pt' ? phase.titlePt : phase.title;
               return (
                 <Fragment key={phase.id}>
                   {idx > 0 && (
-                    <svg className="pm-bridge" viewBox="0 0 46 16" preserveAspectRatio="none" aria-hidden="true">
-                      <use href={`#${idBridgeSym}`} />
+                    <svg
+                      className="pm-bridge"
+                      viewBox="0 0 46 24"
+                      preserveAspectRatio="none"
+                      style={{ '--bridge-idx': idx } as CSSProperties}
+                      aria-hidden="true"
+                    >
+                      <path d={bridgePath} fill={`url(#${idBridgeV})`} />
+                      <g clipPath={`url(#${idBridgeClip})`}>
+                        <rect
+                          className="pm-bridge__flow"
+                          x="-46"
+                          y="0"
+                          width="92"
+                          height="24"
+                          fill={`url(#${idBridgeFlow})`}
+                        />
+                      </g>
+                      <path
+                        d="M 1.4 5.2 C 3.4 8.2, 5.8 9.3, 9.5 9.3 L 36.5 9.3 C 40.2 9.3, 42.6 8.2, 44.6 5.2"
+                        fill="none"
+                        stroke={`url(#${idBridgeS})`}
+                        strokeWidth="0.9"
+                        strokeLinecap="round"
+                      />
+                      <path
+                        d="M 1.4 18.8 C 3.4 15.8, 5.8 14.7, 9.5 14.7 L 36.5 14.7 C 40.2 14.7, 42.6 15.8, 44.6 18.8"
+                        fill="none"
+                        stroke="rgba(255, 226, 194, 0.55)"
+                        strokeWidth="0.75"
+                        strokeLinecap="round"
+                      />
                     </svg>
                   )}
                   <button
                     type="button"
                     className={`pm-pill${isAct ? ' is-active' : ''}`}
+                    style={{ '--pill-idx': idx } as CSSProperties}
                     role="tab"
                     aria-selected={isAct}
                     aria-current={isAct ? 'step' : undefined}
                     aria-haspopup="dialog"
-                    aria-label={isAct ? `Open ${phase.id} ${phase.title} details` : `Select ${phase.id} ${phase.title}`}
+                    aria-label={isAct ? `Open ${phase.id} ${phaseTitle} details` : `Select ${phase.id} ${phaseTitle}`}
                     onClick={() => {
                       if (isAct) setDrawerOpen(true);
                       else setActiveIndex(idx);
@@ -378,7 +452,7 @@ export default function ProcessShowcase() {
                     <span className="pm-pill__content">
                       <span className="pm-pill__num">{phase.id}</span>
                       <StepIcon id={phase.id} />
-                      <span className="pm-pill__title">{phase.title}</span>
+                      <span className="pm-pill__title">{phaseTitle}</span>
                     </span>
                   </button>
                 </Fragment>
@@ -393,12 +467,12 @@ export default function ProcessShowcase() {
                   key={phase.id}
                   type="button"
                   className={`pm-progress__seg${idx === activeIndex ? ' is-active' : ''}`}
-                  aria-label={`Step ${phase.id} ${phase.title}`}
+                  aria-label={`Step ${phase.id} ${lang === 'pt' ? phase.titlePt : phase.title}`}
                   onClick={() => setActiveIndex(idx)}
                 />
               ))}
             </nav>
-            <p className="pm-progress-hint">TAP ACTIVE PHASE TO INSPECT</p>
+            <p className="pm-progress-hint">{t('TAP ACTIVE PHASE TO INSPECT', 'TOQUE NA FASE ATIVA PARA VER DETALHES')}</p>
           </div>
         </div>
       </section>
@@ -422,7 +496,7 @@ export default function ProcessShowcase() {
             type="button"
             className="pm-drawer__close"
             onClick={() => setDrawerOpen(false)}
-            aria-label="Close phase details"
+            aria-label={t('Close phase details', 'Fechar detalhes')}
             tabIndex={drawerOpen ? 0 : -1}
           >
             <X size={16} />
@@ -432,18 +506,18 @@ export default function ProcessShowcase() {
             <div className="pm-drawer__numrow">
               <span className="pm-drawer__num">{activePhase.id}</span>
               <span className="pm-drawer__kicker">
-                Phase {activePhase.id} · {activePhase.duration}
+                {t('Phase', 'Fase')} {activePhase.id} · {lang === 'pt' ? activePhase.durationPt : activePhase.duration}
               </span>
             </div>
 
             <h3 className="pm-drawer__title" id="pm-drawer-title">
-              {activePhase.title}
+              {lang === 'pt' ? activePhase.titlePt : activePhase.title}
             </h3>
 
-            <p className="pm-drawer__lede">{activePhase.description}</p>
+            <p className="pm-drawer__lede">{lang === 'pt' ? activePhase.descriptionPt : activePhase.description}</p>
 
             <div className="pm-drawer__steps">
-              {activePhase.details.map((step) => (
+              {(lang === 'pt' ? activePhase.detailsPt : activePhase.details).map((step) => (
                 <div key={step} className="pm-drawer__step">
                   <span className="pm-drawer__mark" aria-hidden="true" />
                   <div className="pm-drawer__body">{step}</div>
@@ -451,7 +525,7 @@ export default function ProcessShowcase() {
               ))}
             </div>
 
-            <p className="pm-drawer__foot">{activePhase.output}</p>
+            <p className="pm-drawer__foot">{lang === 'pt' ? activePhase.outputPt : activePhase.output}</p>
 
             <div className="pm-drawer__nav">
               <button
@@ -460,7 +534,7 @@ export default function ProcessShowcase() {
                 onClick={() => stepPhase(activeIndex - 1)}
               >
                 <ArrowLeft size={13} />
-                <span>Previous</span>
+                <span>{t('Previous', 'Anterior')}</span>
               </button>
               <span className="pm-drawer__nav-count">
                 {activePhase.id} / 0{PHASES.length}
@@ -470,7 +544,7 @@ export default function ProcessShowcase() {
                 className="pm-drawer__nav-btn"
                 onClick={() => stepPhase(activeIndex + 1)}
               >
-                <span>Next</span>
+                <span>{t('Next', 'Seguinte')}</span>
                 <ArrowRight size={13} />
               </button>
             </div>

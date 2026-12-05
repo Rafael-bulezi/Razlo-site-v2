@@ -2,6 +2,15 @@
   "buildCommand": "pnpm --filter @workspace/razlo run build",
   "outputDirectory": "artifacts/razlo/dist/public",
   "framework": "vite",
+  "cleanUrls": true,
+  "trailingSlash": false,
+  "redirects": [
+    {
+      "source": "/index.html",
+      "destination": "/",
+      "permanent": true
+    }
+  ],
   "headers": [
     {
       "source": "/(.*)",
@@ -36,7 +45,7 @@
   ],
   "rewrites": [
     {
-      "source": "/((?!assets/|covers/|protocol/|videos/|projects/|demos/|favicon\\.ico|favicon\\.svg|apple-touch-icon\\.png|robots\\.txt|sitemap\\.xml|llms\\.txt|site\\.webmanifest).*)",
+      "source": "/((?!assets/|covers/|videos/|projects/|demos/|works|about|pricing|contact|favicon\\.ico|favicon\\.svg|apple-touch-icon\\.png|robots\\.txt|sitemap\\.xml|llms\\.txt|site\\.webmanifest).*)",
       "destination": "/index.html"
     }
   ]

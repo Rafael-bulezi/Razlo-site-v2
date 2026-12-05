@@ -27,15 +27,15 @@
   position: relative;
   z-index: 1;
   overflow: visible;
-  min-height: 100svh;
+  min-height: 0;
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
+  justify-content: flex-start;
   padding:
-    clamp(5rem, 8vh, 6.5rem)
+    clamp(2rem, 4vh, 3.25rem)
     clamp(14px, 2.4vw, 36px)
-    clamp(3rem, 5vh, 4.5rem);
+    clamp(3rem, 5vh, 4.25rem);
   background: transparent;
   color: var(--sp-ink-primary);
   font-family: var(--font-sans);
@@ -69,7 +69,7 @@
 }
 
 .sp-decor--left-arc {
-  top: clamp(72px, 15vh, 180px);
+  top: clamp(44px, 10vh, 140px);
   left: 0;
   width: clamp(170px, min(24vw, 40vh), 400px);
 }
@@ -97,7 +97,7 @@
   width: clamp(44px, min(5.2vw, 8.2vh), 74px);
   height: clamp(44px, min(5.2vw, 8.2vh), 74px);
   left: clamp(18px, 11vw, 172px);
-  top: clamp(78px, 16vh, 156px);
+  top: clamp(46px, 11vh, 128px);
   animation: sp-float-left 7.8s ease-in-out infinite;
 }
 
@@ -105,7 +105,7 @@
   width: clamp(36px, min(4.1vw, 6.4vh), 58px);
   height: clamp(36px, min(4.1vw, 6.4vh), 58px);
   right: clamp(20px, 14vw, 214px);
-  top: clamp(104px, 22vh, 212px);
+  top: clamp(74px, 17vh, 182px);
   animation: sp-float-right 8.6s ease-in-out -2.4s infinite;
 }
 
