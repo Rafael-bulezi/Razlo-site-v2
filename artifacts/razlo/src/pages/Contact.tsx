@@ -187,10 +187,13 @@ export default function Contact() {
   const { lang, t } = useLanguage();
 
   useDocumentMeta(
-    t('Contact — Razlo Digital Studio', 'Contacto — Razlo Digital Studio'),
     t(
-      "Get in touch with Razlo Digital Studio. Tell us about your project and we'll get back to you within 24 hours.",
-      'Entre em contacto com a Razlo Digital Studio. Conte-nos sobre o seu projeto e responderemos em menos de 24 horas.'
+      'Contact — Start a Project with Razlo Digital Studio | Luanda, Angola',
+      'Contacto — Iniciar Projeto com a Razlo Digital Studio | Luanda, Angola'
+    ),
+    t(
+      'Get in touch with Razlo Digital Studio in Luanda via email (contact@razlo.digital) or WhatsApp (+244 974 446 093) for web development, AI SEO, video, and branding.',
+      'Entre em contacto com a Razlo Digital Studio em Luanda por e-mail (contact@razlo.digital) ou WhatsApp (+244 974 446 093) para criação de sites, AI SEO, vídeo e branding.'
     ),
     '/contact'
   );
@@ -224,19 +227,26 @@ export default function Contact() {
     setFormData((prev) => ({ ...prev, [e.target.name]: e.target.value }));
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
+  const buildInquiryText = () => {
     const serviceObj = SERVICES.find((s) => s.value === formData.service);
     const serviceDisplay = serviceObj ? (lang === 'pt' ? serviceObj.labelPt : serviceObj.labelEn) : '';
     const budgetObj = BUDGETS.find((b) => b.value === formData.budget);
     const budgetDisplay = budgetObj ? (lang === 'pt' ? budgetObj.labelPt : budgetObj.labelEn) : '';
-    const msg =
-      lang === 'pt'
-        ? `Olá! Sou ${formData.name} (${formData.email}). Tenho interesse em ${serviceDisplay || 'os vossos serviços'}. Orçamento: ${budgetDisplay || 'A definir'}. ${formData.message}`
-        : `Hi! I'm ${formData.name} (${formData.email}). I'm interested in ${serviceDisplay || 'your services'}. Budget: ${budgetDisplay || 'TBD'}. ${formData.message}`;
-    window.open(`https://wa.me/244926183068?text=${encodeURIComponent(msg)}`, '_blank');
+    return lang === 'pt'
+      ? `Olá! Sou ${formData.name} (${formData.email}). Tenho interesse em ${serviceDisplay || 'os vossos serviços'}. Orçamento: ${budgetDisplay || 'A definir'}. ${formData.message}`
+      : `Hi! I'm ${formData.name} (${formData.email}). I'm interested in ${serviceDisplay || 'your services'}. Budget: ${budgetDisplay || 'TBD'}. ${formData.message}`;
+  };
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    const msg = buildInquiryText();
+    window.open(`https://wa.me/244974446093?text=${encodeURIComponent(msg)}`, '_blank', 'noopener,noreferrer');
     setSubmitted(true);
   };
+
+  const mailtoFallbackHref = `mailto:contact@razlo.digital?subject=${encodeURIComponent(
+    t('New Project Inquiry — Razlo Digital', 'Novo Pedido de Projeto — Razlo Digital')
+  )}&body=${encodeURIComponent(buildInquiryText())}`;
 
   const reset = () => {
     setFormData({ name: '', email: '', service: '', budget: '', message: '' });
@@ -384,7 +394,7 @@ export default function Contact() {
               </a>
 
               <a
-                href="https://wa.me/244926183068"
+                href="https://wa.me/244974446093"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="ct-info-item"
@@ -393,8 +403,8 @@ export default function Contact() {
                   <Clock size={16} />
                 </span>
                 <div>
-                  <p className="ct-info-title">{t('Mon – Sat, 9AM – 6PM', 'Seg – Sáb, 9h – 18h')}</p>
-                  <p className="ct-info-sub">{t('WhatsApp direct', 'WhatsApp direto')}</p>
+                  <p className="ct-info-title">+244 974 446 093</p>
+                  <p className="ct-info-sub">{t('WhatsApp · Mon–Sat, 9AM–6PM', 'WhatsApp · Seg–Sáb, 9h–18h')}</p>
                 </div>
               </a>
             </div>
@@ -483,9 +493,18 @@ export default function Contact() {
                 </div>
 
                 <button type="submit" className="ct-submit-btn">
-                  <span>{t('Send Message', 'Enviar Mensagem')}</span>
+                  <span>{t('Send via WhatsApp', 'Enviar via WhatsApp')}</span>
                   <ArrowUpRight size={16} />
                 </button>
+                <p className="mt-3 text-center text-xs text-[#5C534C]">
+                  {t('Prefer email?', 'Prefere e-mail?')}{' '}
+                  <a
+                    href={mailtoFallbackHref}
+                    className="font-semibold text-[#943406] underline underline-offset-4 hover:text-[#C45A1A] transition-colors"
+                  >
+                    {t('Send directly to contact@razlo.digital', 'Enviar diretamente para contact@razlo.digital')}
+                  </a>
+                </p>
               </form>
             ) : (
               <div className="ct-sent">
@@ -530,7 +549,7 @@ export default function Contact() {
           <span className="ct-follow-rule" aria-hidden="true" />
           <div className="ct-social-row" aria-label={t('Social media', 'Redes sociais')}>
             <a
-              href="https://facebook.com"
+              href="https://web.facebook.com/profile.php?id=61586714334907"
               target="_blank"
               rel="noopener noreferrer"
               className="ct-social-orb"
@@ -541,7 +560,7 @@ export default function Contact() {
               </svg>
             </a>
             <a
-              href="https://instagram.com"
+              href="https://www.instagram.com/razlo.digital/"
               target="_blank"
               rel="noopener noreferrer"
               className="ct-social-orb"
@@ -554,7 +573,7 @@ export default function Contact() {
               </svg>
             </a>
             <a
-              href="https://youtube.com"
+              href="https://www.youtube.com/@razlodigital"
               target="_blank"
               rel="noopener noreferrer"
               className="ct-social-orb"

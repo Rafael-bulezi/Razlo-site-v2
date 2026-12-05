@@ -1,7 +1,7 @@
-import { lazy, Suspense } from 'react';
-import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
+import { lazy, Suspense, useEffect } from 'react';
+import { BrowserRouter as Router, Routes, Route, useLocation } from 'react-router-dom';
 import { CurtainProvider, useCurtain } from './components/Curtain';
-import { LanguageProvider, useLanguage } from './i18n/LanguageContext';
+import { LanguageProvider, isPtPathname, useLanguage } from './i18n/LanguageContext';
 import RazloLogo from './components/RazloLogo';
 import Home from './pages/Home';
 
@@ -9,6 +9,23 @@ const Works = lazy(() => import('./pages/Works'));
 const About = lazy(() => import('./pages/About'));
 const Contact = lazy(() => import('./pages/Contact'));
 const Pricing = lazy(() => import('./pages/Pricing'));
+const Legal = lazy(() => import('./pages/Legal'));
+
+function LanguageRouteSync() {
+  const location = useLocation();
+  const { lang, setLang } = useLanguage();
+
+  useEffect(() => {
+    const queryLang = new URLSearchParams(location.search).get('lang');
+    if (isPtPathname(location.pathname) || queryLang === 'pt') {
+      if (lang !== 'pt') setLang('pt');
+    } else if (queryLang === 'en' && lang !== 'en') {
+      setLang('en');
+    }
+  }, [location.pathname, location.search, lang, setLang]);
+
+  return null;
+}
 
 function NotFoundPage() {
   const { navigate } = useCurtain();
@@ -42,6 +59,7 @@ function NotFoundPage() {
 function AppContent() {
   return (
     <main className="relative w-full transition-colors duration-500">
+      <LanguageRouteSync />
       {/* CurtainProvider lives here so it has access to useNavigate */}
       <CurtainProvider>
         <Suspense fallback={null}>
@@ -51,6 +69,15 @@ function AppContent() {
             <Route path="/about" element={<About />} />
             <Route path="/contact" element={<Contact />} />
             <Route path="/pricing" element={<Pricing />} />
+            <Route path="/privacy" element={<Legal mode="privacy" />} />
+            <Route path="/terms" element={<Legal mode="terms" />} />
+            <Route path="/pt" element={<Home />} />
+            <Route path="/pt/works" element={<Works />} />
+            <Route path="/pt/about" element={<About />} />
+            <Route path="/pt/contact" element={<Contact />} />
+            <Route path="/pt/pricing" element={<Pricing />} />
+            <Route path="/pt/privacy" element={<Legal mode="privacy" />} />
+            <Route path="/pt/terms" element={<Legal mode="terms" />} />
             <Route path="*" element={<NotFoundPage />} />
           </Routes>
         </Suspense>

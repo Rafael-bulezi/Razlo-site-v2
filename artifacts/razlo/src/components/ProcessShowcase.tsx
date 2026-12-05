@@ -489,6 +489,7 @@ export default function ProcessShowcase() {
         aria-modal="true"
         aria-hidden={!drawerOpen}
         aria-labelledby="pm-drawer-title"
+        inert={!drawerOpen}
       >
         <div className="pm-drawer__inner">
           <div className="pm-drawer__ambient" aria-hidden="true" />

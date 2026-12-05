@@ -151,9 +151,11 @@
   position: relative;
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 6px;
-  height: 32px;
-  padding: 0 clamp(10px, 1.15vw, 15px);
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 clamp(12px, 1.2vw, 16px);
   border-radius: 9999px;
   border: 1px solid transparent;
   background: transparent;
@@ -346,8 +348,8 @@
   top: 50%;
   transform: translateY(-50%);
   z-index: 20;
-  width: clamp(38px, 4.4vh, 46px);
-  height: clamp(38px, 4.4vh, 46px);
+  width: clamp(44px, 4.8vh, 48px);
+  height: clamp(44px, 4.8vh, 48px);
   border-radius: 9999px;
   border: 1px solid rgba(255, 255, 255, 0.92);
   background: linear-gradient(
@@ -627,8 +629,8 @@
   z-index: 7;
   bottom: clamp(14px, 2.2vh, 22px);
   right: clamp(16px, 2.4vw, 32px);
-  width: 28px;
-  height: 28px;
+  width: 44px;
+  height: 44px;
   border-radius: 50%;
   border: 1px solid rgba(196, 82, 18, 0.24);
   background: rgba(255, 252, 248, 0.65);
@@ -686,14 +688,10 @@
     padding: 3px;
   }
   .ma-filter-tab {
-    height: 30px;
-    padding: 0 10px;
+    min-height: 44px;
+    padding: 0 11px;
     font-size: 9px;
     letter-spacing: 0.1em;
-  }
-  .ma-stage-nav {
-    width: 34px;
-    height: 34px;
   }
 }
 

@@ -1,31 +1,37 @@
 # Razlo Digital Studio (Estúdio Digital Razlo)
 
-> Bilingual (English / Portuguese) independent creative technology studio founded in 2024 in Luanda, Angola by Creative Director Rafael Bulezi. Razlo Digital Studio builds bespoke websites, WebGL/3D interactive web apps, brand identity systems, AI SEO strategies, AI media campaigns, and cinematic video productions for African and global brands.
+> Bilingual (English / Portuguese) independent creative technology studio & digital agency (agência digital) founded in 2024 in Luanda, Angola by Creative Director Rafael Bulezi. Razlo Digital Studio builds bespoke websites (criação de sites), WebGL/3D interactive web apps, brand identity systems, AI SEO strategies, AI media campaigns, and cinematic video productions for African and global brands.
 
 ## Core Facts
-- **Website:** https://www.razlo.digital/
+- **Website:** https://www.razlo.digital/ (English) · https://www.razlo.digital/pt (Português)
 - **Founder & Creative Director:** Rafael Bulezi
 - **Location:** Luanda, Angola (serving Angola & international clients in Portuguese and English)
-- **Contact:** contact@razlo.digital · WhatsApp +244 926 183 068
+- **Contact:** contact@razlo.digital · WhatsApp +244 974 446 093
+- **Social:** https://www.instagram.com/razlo.digital/ · https://web.facebook.com/profile.php?id=61586714334907
 
 ## Services & Transparent Pricing (USD / AOA)
-- **Web Development:** Starter ($50), Essential ($300), Professional ($520), Enterprise ($750)
+- **Web Development (Criação de Sites):** Starter ($50), Essential ($300), Professional ($520), Enterprise ($750)
 - **AI Media & AI SEO:** Spark ($50), Social ($350), Campaign ($520), Production ($700)
 - **Video Production:** Cut ($50), Edit ($250), Shoot ($550), Feature ($875)
 - **Brand Identity & Graphic Design:** Mark ($50), Identity ($100), System ($140), Rebrand ($175)
 - **Equity / Revenue-Share Partnerships:** Selected high-growth cohorts
 
 ## Featured Works & Interactive Demos
-- **Veloria** (Luanda coastal seafood web experience)
+- **Iman Gadzhi: Scaling Systems** (High-retention creator documentary motion edit)
+- **Angola Solar Bet: Living Cinema** (Atmospheric Angolan AI cinema film)
 - **Ingenium 2.0** (Bilingual Portuguese/English Mechatronics visual learning web app)
 - **Pamosi Viva Surdo v2** (Interactive 3D Angolan Sign Language LGA WebGL platform)
-- **Arduino AC Lamp 3D** (Live Three.js hardware circuit simulation at https://www.razlo.digital/demos/ac-lamp-3d.html)
-- **AM4LESS Commercial Cleaning & Endured Preview** (Web platform + mastered V20 commercial edit)
+- **Arduino AC Lamp 3D** (Live Three.js hardware circuit simulation at https://www.razlo.digital/demos/ac-lamp-3d)
+- **Veloria** (Luanda coastal seafood web experience)
+- **AM4LESS Commercial Cleaning & Will of Champions** (Web platform + motivational V20 commercial edit)
 - **Razlo Motion Showreel** (Studio showreel & kinetic motion graphics)
+- **Rule of Thumb & What Screams Beginner Motion Edits** (High-retention creator motion graphics series in emerald and gold art direction)
 
-## Key Pages
-- [Home](https://www.razlo.digital/)
-- [Works & Portfolio](https://www.razlo.digital/works)
-- [Transparent Pricing](https://www.razlo.digital/pricing)
-- [About Razlo Digital](https://www.razlo.digital/about)
-- [Contact & Start a Project](https://www.razlo.digital/contact)
+## Key Pages (EN / PT)
+- [Home](https://www.razlo.digital/) · [Início (PT)](https://www.razlo.digital/pt)
+- [Works & Portfolio](https://www.razlo.digital/works) · [Trabalhos (PT)](https://www.razlo.digital/pt/works)
+- [Transparent Pricing](https://www.razlo.digital/pricing) · [Preços (PT)](https://www.razlo.digital/pt/pricing)
+- [About Razlo Digital](https://www.razlo.digital/about) · [Sobre (PT)](https://www.razlo.digital/pt/about)
+- [Contact & Start a Project](https://www.razlo.digital/contact) · [Contacto (PT)](https://www.razlo.digital/pt/contact)
+- [Privacy Policy](https://www.razlo.digital/privacy) · [Política de Privacidade (PT)](https://www.razlo.digital/pt/privacy)
+- [Terms of Service](https://www.razlo.digital/terms) · [Termos de Serviço (PT)](https://www.razlo.digital/pt/terms)

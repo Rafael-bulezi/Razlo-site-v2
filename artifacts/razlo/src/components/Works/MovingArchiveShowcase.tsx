@@ -6,8 +6,8 @@ import { Category, Project } from '../../types/project';
 import { useLanguage } from '../../i18n/LanguageContext';
 import './MovingArchiveShowcase.css';
 
-/* Lead order when All is selected so unified porcelain/copper covers lead each column */
-const ALL_LEAD_IDS = ['01', '23', '18', '24', '19', '05', '17', '15'] as const;
+/* Lead order when All is selected so flagship covers including 25-28 lead the archive columns */
+const ALL_LEAD_IDS = ['25', '23', '18', '26', '27', '28', '01', '24', '19', '05', '17', '15'] as const;
 
 const COL_CONFIG = [
   { direction: 'up' as const, duration: '52s', delay: '-4s' },
@@ -401,7 +401,12 @@ export default function MovingArchiveShowcase({
   const lineWarmB = `ma-line-b-${uid}`;
   const lineWarmC = `ma-line-c-${uid}`;
 
-  const renderColumnCard = (rawProject: Project, key: string, interactive = true) => {
+  const renderColumnCard = (
+    rawProject: Project,
+    key: string,
+    interactive = true,
+    eager = false
+  ) => {
     const project = localizeProject(rawProject);
     const catShort = shortCatLabel(rawProject.category);
     return (
@@ -421,8 +426,9 @@ export default function MovingArchiveShowcase({
             <img
               src={optimizeCloudinaryUrl(project.image, 800)}
               alt={`${project.title} — ${catLabel(rawProject.category)}`}
-              className={project.id === '19' ? 'is-widescreen' : undefined}
-              loading="eager"
+              width={540}
+              height={720}
+              loading={eager ? 'eager' : 'lazy'}
               decoding="async"
             />
           </div>
@@ -585,12 +591,12 @@ export default function MovingArchiveShowcase({
                 >
                   <div className="ma-col-half">
                     {segment.map((proj, idx) =>
-                      renderColumnCard(proj, `c${colIdx}-a-${idx}-${proj.id}`, idx < 6)
+                      renderColumnCard(proj, `c${colIdx}-a-${idx}-${proj.id}`, idx < 6, idx < 2)
                     )}
                   </div>
                   <div className="ma-col-half" aria-hidden="true">
                     {segment.map((proj, idx) =>
-                      renderColumnCard(proj, `c${colIdx}-b-${idx}-${proj.id}`, false)
+                      renderColumnCard(proj, `c${colIdx}-b-${idx}-${proj.id}`, false, false)
                     )}
                   </div>
                 </div>
@@ -675,7 +681,8 @@ export default function MovingArchiveShowcase({
                     <img
                       src={optimizeCloudinaryUrl(project.image, 900)}
                       alt={`${project.title} — ${catLabel(rawProject.category)}`}
-                      className={project.id === '19' ? 'is-widescreen' : undefined}
+                      width={540}
+                      height={720}
                       loading={idx < 4 ? 'eager' : 'lazy'}
                       decoding="async"
                     />

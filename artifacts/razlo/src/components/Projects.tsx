@@ -11,7 +11,7 @@ import { Project } from '../types/project';
 import './Projects.css';
 
 /* Featured flagship works shown 4-up in the Home showcase */
-const FEATURED_IDS = ['01', '23', '18', '24', '19', '05', '17', '15'] as const;
+const FEATURED_IDS = ['25', '23', '18', '24', '19', '05', '17', '15'] as const;
 const PAGE_SIZE = 4;
 
 export default function Projects() {
@@ -248,8 +248,10 @@ export default function Projects() {
                         <img
                           src={optimizeCloudinaryUrl(project.image, 900)}
                           alt={`${project.title} — ${project.category}`}
-                          loading="eager"
-                          decoding="sync"
+                          width={540}
+                          height={720}
+                          loading="lazy"
+                          decoding="async"
                         />
                       </div>
 

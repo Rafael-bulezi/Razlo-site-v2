@@ -203,11 +203,11 @@ export default function Pricing() {
   useDocumentMeta(
     t(
       'Pricing — Affordable Web Design & Branding in Angola | Razlo.digital',
-      'Preços — Web Design e Branding Acessíveis em Angola | Razlo.digital'
+      'Preços — Criação de Sites, Vídeo e Branding em Angola | Razlo.digital'
     ),
     t(
       'Transparent web design, video, AI media, and branding pricing in Angola. Plans starting from $50 with no hidden fees.',
-      'Preços transparentes para web design, vídeo, média com IA e branding em Angola. Planos a partir de $50 sem custos ocultos.'
+      'Preços transparentes para criação de sites, vídeo, média com IA e branding em Angola. Planos a partir de $50 sem custos ocultos.'
     ),
     '/pricing'
   );

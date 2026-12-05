@@ -113,6 +113,9 @@ export default function Navbar() {
   const idRimWarm = `nv-rw-${uid}`;
   const idRimBr = `nv-rbr-${uid}`;
   const isDarkSurface = overDark && !expanded;
+  const isPtRoute = location.pathname === '/pt' || location.pathname.startsWith('/pt/');
+  const cleanPathname = location.pathname.replace(/^\/pt(?=\/|$)/, '') || '/';
+  const resolvePath = (p: string) => (isPtRoute ? (p === '/' ? '/pt' : `/pt${p}`) : p);
 
   return (
     <>
@@ -126,12 +129,12 @@ export default function Navbar() {
         )}
       >
         <a
-          href="/"
+          href={resolvePath('/')}
           onPointerEnter={() => preloadRoute('/')}
           onFocus={() => preloadRoute('/')}
           onClick={(e) => {
             e.preventDefault();
-            handleNav('/');
+            handleNav(resolvePath('/'));
           }}
           className="group flex items-center gap-2 focus:outline-none"
           aria-label="Go to homepage"
@@ -271,13 +274,13 @@ export default function Navbar() {
           {/* Overlay Header Bar with our Razlo Logo */}
           <header className="nav-topbar">
             <a
-              href="/"
+              href={resolvePath('/')}
               className="nav-brand-lockup"
               onPointerEnter={() => preloadRoute('/')}
               onFocus={() => preloadRoute('/')}
               onClick={(e) => {
                 e.preventDefault();
-                handleNav('/');
+                handleNav(resolvePath('/'));
               }}
             >
               <RazloLogo size={32} mode="shutter" framed />
@@ -304,12 +307,12 @@ export default function Navbar() {
                 </p>
 
                 <a
-                  href="/contact"
+                  href={resolvePath('/contact')}
                   onPointerEnter={() => preloadRoute('/contact')}
                   onFocus={() => preloadRoute('/contact')}
                   onClick={(e) => {
                     e.preventDefault();
-                    handleNav('/contact');
+                    handleNav(resolvePath('/contact'));
                   }}
                   className="nav-cta-pill"
                 >
@@ -326,7 +329,8 @@ export default function Navbar() {
                 onMouseLeave={() => setHoveredIdx(null)}
               >
                 {NAV_LINKS.map((link, index) => {
-                  const isActive = location.pathname === link.path;
+                  const targetPath = resolvePath(link.path);
+                  const isActive = cleanPathname === link.path;
                   const isHighlighted = hoveredIdx === index || (isActive && hoveredIdx === null);
 
                   return (
@@ -336,13 +340,13 @@ export default function Navbar() {
                       style={{ animationDelay: `${index * 28 + 30}ms` }}
                     >
                       <a
-                        href={link.path}
+                        href={targetPath}
                         onPointerEnter={() => preloadRoute(link.path)}
                         onFocus={() => preloadRoute(link.path)}
                         onMouseEnter={() => setHoveredIdx(index)}
                         onClick={(e) => {
                           e.preventDefault();
-                          handleNav(link.path);
+                          handleNav(targetPath);
                         }}
                         className={cn('nav-link', isHighlighted && 'is-highlighted')}
                       >
@@ -377,7 +381,7 @@ export default function Navbar() {
 
               <div className="nav-social-row" aria-label="Social media">
                 <a
-                  href="https://facebook.com"
+                  href="https://web.facebook.com/profile.php?id=61586714334907"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="nav-social-orb"
@@ -388,7 +392,7 @@ export default function Navbar() {
                   </svg>
                 </a>
                 <a
-                  href="https://instagram.com"
+                  href="https://www.instagram.com/razlo.digital/"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="nav-social-orb"
@@ -401,14 +405,14 @@ export default function Navbar() {
                   </svg>
                 </a>
                 <a
-                  href="https://youtube.com"
+                  href="https://wa.me/244974446093"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="nav-social-orb"
-                  aria-label="YouTube"
+                  aria-label="WhatsApp"
                 >
                   <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                    <path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2 31.4 31.4 0 0 0 0 12a31.4 31.4 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1A31.4 31.4 0 0 0 24 12a31.4 31.4 0 0 0-.5-5.8zM9.6 15.6V8.4l6.2 3.6-6.2 3.6z" />
+                    <path d="M12.04 2a9.9 9.9 0 0 0-8.57 14.86L2 22l5.3-1.39A9.92 9.92 0 1 0 12.04 2zm0 18.14a8.24 8.24 0 0 1-4.2-1.15l-.3-.18-3.14.82.84-3.06-.2-.31a8.26 8.26 0 1 1 7 3.88zm4.53-6.18c-.25-.12-1.47-.73-1.7-.81s-.4-.12-.56.12-.64.81-.79.98-.29.19-.54.06a6.77 6.77 0 0 1-1.99-1.23 7.5 7.5 0 0 1-1.38-1.72c-.14-.25-.02-.38.11-.5s.25-.29.37-.43.17-.25.25-.41.04-.31-.02-.43-.56-1.36-.77-1.86c-.2-.49-.41-.42-.56-.43h-.48a.92.92 0 0 0-.66.31 2.79 2.79 0 0 0-.87 2.08 4.86 4.86 0 0 0 1.02 2.58 11.12 11.12 0 0 0 4.26 3.77c.6.26 1.06.41 1.42.53a3.43 3.43 0 0 0 1.57.1 2.57 2.57 0 0 0 1.68-1.18 2.08 2.08 0 0 0 .14-1.18c-.06-.11-.23-.17-.48-.3z" />
                   </svg>
                 </a>
               </div>

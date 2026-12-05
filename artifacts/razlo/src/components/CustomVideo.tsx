@@ -24,6 +24,7 @@ const CustomVideo: React.FC<CustomVideoProps> = ({
   const [isMuted, setIsMuted] = useState(muted);
   const [progress, setProgress] = useState(0);
   const [showControls, setShowControls] = useState(true);
+  const [dims, setDims] = useState<{ w: number; h: number } | null>(null);
 
   useEffect(() => {
     const vid = videoRef.current;
@@ -80,9 +81,23 @@ const CustomVideo: React.FC<CustomVideoProps> = ({
     vid.currentTime = (x / rect.width) * vid.duration;
   };
 
+  const isPortrait = dims ? dims.h > dims.w : false;
+  const aspectStyle = dims
+    ? { aspectRatio: `${dims.w} / ${dims.h}` }
+    : undefined;
+
   return (
     <div
-      className={cn('relative group overflow-hidden rounded-xl bg-black', className)}
+      style={aspectStyle}
+      className={cn(
+        'relative group overflow-hidden rounded-2xl bg-transparent shadow-[0_24px_70px_rgba(0,0,0,0.45)] ring-1 ring-white/15',
+        dims
+          ? isPortrait
+            ? 'h-full w-auto max-w-full max-h-full'
+            : 'w-full h-auto max-w-full max-h-full'
+          : 'w-full h-full',
+        className
+      )}
       onMouseEnter={() => setShowControls(true)}
       onMouseLeave={() => playing && setShowControls(false)}
     >
@@ -94,7 +109,13 @@ const CustomVideo: React.FC<CustomVideoProps> = ({
         loop={loop}
         muted={isMuted}
         playsInline
-        className="w-full h-full object-contain"
+        onLoadedMetadata={(e) => {
+          const v = e.currentTarget;
+          if (v.videoWidth > 0 && v.videoHeight > 0) {
+            setDims({ w: v.videoWidth, h: v.videoHeight });
+          }
+        }}
+        className="block w-full h-full object-cover"
       />
       {/* Controls overlay */}
       <div

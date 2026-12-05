@@ -380,7 +380,7 @@
 }
 
 .ht-card--founder .ht-card-inner img {
-  object-position: 49% 18%;
+  object-position: 22% 24%;
 }
 
 .ht-reel-video {
@@ -389,13 +389,8 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-  opacity: 0;
-  transition: opacity 0.35s ease;
-  pointer-events: none;
-}
-
-.ht-card--showreel.is-playing .ht-reel-video {
   opacity: 1;
+  pointer-events: none;
 }
 
 /* Hover-only editorial badge keeping resting artwork unobstructed */
@@ -522,6 +517,9 @@
 @media (prefers-reduced-motion: reduce) {
   .hero-floating-orb {
     animation: none;
+  }
+  .ht-reel-video {
+    display: none;
   }
   .ht-wrap,
   .ht-card-inner,

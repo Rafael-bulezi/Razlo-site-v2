@@ -30,9 +30,9 @@ const PROJECT_PT: Record<string, ProjectTranslation> = {
       'Uma retrospetiva documental franca sobre lições reais de empreendedorismo, mudanças de rumo e marcos alcançados.',
   },
   '05': {
-    title: 'AM4LESS: Prévia Endured',
+    title: 'Vontade de Campeões',
     description:
-      'Prévia comercial vertical de alta retenção para a AM4LESS, com mistura de áudio masterizada, desenho sonoro em 27 pontos e ritmo preciso (V20).',
+      'Edição comercial motivacional de alta retenção com ritmo preciso, desenho sonoro em 27 pontos e mistura de áudio masterizada.',
     techStack: ['Produção Comercial', 'Desenho Sonoro', 'After Effects'],
   },
   '06': {
@@ -115,6 +115,30 @@ const PROJECT_PT: Record<string, ProjectTranslation> = {
     description:
       'Simulação interativa 3D em Three.js de um circuito de iluminação AC ativado por movimento PIR HC-SR501 com Arduino Nano, módulo relé SRD-05VDC e protoboard.',
   },
+  '25': {
+    title: 'Iman Gadzhi: Sistemas de Escala',
+    description:
+      'Edição documental de alta retenção que combina tipografia cinética nítida, gráficos financeiros em movimento e ritmo editorial acelerado para narrativa empresarial.',
+    techStack: ['Motion Graphics', 'Tipografia Cinética', 'After Effects'],
+  },
+  '26': {
+    title: 'Angola Solar Bet: Cinema Vivo',
+    description:
+      'Peça atmosférica de cinema IA angolano que une energia solar, narrativa visual em luz dourada e desenho sonoro exclusivo.',
+    techStack: ['Cinema IA', 'Narrativa Visual', 'Desenho Sonoro'],
+  },
+  '27': {
+    title: 'Regra de Ouro: Edição Esmeralda',
+    description:
+      'Edição educativa de formato curto que combina overlays de interface em esmeralda, tipografia cinética nítida e ritmo de alta retenção.',
+    techStack: ['Motion Graphics', 'Overlays UI', 'Desenho Sonoro'],
+  },
+  '28': {
+    title: 'O Que Denuncia Iniciantes: Edição Dourada',
+    description:
+      'Produção vertical em tons âmbar com tipografia expressiva, cortes dinâmicos e mistura sonora desenhada para retenção máxima.',
+    techStack: ['Edição Vertical', 'Tipografia Cinética', 'Correção de Cor'],
+  },
 };
 
 const CATEGORY_PT: Record<Category, string> = {
@@ -144,8 +168,25 @@ interface LanguageContextValue {
 
 const LanguageContext = createContext<LanguageContextValue | null>(null);
 
+export function isPtPathname(pathname: string): boolean {
+  return pathname === '/pt' || pathname.startsWith('/pt/');
+}
+
+export function stripPtPrefix(pathname: string): string {
+  if (!pathname || pathname === '/') return '/';
+  if (pathname === '/pt' || pathname === '/pt/') return '/';
+  if (pathname.startsWith('/pt/')) return pathname.slice(3) || '/';
+  return pathname;
+}
+
+export function toPtPath(pathname: string): string {
+  const base = stripPtPrefix(pathname);
+  return base === '/' ? '/pt' : `/pt${base}`;
+}
+
 function detectInitialLang(): Language {
   if (typeof window === 'undefined') return 'en';
+  if (isPtPathname(window.location.pathname)) return 'pt';
   const param = new URLSearchParams(window.location.search).get('lang');
   if (param === 'pt' || param === 'en') return param;
   const saved = window.localStorage.getItem('razlo_lang');
@@ -160,6 +201,13 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
     setLangState(next);
     if (typeof window !== 'undefined') {
       window.localStorage.setItem('razlo_lang', next);
+      if (next === 'en' && isPtPathname(window.location.pathname)) {
+        const cleanUrl =
+          stripPtPrefix(window.location.pathname) +
+          window.location.search +
+          window.location.hash;
+        window.history.replaceState(null, '', cleanUrl);
+      }
     }
   };
 

@@ -602,29 +602,43 @@
     border-color 200ms ease;
 }
 
-/* Pagination dots row */
+/* Pagination dots row (>=44x44 touch target wrapping sleek pill visual) */
 .sp-dots {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 7px;
-  margin-bottom: 4px;
+  gap: 0;
+  margin-bottom: -6px;
 }
 
 .sp-dot {
-  width: 7px;
-  height: 7px;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  width: 44px;
+  height: 44px;
   padding: 0;
   border: 0;
-  border-radius: 9999px;
+  background: transparent;
   cursor: pointer;
+}
+
+.sp-dot::before {
+  content: '';
+  display: block;
+  width: 7px;
+  height: 7px;
+  border-radius: 9999px;
   background: rgba(92, 81, 73, 0.26);
   transition:
     width 240ms var(--sp-ease-spring),
     background-color 200ms ease;
 }
 
-.sp-dot.is-active {
+.sp-dot.is-active::before {
   width: 20px;
   background: var(--sp-copper);
 }
@@ -635,7 +649,7 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 8px;
+  gap: 2px;
   margin-top: clamp(2px, 0.8vh, 10px);
 }
 
@@ -691,8 +705,10 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: clamp(34px, 4.2vh, 42px);
-  height: clamp(34px, 4.2vh, 42px);
+  min-width: 44px;
+  min-height: 44px;
+  width: 44px;
+  height: 44px;
   padding: 0;
   border: 0;
   border-radius: 50%;
@@ -753,7 +769,10 @@
 .sp-archive-link {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 0.45rem;
+  min-height: 44px;
+  padding: 10px 16px;
   font-size: 10px;
   font-weight: 700;
   letter-spacing: 0.22em;

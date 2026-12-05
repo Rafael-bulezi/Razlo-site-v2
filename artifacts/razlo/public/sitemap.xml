@@ -4,7 +4,16 @@
   <url>
     <loc>https://www.razlo.digital/</loc>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.razlo.digital/" />
-    <xhtml:link rel="alternate" hreflang="pt" href="https://www.razlo.digital/?lang=pt" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://www.razlo.digital/pt" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.razlo.digital/" />
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>1.0</priority>
+  </url>
+  <url>
+    <loc>https://www.razlo.digital/pt</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.razlo.digital/" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://www.razlo.digital/pt" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://www.razlo.digital/" />
     <lastmod>2026-12-05</lastmod>
     <changefreq>weekly</changefreq>
@@ -13,7 +22,16 @@
   <url>
     <loc>https://www.razlo.digital/works</loc>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.razlo.digital/works" />
-    <xhtml:link rel="alternate" hreflang="pt" href="https://www.razlo.digital/works?lang=pt" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://www.razlo.digital/pt/works" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.razlo.digital/works" />
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://www.razlo.digital/pt/works</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.razlo.digital/works" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://www.razlo.digital/pt/works" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://www.razlo.digital/works" />
     <lastmod>2026-12-05</lastmod>
     <changefreq>weekly</changefreq>
@@ -22,7 +40,16 @@
   <url>
     <loc>https://www.razlo.digital/pricing</loc>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.razlo.digital/pricing" />
-    <xhtml:link rel="alternate" hreflang="pt" href="https://www.razlo.digital/pricing?lang=pt" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://www.razlo.digital/pt/pricing" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.razlo.digital/pricing" />
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://www.razlo.digital/pt/pricing</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.razlo.digital/pricing" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://www.razlo.digital/pt/pricing" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://www.razlo.digital/pricing" />
     <lastmod>2026-12-05</lastmod>
     <changefreq>monthly</changefreq>
@@ -31,7 +58,16 @@
   <url>
     <loc>https://www.razlo.digital/about</loc>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.razlo.digital/about" />
-    <xhtml:link rel="alternate" hreflang="pt" href="https://www.razlo.digital/about?lang=pt" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://www.razlo.digital/pt/about" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.razlo.digital/about" />
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://www.razlo.digital/pt/about</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.razlo.digital/about" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://www.razlo.digital/pt/about" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://www.razlo.digital/about" />
     <lastmod>2026-12-05</lastmod>
     <changefreq>monthly</changefreq>
@@ -40,14 +76,59 @@
   <url>
     <loc>https://www.razlo.digital/contact</loc>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.razlo.digital/contact" />
-    <xhtml:link rel="alternate" hreflang="pt" href="https://www.razlo.digital/contact?lang=pt" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://www.razlo.digital/pt/contact" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://www.razlo.digital/contact" />
     <lastmod>2026-12-05</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://www.razlo.digital/demos/ac-lamp-3d.html</loc>
+    <loc>https://www.razlo.digital/pt/contact</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.razlo.digital/contact" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://www.razlo.digital/pt/contact" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.razlo.digital/contact" />
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://www.razlo.digital/privacy</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.razlo.digital/privacy" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://www.razlo.digital/pt/privacy" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.razlo.digital/privacy" />
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.4</priority>
+  </url>
+  <url>
+    <loc>https://www.razlo.digital/pt/privacy</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.razlo.digital/privacy" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://www.razlo.digital/pt/privacy" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.razlo.digital/privacy" />
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.4</priority>
+  </url>
+  <url>
+    <loc>https://www.razlo.digital/terms</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.razlo.digital/terms" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://www.razlo.digital/pt/terms" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.razlo.digital/terms" />
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.4</priority>
+  </url>
+  <url>
+    <loc>https://www.razlo.digital/pt/terms</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.razlo.digital/terms" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://www.razlo.digital/pt/terms" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.razlo.digital/terms" />
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.4</priority>
+  </url>
+  <url>
+    <loc>https://www.razlo.digital/demos/ac-lamp-3d</loc>
     <lastmod>2026-12-05</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>

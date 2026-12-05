@@ -50,15 +50,20 @@ const ProjectDetail: React.FC<ProjectDetailProps> = ({
 
   return (
     <motion.div
-      className="fixed inset-0 z-[1000] flex flex-col md:flex-row bg-[#F5F3EF] dark:bg-[#0E0E0E]"
+      className="fixed inset-0 z-[1000] flex flex-col md:flex-row bg-[#14100E]/45 backdrop-blur-xl"
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, y: 20 }}
       transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
     >
-      {/* Media Area - takes up full height on desktop, top portion on mobile */}
-      <div className="relative w-full h-[50vh] md:h-full md:w-[62%] lg:w-[65%] bg-[#080808] flex items-center justify-center p-3 sm:p-6 md:p-8">
-        <div className="flex-1 w-full h-full relative overflow-hidden flex items-center justify-center">
+      {/* Media Area - tightly fits content against a blurred ambient backdrop */}
+      <div className="relative w-full h-[50vh] md:h-full md:w-[62%] lg:w-[65%] bg-[#14100E]/55 backdrop-blur-2xl flex items-center justify-center p-4 sm:p-6 md:p-10 overflow-hidden">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 scale-125 bg-cover bg-center opacity-35 blur-3xl saturate-125"
+          style={{ backgroundImage: `url(${optimizeCloudinaryUrl(project.image, 600)})` }}
+        />
+        <div className="relative z-10 w-full h-full flex items-center justify-center">
           {hasVideo ? (
             isYT ? (
               <YouTubeEmbed
@@ -82,7 +87,7 @@ const ProjectDetail: React.FC<ProjectDetailProps> = ({
                 src={project.videoUrl!}
                 poster={optimizeCloudinaryUrl(project.image, 1200)}
                 autoPlay
-                className="w-full h-full object-contain"
+                className="max-h-full"
               />
             )
           ) : hasGallery ? (

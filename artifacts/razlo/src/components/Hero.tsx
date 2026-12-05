@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { AnimatePresence } from 'motion/react';
 import { ArrowUpRight, Play } from 'lucide-react';
 import { PROJECTS } from '../data/projects';
@@ -9,14 +9,26 @@ import { preloadRoute } from '../lib/routePrefetch';
 import ProjectDetail from './Works/ProjectDetail';
 import './Hero.css';
 
-const FEATURED_MODAL_IDS = ['01', '23', '18', '24', '19', '05', '17'];
+const FEATURED_MODAL_IDS = ['25', '23', '18', '24', '19', '05', '17'];
 
 export default function Hero() {
   const { navigate } = useCurtain();
   const { lang, t } = useLanguage();
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
-  const [reelHovered, setReelHovered] = useState(false);
-  const reelVideoRef = useRef<HTMLVideoElement>(null);
+  const [prefersReducedMotion, setPrefersReducedMotion] = useState(() =>
+    typeof window !== 'undefined' &&
+    typeof window.matchMedia === 'function' &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  );
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return;
+    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const onChange = () => setPrefersReducedMotion(mq.matches);
+    onChange();
+    mq.addEventListener?.('change', onChange);
+    return () => mq.removeEventListener?.('change', onChange);
+  }, []);
 
   const modalProjects = FEATURED_MODAL_IDS
     .map((id) => PROJECTS.find((p) => p.id === id))
@@ -28,18 +40,6 @@ export default function Hero() {
   const openProjectById = (id: string) => {
     const proj = PROJECTS.find((p) => p.id === id);
     if (proj) setSelectedProject(proj);
-  };
-
-  const handleReelPreview = (active: boolean) => {
-    setReelHovered(active);
-    const vid = reelVideoRef.current;
-    if (!vid) return;
-    if (active) {
-      vid.play().catch(() => {});
-    } else {
-      vid.pause();
-      vid.currentTime = 0;
-    }
   };
 
   return (
@@ -141,35 +141,50 @@ export default function Hero() {
             </div>
           </div>
 
-          {/* Right Slanted 3-Panel Triptych: Architecture / Sites · Founder Center · Showreel */}
+          {/* Right Slanted 3-Panel Triptych: Motion Edit · Founder Center · Showreel */}
           <div className="hero-triptych-stage">
             <div className="hero-floating-orb" aria-hidden="true" />
 
             <div className="hero-triptych">
-              {/* Panel 1 — Architectural & Websites Showcase */}
+              {/* Panel 1 — Iman Gadzhi Motion Edit Showcase (Live Autoplay Video) */}
               <div className="ht-wrap ht-wrap--left">
                 <button
                   type="button"
                   className="ht-card ht-card--left"
-                  onClick={() => openProjectById('01')}
-                  aria-label="Websites — Veloria coastal dining experience"
+                  onClick={() => openProjectById('25')}
+                  aria-label="Motion Edit — Iman Gadzhi: Scaling Systems"
                 >
                   <div className="ht-card-inner">
                     <img
-                      src="/projects/covers/veloria.jpg"
-                      alt="Veloria coastal architecture and website showcase"
+                      src="/projects/covers/iman-gadzhi.webp"
+                      alt="Iman Gadzhi scaling systems motion edit showcase"
+                      width={540}
+                      height={720}
                       loading="eager"
                       decoding="sync"
                     />
+                    {!prefersReducedMotion && (
+                      <video
+                        src="/videos/iman-gadzhi-edit.mp4"
+                        poster="/projects/covers/iman-gadzhi.webp"
+                        autoPlay
+                        muted
+                        loop
+                        playsInline
+                        preload="metadata"
+                        className="ht-reel-video"
+                        aria-hidden="true"
+                      />
+                    )}
                   </div>
                   <div className="ht-hover-pill">
-                    <span>{t('Websites', 'Sites')}</span>
+                    <span>{t('Motion Edit', 'Edição')}</span>
                     <ArrowUpRight size={12} strokeWidth={2.2} aria-hidden="true" />
                   </div>
                 </button>
               </div>
 
-              {/* Panel 2 — Founder Portrait Centered */}
+              {/* Panel 2 — Founder Portrait Centered (Static Photo) */}
               <div className="ht-wrap ht-wrap--center">
                 <button
                   type="button"
@@ -180,8 +195,10 @@ export default function Hero() {
                 >
                   <div className="ht-card-inner">
                     <img
-                      src="/projects/covers/rafael-founder.jpg"
+                      src="/projects/covers/rafael-founder.webp"
                       alt="Rafael Bulezi — Founder of Razlo Digital Studio"
+                      width={540}
+                      height={720}
                       loading="eager"
                       decoding="sync"
                     />
@@ -193,33 +210,32 @@ export default function Hero() {
                 </button>
               </div>
 
-              {/* Panel 3 — Motion Showreel (Hover Previews Video · Click Plays Full Showreel) */}
+              {/* Panel 3 — Motion Showreel (Live Autoplay Video · Click Plays Full Showreel) */}
               <div className="ht-wrap ht-wrap--right">
                 <button
                   type="button"
-                  className={`ht-card ht-card--right ht-card--showreel${reelHovered ? ' is-playing' : ''}`}
-                  onMouseEnter={() => handleReelPreview(true)}
-                  onMouseLeave={() => handleReelPreview(false)}
-                  onFocus={() => handleReelPreview(true)}
-                  onBlur={() => handleReelPreview(false)}
+                  className="ht-card ht-card--right ht-card--showreel"
                   onClick={() => openProjectById('19')}
                   aria-label="Motion Showreel — Click to watch Razlo Showreel"
                 >
                   <div className="ht-card-inner">
                     <img
-                      src="/projects/covers/razlo-showreel.jpg?v=2"
+                      src="/projects/covers/razlo-showreel.webp"
                       alt="Razlo Digital Studio Cinema Showreel cover"
+                      width={540}
+                      height={720}
                       loading="eager"
                       decoding="sync"
                     />
-                    {reelHovered && !selectedProject && (
+                    {!prefersReducedMotion && (
                       <video
-                        ref={reelVideoRef}
                         src="/videos/razlo-motion-showcase.mp4"
+                        poster="/projects/covers/razlo-showreel.webp"
                         autoPlay
                         muted
                         loop
                         playsInline
+                        preload="metadata"
                         className="ht-reel-video"
                         aria-hidden="true"
                       />

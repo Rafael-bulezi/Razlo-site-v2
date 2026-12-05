@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, useState } from 'react';
+import { useLocation } from 'react-router-dom';
 import { useCurtain } from './Curtain';
 import { useLanguage } from '../i18n/LanguageContext';
 import { preloadRoute } from '../lib/routePrefetch';
@@ -16,11 +17,14 @@ const LINKS = [
 const Footer = () => {
   const { navigate } = useCurtain();
   const { lang, t } = useLanguage();
+  const location = useLocation();
   const uid = useId().replace(/:/g, '');
   const [email, setEmail] = useState('');
   const [toastMsg, setToastMsg] = useState('');
   const [toastVisible, setToastVisible] = useState(false);
   const timerRef = useRef<number | null>(null);
+  const isPtRoute = location.pathname === '/pt' || location.pathname.startsWith('/pt/');
+  const resolvePath = (p: string) => (isPtRoute ? (p === '/' ? '/pt' : `/pt${p}`) : p);
 
   const showToast = (msg: string) => {
     setToastMsg(msg);
@@ -131,12 +135,12 @@ const Footer = () => {
           {/* Column 1: Brand & Socials */}
           <div className="ft-brand-col">
             <a
-              href="/"
+              href={resolvePath('/')}
               className="ft-brand-lockup"
               onPointerEnter={() => preloadRoute('/')}
               onClick={(e) => {
                 e.preventDefault();
-                navigate('/');
+                navigate(resolvePath('/'));
               }}
             >
               <RazloLogo size={54} mode="interactive" framed />
@@ -147,65 +151,47 @@ const Footer = () => {
             </a>
 
             <div className="ft-brand-copy">
-              <p>Ideas. Design. Impact.</p>
+              <p>{t('Ideas. Design. Impact.', 'Ideias. Design. Impacto.')}</p>
               <p>
-                Building digital experiences
+                {t('Building digital experiences', 'Criando experiências digitais')}
                 <br />
-                that move.
+                {t('that move.', 'que marcam.')}
               </p>
             </div>
 
             <div className="ft-social-row" aria-label="Social media links">
-              <button
-                type="button"
-                className="ft-social-orb"
-                aria-label="X"
-                onClick={() => showToast('Opening Razlo Digital on X')}
-              >
-                <svg viewBox="0 0 24 24" fill="currentColor">
-                  <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
-                </svg>
-              </button>
-              <button
-                type="button"
-                className="ft-social-orb"
-                aria-label="YouTube"
-                onClick={() => showToast('Opening Razlo Digital on YouTube')}
-              >
-                <svg viewBox="0 0 24 24" fill="currentColor">
-                  <path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2 31.4 31.4 0 0 0 0 12a31.4 31.4 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1A31.4 31.4 0 0 0 24 12a31.4 31.4 0 0 0-.5-5.8zM9.6 15.6V8.4l6.2 3.6-6.2 3.6z" />
-                </svg>
-              </button>
-              <button
-                type="button"
+              <a
+                href="https://www.instagram.com/razlo.digital/"
+                target="_blank"
+                rel="noopener noreferrer"
                 className="ft-social-orb"
                 aria-label="Instagram"
-                onClick={() => showToast('Opening Razlo Digital on Instagram')}
               >
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                   <rect x="2.5" y="2.5" width="19" height="19" rx="5" />
                   <circle cx="12" cy="12" r="4.2" />
                   <circle cx="17.6" cy="6.4" r="1" fill="currentColor" stroke="none" />
                 </svg>
-              </button>
-              <button
-                type="button"
-                className="ft-social-orb"
-                aria-label="LinkedIn"
-                onClick={() => showToast('Opening Razlo Digital on LinkedIn')}
-              >
-                <svg viewBox="0 0 24 24" fill="currentColor">
-                  <path d="M4.98 3.5A2.5 2.5 0 1 1 5 8.5a2.5 2.5 0 0 1-.02-5zM3 9h4v12H3V9zm7 0h3.8v1.7h.1c.5-1 1.8-2 3.8-2 4.1 0 4.8 2.7 4.8 6.2V21h-4v-5.4c0-1.3 0-3-1.8-3s-2.1 1.4-2.1 2.9V21h-4V9z" />
-                </svg>
-              </button>
+              </a>
               <a
-                href="https://wa.me/244926183068"
+                href="https://web.facebook.com/profile.php?id=61586714334907"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="ft-social-orb"
+                aria-label="Facebook"
+              >
+                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <path d="M14 13.5h2.5l1-4H14v-2c0-1.03 0-2 2-2h1.5V2.14c-.326-.043-1.557-.14-2.857-.14C11.928 2 10 3.657 10 6.7v2.8H7v4h3V22h4v-8.5z" />
+                </svg>
+              </a>
+              <a
+                href="https://wa.me/244974446093"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="ft-social-orb"
                 aria-label="WhatsApp"
               >
-                <svg viewBox="0 0 24 24" fill="currentColor">
+                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                   <path d="M12.04 2a9.9 9.9 0 0 0-8.57 14.86L2 22l5.3-1.39A9.92 9.92 0 1 0 12.04 2zm0 18.14a8.24 8.24 0 0 1-4.2-1.15l-.3-.18-3.14.82.84-3.06-.2-.31a8.26 8.26 0 1 1 7 3.88zm4.53-6.18c-.25-.12-1.47-.73-1.7-.81s-.4-.12-.56.12-.64.81-.79.98-.29.19-.54.06a6.77 6.77 0 0 1-1.99-1.23 7.5 7.5 0 0 1-1.38-1.72c-.14-.25-.02-.38.11-.5s.25-.29.37-.43.17-.25.25-.41.04-.31-.02-.43-.56-1.36-.77-1.86c-.2-.49-.41-.42-.56-.43h-.48a.92.92 0 0 0-.66.31 2.79 2.79 0 0 0-.87 2.08 4.86 4.86 0 0 0 1.02 2.58 11.12 11.12 0 0 0 4.26 3.77c.6.26 1.06.41 1.42.53a3.43 3.43 0 0 0 1.57.1 2.57 2.57 0 0 0 1.68-1.18 2.08 2.08 0 0 0 .14-1.18c-.06-.11-.23-.17-.48-.3z" />
                 </svg>
               </a>
@@ -218,24 +204,27 @@ const Footer = () => {
           <nav aria-label="Footer navigation">
             <div className="ft-eyebrow">{t('EXPLORE', 'EXPLORAR')}</div>
             <ul className="ft-explore-list">
-              {LINKS.map((link) => (
-                <li key={link.path}>
-                  <a
-                    href={link.path}
-                    className="ft-explore-link"
-                    onPointerEnter={() => preloadRoute(link.path)}
-                    onClick={(e) => {
-                      e.preventDefault();
-                      navigate(link.path);
-                    }}
-                  >
-                    <span>{lang === 'pt' ? link.labelPt : link.label}</span>
-                    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                      <path d="M4.5 11.5L11.5 4.5M5.5 4.5H11.5V10.5" />
-                    </svg>
-                  </a>
-                </li>
-              ))}
+              {LINKS.map((link) => {
+                const targetPath = resolvePath(link.path);
+                return (
+                  <li key={link.path}>
+                    <a
+                      href={targetPath}
+                      className="ft-explore-link"
+                      onPointerEnter={() => preloadRoute(link.path)}
+                      onClick={(e) => {
+                        e.preventDefault();
+                        navigate(targetPath);
+                      }}
+                    >
+                      <span>{lang === 'pt' ? link.labelPt : link.label}</span>
+                      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                        <path d="M4.5 11.5L11.5 4.5M5.5 4.5H11.5V10.5" />
+                      </svg>
+                    </a>
+                  </li>
+                );
+              })}
             </ul>
           </nav>
 
@@ -287,19 +276,33 @@ const Footer = () => {
             <span className="ft-center-rule" />
           </div>
           <div className="ft-capsule-right">
+            <a
+              href={resolvePath('/privacy')}
+              className="ft-legal-link"
+              onClick={(e) => {
+                e.preventDefault();
+                navigate(resolvePath('/privacy'));
+              }}
+            >
+              {t('Privacy', 'Privacidade')}
+            </a>
+            <span className="ft-loc-divider" aria-hidden="true" />
+            <a
+              href={resolvePath('/terms')}
+              className="ft-legal-link"
+              onClick={(e) => {
+                e.preventDefault();
+                navigate(resolvePath('/terms'));
+              }}
+            >
+              {t('Terms', 'Termos')}
+            </a>
+            <span className="ft-loc-divider" aria-hidden="true" />
             <span className="ft-loc-item">
               <svg width="13" height="13" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
                 <path d="M8 1.2a4.6 4.6 0 0 0-4.6 4.6c0 3.3 4.6 8.8 4.6 8.8s4.6-5.5 4.6-8.8A4.6 4.6 0 0 0 8 1.2zm0 6.3a1.7 1.7 0 1 1 0-3.4 1.7 1.7 0 0 1 0 3.4z" />
               </svg>
               <span>Luanda, Angola</span>
-            </span>
-            <span className="ft-loc-divider" aria-hidden="true" />
-            <span className="ft-craft-item">
-              <span>{t('Crafted with', 'Criado com')}</span>
-              <svg className="ft-copper-heart" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
-                <path d="M8 14.2S1.5 9.9 1.5 5.4A3.4 3.4 0 0 1 8 3.6a3.4 3.4 0 0 1 6.5 1.8C14.5 9.9 8 14.2 8 14.2z" />
-              </svg>
-              <span>{t('by Razlo', 'pela Razlo')}</span>
             </span>
           </div>
         </div>

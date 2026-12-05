@@ -303,9 +303,10 @@ export function CurtainProvider({ children }: { children: ReactNode }) {
         }
       }, HARD_FAILSAFE_MS);
 
-      /* Kick off lazy chunk prefetch immediately */
+      /* Kick off lazy chunk prefetch immediately (strip /pt prefix to match lazy route map) */
+      const prefetchTarget = normalized.replace(/^\/pt(?=\/|$)/, '') || '/';
       const prefetchWithTimeout = Promise.race([
-        preloadRoute(normalized).catch(() => undefined),
+        preloadRoute(prefetchTarget).catch(() => undefined),
         new Promise<void>((resolve) => {
           const t = window.setTimeout(resolve, PREFETCH_TIMEOUT_MS);
           timersRef.current.push(t);

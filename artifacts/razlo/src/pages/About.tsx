@@ -17,7 +17,7 @@ import { useLanguage, type Language } from '../i18n/LanguageContext';
 import { cn } from '../lib/utils';
 import './About.css';
 
-const HERO_IMMERSIVE_IMAGE = '/projects/about-hero-immersive.jpg';
+const HERO_IMMERSIVE_IMAGE = '/projects/about-hero-immersive.webp';
 const ORB_AMBER_IMAGE = '/projects/about-orb-amber.png';
 
 type DisciplineKey = 'web' | 'brand' | 'cinema' | 'ai';
@@ -59,7 +59,7 @@ const DISCIPLINES: Record<DisciplineKey, DisciplineInfo> = {
     label: 'Web Systems',
     titlePrefix: 'Web ',
     titleItalic: 'Systems',
-    image: '/projects/discipline-web.jpg',
+    image: '/projects/discipline-web.webp',
     desc: 'We architect bespoke digital flagships, design systems, and spatial web experiences engineered for fluid performance and lasting craft.',
     capabilities: [
       'Interactive Flagships',
@@ -76,7 +76,7 @@ const DISCIPLINES: Record<DisciplineKey, DisciplineInfo> = {
     label: 'Brand Identity',
     titlePrefix: 'Brand ',
     titleItalic: 'Identity',
-    image: '/projects/discipline-brand.jpg',
+    image: '/projects/discipline-brand.webp',
     desc: 'Tactile visual languages, editorial typography, and sculptural art direction built to give ambitious companies unmistakable presence.',
     capabilities: [
       'Brand Strategy & Naming',
@@ -93,7 +93,7 @@ const DISCIPLINES: Record<DisciplineKey, DisciplineInfo> = {
     label: 'Cinema & Motion',
     titlePrefix: 'Cinema & ',
     titleItalic: 'Motion',
-    image: '/projects/discipline-cinema.jpg',
+    image: '/projects/discipline-cinema.webp',
     desc: 'From anamorphic launch films to kinetic brand motion, we direct atmospheric visual stories designed to command attention.',
     capabilities: [
       'Commercial & Brand Films',
@@ -110,7 +110,7 @@ const DISCIPLINES: Record<DisciplineKey, DisciplineInfo> = {
     label: 'AI Direction',
     titlePrefix: 'AI ',
     titleItalic: 'Direction',
-    image: '/projects/discipline-ai.jpg',
+    image: '/projects/discipline-ai.webp',
     desc: 'Human taste paired with generative intelligence—crafting bespoke visual pipelines, synthetic photography, and intelligent creative workflows.',
     capabilities: [
       'Generative Visual Worlds',
@@ -188,7 +188,7 @@ const DISCIPLINES_PT: Record<DisciplineKey, Omit<DisciplineInfo, 'id' | 'image' 
     label: 'Sistemas Web',
     titlePrefix: 'Sistemas ',
     titleItalic: 'Web',
-    desc: 'Arquitetamos plataformas digitais exclusivas, design systems e experiências web espaciais concebidas para desempenho fluido e rigor duradouro.',
+    desc: 'Arquitetamos plataformas digitais e criação de sites sob medida, design systems e experiências web espaciais concebidas para desempenho fluido e rigor duradouro.',
     capabilities: [
       'Plataformas Interativas',
       'Arquitetura de Design System',
@@ -312,12 +312,12 @@ export default function About() {
 
   useDocumentMeta(
     t(
-      'About Razlo Digital Studio | Rafael Bulezi, Luanda',
-      'Sobre a Razlo Digital Studio | Rafael Bulezi, Luanda'
+      'About Razlo Digital Studio | Creative Director Rafael Bulezi, Luanda',
+      'Sobre a Razlo Digital Studio | Agência Digital em Luanda — Rafael Bulezi'
     ),
     t(
-      'Razlo Digital is an independent creative technology studio led by Rafael Bulezi in Luanda, Angola.',
-      'Razlo Digital é um estúdio independente de tecnologia criativa liderado por Rafael Bulezi em Luanda, Angola.'
+      'Razlo Digital is an independent creative technology studio led by Rafael Bulezi in Luanda, Angola — uniting web systems, brand identity, cinema, and AI direction.',
+      'A Razlo Digital é uma agência digital e estúdio de tecnologia criativa em Luanda, Angola, liderado por Rafael Bulezi — criação de sites, identidade visual, cinema e direção de IA.'
     ),
     '/about'
   );
@@ -487,7 +487,7 @@ export default function About() {
             <p className="ab-hero-sub">
               {t(
                 'Independent web engineering, visual identity, cinema, and AI direction crafted under one roof in Angola by Rafael Bulezi.',
-                'Engenharia web independente, identidade visual, cinema e direção de IA criados sob o mesmo teto em Angola por Rafael Bulezi.'
+                'Agência digital e estúdio em Luanda dedicado à criação de sites, engenharia web, identidade visual, cinema e direção de IA sob o mesmo teto por Rafael Bulezi.'
               )}
             </p>
 

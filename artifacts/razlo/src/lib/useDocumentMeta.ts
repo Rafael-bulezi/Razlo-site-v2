@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { useLanguage } from '../i18n/LanguageContext';
+import { isPtPathname, stripPtPrefix, toPtPath, useLanguage } from '../i18n/LanguageContext';
 
 const BASE_ORIGIN = 'https://www.razlo.digital';
 
@@ -32,17 +32,26 @@ export function useDocumentMeta(title: string, description: string, canonicalPat
 
   useEffect(() => {
     const rawPath = canonicalPath ?? window.location.pathname ?? '/';
-    const normalizedPath = rawPath === '/' ? '/' : rawPath.replace(/\/+$/, '');
-    const canonicalUrl = `${BASE_ORIGIN}${normalizedPath}`;
+    const basePath = stripPtPrefix(rawPath);
+    const normalizedEnPath = basePath === '/' ? '/' : basePath.replace(/\/+$/, '');
+    const normalizedPtPath = toPtPath(normalizedEnPath);
+
+    const enUrl = `${BASE_ORIGIN}${normalizedEnPath}`;
+    const ptUrl = `${BASE_ORIGIN}${normalizedPtPath}`;
+
+    const isPtUrl =
+      isPtPathname(window.location.pathname) ||
+      new URLSearchParams(window.location.search).get('lang') === 'pt';
+    const canonicalUrl = isPtUrl ? ptUrl : enUrl;
 
     document.documentElement.lang = lang;
     document.title = title;
 
     upsertMeta('name', 'description', description);
     upsertLink('canonical', canonicalUrl);
-    upsertLink('alternate', canonicalUrl, 'en');
-    upsertLink('alternate', `${canonicalUrl}?lang=pt`, 'pt');
-    upsertLink('alternate', canonicalUrl, 'x-default');
+    upsertLink('alternate', enUrl, 'en');
+    upsertLink('alternate', ptUrl, 'pt');
+    upsertLink('alternate', enUrl, 'x-default');
 
     upsertMeta('property', 'og:url', canonicalUrl);
     upsertMeta('property', 'og:title', title);
