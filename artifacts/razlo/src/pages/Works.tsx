@@ -6,6 +6,7 @@ import Footer from '../components/Footer';
 import ProjectDetail from '../components/Works/ProjectDetail';
 import MovingArchiveShowcase from '../components/Works/MovingArchiveShowcase';
 import StudioCoversFan from '../components/Works/StudioCoversFan';
+import CaseStudies from '../components/Works/CaseStudies';
 import { PROJECTS } from '../data/projects';
 import { Project } from '../types/project';
 import { useDocumentMeta } from '../lib/useDocumentMeta';
@@ -57,6 +58,8 @@ export default function Works() {
         onSelectProject={setSelectedProject}
         onOpenVault={() => setVaultOpen(true)}
       />
+
+      <CaseStudies />
 
       <Footer />
 

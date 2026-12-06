@@ -89,30 +89,30 @@ export default function Hero() {
             <div className="hero-copy-top">
               <p className="hero-kicker">
                 {lang === 'pt' ? (
-                  <>Com sede em <b>Luanda</b></>
+                  <>Agência digital em <b>Luanda</b></>
                 ) : (
-                  <>Based in <b>Luanda</b></>
+                  <>Web development in <b>Luanda</b></>
                 )}
               </p>
 
               <h1 className="hero-title">
                 {lang === 'pt' ? (
                   <>
-                    <span className="hero-title-line">Experiências</span>
-                    <span className="hero-title-line">digitais</span>
+                    <span className="hero-title-line">Criação</span>{' '}
+                    <span className="hero-title-line">de sites em</span>{' '}
+                    <span className="hero-title-line">Luanda que</span>{' '}
                     <span className="hero-title-line">
-                      que <em className="hero-move-accent">movem</em>
+                      <em className="hero-move-accent">movem</em> pessoas.
                     </span>
-                    <span className="hero-title-line">pessoas.</span>
                   </>
                 ) : (
                   <>
-                    <span className="hero-title-line">Digital</span>
-                    <span className="hero-title-line">experiences</span>
+                    <span className="hero-title-line">Websites</span>{' '}
+                    <span className="hero-title-line">&amp; SEO in</span>{' '}
+                    <span className="hero-title-line">Angola that</span>{' '}
                     <span className="hero-title-line">
-                      that <em className="hero-move-accent">move</em>
+                      <em className="hero-move-accent">move</em> people.
                     </span>
-                    <span className="hero-title-line">people.</span>
                   </>
                 )}
               </h1>
@@ -121,8 +121,8 @@ export default function Hero() {
             <div className="hero-copy-bottom">
               <p className="hero-lede">
                 {t(
-                  'Websites, brands and films made to move people.',
-                  'Websites, marcas e filmes feitos para mover pessoas.'
+                  'Digital agency in Luanda for web development, SEO and film.',
+                  'Desenvolvimento web e SEO em Angola, marcas e filmes que movem.'
                 )}
               </p>
 

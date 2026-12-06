@@ -7,7 +7,9 @@
 - **Founder & Creative Director:** Rafael Bulezi
 - **Location:** Luanda, Angola (serving Angola & international clients in Portuguese and English)
 - **Contact:** contact@razlo.digital · WhatsApp +244 974 446 093
-- **Social:** https://www.instagram.com/razlo.digital/ · https://web.facebook.com/profile.php?id=61586714334907
+- **Hours:** Monday–Saturday, 09:00–18:00 (WAT)
+- **Languages:** English, Portuguese (Angola)
+- **Social:** https://www.instagram.com/razlo.digital/ · https://web.facebook.com/profile.php?id=61586714334907 · https://www.youtube.com/@razlodigital
 
 ## Services & Transparent Pricing (USD / AOA)
 - **Web Development (Criação de Sites):** Starter ($50), Essential ($300), Professional ($520), Enterprise ($750)
@@ -26,6 +28,12 @@
 - **AM4LESS Commercial Cleaning & Will of Champions** (Web platform + motivational V20 commercial edit)
 - **Razlo Motion Showreel** (Studio showreel & kinetic motion graphics)
 - **Rule of Thumb & What Screams Beginner Motion Edits** (High-retention creator motion graphics series in emerald and gold art direction)
+
+## Case Studies
+- **Veloria:** cinematic bilingual restaurant site for a Luanda seafront seafood destination, with menu hierarchy, WhatsApp reservations, and mobile-first performance.
+- **Pamosi Viva Surdo v2:** interactive WebGL platform teaching Angolan Sign Language (LGA) through 3D hand demonstrations and step-by-step lessons.
+- **Iman Gadzhi: Scaling Systems:** narrative-led commercial motion edit built for retention in vertical feeds.
+- **Ingenium 2.0:** bilingual Portuguese/English mechatronics learning product with visual modules and progress cues.
 
 ## Key Pages (EN / PT)
 - [Home](https://www.razlo.digital/) · [Início (PT)](https://www.razlo.digital/pt)

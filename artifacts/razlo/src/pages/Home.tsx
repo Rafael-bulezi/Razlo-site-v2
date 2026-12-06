@@ -13,12 +13,12 @@ const Home = () => {
 
   useDocumentMeta(
     t(
-      'Razlo Digital Studio — AI SEO, Web Development & Video Production',
-      'Razlo Digital Studio — Agência Digital, Criação de Sites & Vídeo | Luanda'
+      'Web Development & SEO Agency in Luanda, Angola | Razlo Digital Studio',
+      'Criação de Sites em Luanda | Agência Digital & SEO Angola | Razlo'
     ),
     t(
-      'Razlo Digital Studio is a bilingual creative technology studio in Luanda, Angola specializing in web development, brand identity, AI SEO, AI media, and cinematic video production.',
-      'A Razlo Digital Studio é uma agência digital em Luanda, Angola, especializada em criação de sites, AI SEO, identidade visual e produção cinematográfica.'
+      'Razlo Digital Studio is a web development and SEO agency in Luanda, Angola. We build fast bilingual websites, brand identities and cinematic video for growing companies.',
+      'A Razlo Digital Studio é uma agência digital em Luanda especializada em criação de sites, desenvolvimento web e SEO em Angola. Sites rápidos, marcas fortes e vídeo cinematográfico.'
     ),
     '/'
   );

@@ -1,0 +1,23 @@
+/* Accessibility guardrails for labels that live in components with unrelated
+   design work in flight. Keep micro-text at 12px or above and CTAs tappable. */
+
+.ab-hero-kicker-row .ab-hero-kicker-label {
+  font-size: 12px;
+}
+
+.hero-cta-row .hero-cta {
+  min-height: 44px;
+  font-size: 12px;
+}
+
+.ht-hover-pill {
+  font-size: 12px;
+}
+
+:root .ht-hover-pill,
+:root .ab-rail-total,
+:root .ab-manifesto-kicker,
+:root .ab-drawer-eyebrow,
+:root .ab-drawer-label {
+  font-size: 12px;
+}

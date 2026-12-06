@@ -173,7 +173,7 @@
 
 .ft-brand-sub {
   font-family: var(--font-sans);
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 600;
   letter-spacing: 0.24em;
   text-transform: uppercase;
@@ -241,7 +241,7 @@
 
 /* Column 2: Explore */
 .ft-eyebrow {
-  font-size: 10.5px;
+  font-size: 12px;
   font-weight: 600;
   letter-spacing: 0.20em;
   text-transform: uppercase;

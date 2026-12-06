@@ -19,6 +19,305 @@ function escapeHtml(str = '') {
     .replace(/"/g, '&quot;');
 }
 
+const EXCHANGE_RATE = 950;
+
+function formatUsd(amount) {
+  return `$${new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 }).format(amount)}`;
+}
+
+function formatKz(amount) {
+  const grouped = new Intl.NumberFormat('pt-AO', { maximumFractionDigits: 0 })
+    .format(Math.round(amount * EXCHANGE_RATE))
+    .replace(/(\d)\s+(?=\d)/g, '$1.');
+  return `${grouped} Kz`;
+}
+
+const PRICING_SECTIONS = [
+  {
+    en: 'Web Development (Criação de Sites)',
+    pt: 'Criação de Sites e Desenvolvimento Web',
+    plans: [
+      {
+        name: 'Starter',
+        usd: 50,
+        enNote: 'Hawkers, vendors, individual professionals',
+        ptNote: 'Vendedores locais, profissionais liberais',
+        enFeatures: ['1-page landing site', 'Mobile responsive', 'WhatsApp + contact button', 'Google Maps embed', '1 revision round'],
+        ptFeatures: ['Landing page de 1 página', 'Responsivo para telemóvel', 'Botão WhatsApp + contacto', 'Mapa Google integrado', '1 ronda de revisões'],
+      },
+      {
+        name: 'Essential',
+        usd: 300,
+        enNote: 'Small businesses, clinics, cafés',
+        ptNote: 'Pequenos negócios, clínicas, cafés',
+        enFeatures: ['Up to 5 pages', 'CMS (self-editable)', 'Basic SEO setup', 'Contact form', '2 revision rounds'],
+        ptFeatures: ['Até 5 páginas', 'CMS (editável por si)', 'Configuração SEO básica', 'Formulário de contacto', '2 rondas de revisões'],
+      },
+      {
+        name: 'Professional',
+        usd: 520,
+        enNote: 'Growing SMEs, restaurants, NGOs',
+        ptNote: 'PMEs em crescimento, restaurantes, ONGs',
+        enFeatures: ['Up to 15 pages', 'Motion / animations', 'Booking or catalog system', 'Full SEO + Analytics', '4 revision rounds'],
+        ptFeatures: ['Até 15 páginas', 'Motion e animações', 'Sistema de reservas ou catálogo', 'SEO completo + Analytics', '4 rondas de revisões'],
+      },
+      {
+        name: 'Enterprise',
+        usd: 750,
+        enNote: 'Corporates, banks, large brands',
+        ptNote: 'Empresas, bancos, grandes marcas',
+        enFeatures: ['Unlimited pages', 'E-commerce or dashboard', 'API integrations', 'Multilingual (PT/EN)', '3-month support'],
+        ptFeatures: ['Páginas ilimitadas', 'E-commerce ou painel', 'Integrações de API', 'Multilíngue (PT/EN)', '3 meses de suporte'],
+      },
+    ],
+  },
+  {
+    en: 'AI Media & AI SEO',
+    pt: 'Média com IA e AI SEO',
+    plans: [
+      {
+        name: 'Spark',
+        usd: 50,
+        enNote: 'Instagram / TikTok starters',
+        ptNote: 'Iniciantes no Instagram / TikTok',
+        enFeatures: ['5 AI short-form videos', 'AI voiceover (PT or EN)', 'Branded captions', '1 revision per video'],
+        ptFeatures: ['5 vídeos curtos com IA', 'Locução IA (PT ou EN)', 'Legendas com a marca', '1 revisão por vídeo'],
+      },
+      {
+        name: 'Social',
+        usd: 350,
+        enNote: 'Active brand social channels',
+        ptNote: 'Canais sociais ativos de marcas',
+        enFeatures: ['12 AI videos (mixed formats)', 'AI-generated imagery pack', 'Trend-aligned formats', '2 revision rounds'],
+        ptFeatures: ['12 vídeos IA (formatos mistos)', 'Pacote de imagens geradas por IA', 'Formatos alinhados às tendências', '2 rondas de revisões'],
+      },
+      {
+        name: 'Campaign',
+        usd: 520,
+        enNote: 'Product launches, activations',
+        ptNote: 'Lançamentos de produto, ativações',
+        enFeatures: ['30 mixed content pieces', '1 hero AI film (60–90s)', 'Content calendar + strategy', 'Platform formatting included', '3 revision rounds'],
+        ptFeatures: ['30 peças de conteúdo variadas', '1 filme principal IA (60–90s)', 'Calendário + estratégia de conteúdo', 'Adaptação por plataforma incluída', '3 rondas de revisões'],
+      },
+      {
+        name: 'Production',
+        usd: 700,
+        enNote: 'Agencies, major brands',
+        ptNote: 'Agências, grandes marcas',
+        enFeatures: ['60+ pieces (full month)', '3 hero films up to 3 min', 'AI brand universe build', 'Full distribution strategy', 'Unlimited revisions'],
+        ptFeatures: ['60+ peças (mês completo)', '3 filmes principais até 3 min', 'Universo visual da marca com IA', 'Estratégia completa de distribuição', 'Revisões ilimitadas'],
+      },
+    ],
+  },
+  {
+    en: 'Video Production',
+    pt: 'Produção de Vídeo',
+    plans: [
+      {
+        name: 'Cut',
+        usd: 50,
+        enNote: 'Raw footage that needs polish',
+        ptNote: 'Material bruto que precisa de acabamento',
+        enFeatures: ['Up to 3 min final cut', 'Color grading', 'Basic audio cleanup', '1 export format'],
+        ptFeatures: ['Corte final até 3 min', 'Correção de cor', 'Limpeza básica de áudio', '1 formato de exportação'],
+      },
+      {
+        name: 'Edit',
+        usd: 250,
+        enNote: 'Brand videos, event recaps',
+        ptNote: 'Vídeos de marca, resumos de eventos',
+        enFeatures: ['Up to 8 min final runtime', 'Pro color grading', 'Sound design', 'VFX cleanup (10 shots)', '2 export formats'],
+        ptFeatures: ['Duração final até 8 min', 'Color grading profissional', 'Sound design', 'Limpeza VFX (10 planos)', '2 formatos de exportação'],
+      },
+      {
+        name: 'Shoot',
+        usd: 550,
+        enNote: 'Brand films, product films',
+        ptNote: 'Filmes de marca e produto',
+        enFeatures: ['1-day shoot in Luanda', 'Location scouting', 'Full post-production', 'BTS content pack', 'Delivery in 10 days'],
+        ptFeatures: ['1 dia de rodagem em Luanda', 'Pesquisa de localizações', 'Pós-produção completa', 'Pacote de bastidores (BTS)', 'Entrega em 10 dias'],
+      },
+      {
+        name: 'Feature',
+        usd: 875,
+        enNote: 'Documentaries, corporate films',
+        ptNote: 'Documentários, filmes institucionais',
+        enFeatures: ['Multi-day production', 'Drone coverage', 'AI-enhanced VFX', 'Original / licensed score', 'Full rights transfer'],
+        ptFeatures: ['Produção em vários dias', 'Cobertura aérea com drone', 'VFX melhorado por IA', 'Banda sonora original / licenciada', 'Transferência total de direitos'],
+      },
+    ],
+  },
+  {
+    en: 'Brand Identity & Graphic Design',
+    pt: 'Identidade Visual e Design Gráfico',
+    plans: [
+      {
+        name: 'Mark',
+        usd: 50,
+        enNote: 'Startups needing something fast',
+        ptNote: 'Startups que precisam de rapidez',
+        enFeatures: ['1 logo concept', '2 color variants', 'PNG + SVG files', '1 revision round'],
+        ptFeatures: ['1 conceito de logótipo', '2 variantes de cor', 'Ficheiros PNG + SVG', '1 ronda de revisões'],
+      },
+      {
+        name: 'Identity',
+        usd: 100,
+        enNote: 'New businesses, personal brands',
+        ptNote: 'Novos negócios, marcas pessoais',
+        enFeatures: ['Logo suite (3 variants)', 'Typography system', 'Color palette', 'Business card design', 'All source files'],
+        ptFeatures: ['Suite de logótipo (3 variantes)', 'Sistema tipográfico', 'Paleta de cores', 'Cartão de visita', 'Todos os ficheiros fonte'],
+      },
+      {
+        name: 'System',
+        usd: 140,
+        enNote: 'Scaling businesses, retail',
+        ptNote: 'Negócios em escala, retalho',
+        enFeatures: ['Full brand guidelines PDF', 'Logo suite (5 variants)', 'Stationery set', 'Social template kit (12)', 'Brand voice guide', '3 revision rounds'],
+        ptFeatures: ['Manual completo da marca em PDF', 'Suite de logótipo (5 variantes)', 'Conjunto de papelaria', 'Kit de templates sociais (12)', 'Guia de tom de voz', '3 rondas de revisões'],
+      },
+      {
+        name: 'Rebrand',
+        usd: 175,
+        enNote: 'Established brands needing a refresh',
+        ptNote: 'Marcas estabelecidas em renovação',
+        enFeatures: ['Brand audit + competitor analysis', 'Full identity overhaul', 'Digital + print asset library', 'Signage / environmental design', '3-month consistency support'],
+        ptFeatures: ['Auditoria da marca + análise de concorrência', 'Renovação completa da identidade', 'Biblioteca digital + impressão', 'Sinalética / design ambiental', '3 meses de acompanhamento'],
+      },
+    ],
+  },
+];
+
+function pricingTablesHtml(lang) {
+  const labels =
+    lang === 'pt'
+      ? { plan: 'Plano', usd: 'USD', aoa: 'AOA (ref.)', best: 'Ideal para', includes: 'Inclui' }
+      : { plan: 'Plan', usd: 'USD', aoa: 'AOA (ref.)', best: 'Best for', includes: 'Includes' };
+
+  return PRICING_SECTIONS.map((section) => {
+    const rows = section.plans
+      .map((plan) => {
+        const note = lang === 'pt' ? plan.ptNote : plan.enNote;
+        const features = lang === 'pt' ? plan.ptFeatures : plan.enFeatures;
+        return `<tr>
+          <td><strong>${escapeHtml(plan.name)}</strong></td>
+          <td>${formatUsd(plan.usd)}</td>
+          <td>${formatKz(plan.usd)}</td>
+          <td>${escapeHtml(note)}</td>
+          <td><ul>${features.map((f) => `<li>${escapeHtml(f)}</li>`).join('')}</ul></td>
+        </tr>`;
+      })
+      .join('\n');
+
+    return `<section>
+      <h2>${escapeHtml(lang === 'pt' ? section.pt : section.en)}</h2>
+      <table>
+        <thead><tr><th>${labels.plan}</th><th>${labels.usd}</th><th>${labels.aoa}</th><th>${labels.best}</th><th>${labels.includes}</th></tr></thead>
+        <tbody>${rows}</tbody>
+      </table>
+    </section>`;
+  }).join('\n');
+}
+
+const CASE_STUDIES = [
+  {
+    id: '01',
+    title: 'Veloria',
+    en: {
+      challenge:
+        'A seafront seafood destination in Luanda needed a digital presence that carried the same atmosphere as the room: Atlantic produce, warm light, and a view over the bay.',
+      approach:
+        'We built a cinematic bilingual web experience around full-bleed food photography, a clear menu hierarchy, WhatsApp reservations, and a mobile-first layout that stays fast on Angolan networks.',
+      outcome:
+        'Veloria now has a focused discovery path for guests searching for seafood restaurants in Luanda, with reservations and location details one tap from the homepage.',
+    },
+    pt: {
+      challenge:
+        'Um destino gastronómico de frutos do mar na marginal de Luanda precisava de uma presença digital com a mesma atmosfera do espaço: produto atlântico, luz quente e vista sobre a baía.',
+      approach:
+        'Criámos uma experiência web bilingue e cinematográfica com fotografia gastronómica em ecrã inteiro, hierarquia de menu clara, reservas por WhatsApp e um layout mobile-first rápido nas redes angolanas.',
+      outcome:
+        'A Veloria passou a ter um percurso de descoberta focado em quem procura restaurantes de marisco em Luanda, com reservas e localização a um toque da página inicial.',
+    },
+  },
+  {
+    id: '18',
+    title: 'Pamosi Viva Surdo v2',
+    en: {
+      challenge:
+        'Angolan Sign Language (LGA) learning material is scarce and often static. The platform needed to make handshape, movement, and context understandable without a teacher in the room.',
+      approach:
+        'We designed an interactive WebGL learning environment with 3D hand demonstrations, step-by-step lessons, and a bilingual interface that works on low-end phones as well as desktop.',
+      outcome:
+        'The result is a memorable, self-paced LGA learning tool that gives schools and families a practical way to practise signs together.',
+    },
+    pt: {
+      challenge:
+        'O material de aprendizagem da Língua Gestual Angolana (LGA) é escasso e muitas vezes estático. A plataforma tinha de tornar a configuração das mãos, o movimento e o contexto compreensíveis sem um professor presente.',
+      approach:
+        'Desenhámos um ambiente de aprendizagem interativo em WebGL com demonstrações 3D das mãos, lições passo a passo e uma interface bilingue que funciona tanto em telemóveis modestos como em desktop.',
+      outcome:
+        'O resultado é uma ferramenta de aprendizagem de LGA memorável e ao ritmo de cada pessoa, que dá a escolas e famílias uma forma prática de praticar gestos em conjunto.',
+    },
+  },
+  {
+    id: '25',
+    title: 'Iman Gadzhi: Scaling Systems',
+    en: {
+      challenge:
+        'A long-form business interview had to hold attention in a short-form feed without losing the credibility of the original conversation.',
+      approach:
+        'We edited around a clear narrative spine, used kinetic typography to anchor key claims, and shaped sound design and pacing for vertical viewing.',
+      outcome:
+        'The edit became a flagship motion piece in the studio portfolio and a repeatable template for high-retention creator content.',
+    },
+    pt: {
+      challenge:
+        'Uma entrevista de negócios de formato longo tinha de prender a atenção num feed de short-form sem perder a credibilidade da conversa original.',
+      approach:
+        'Editámos em torno de uma espinha narrativa clara, usámos tipografia cinética para ancorar as ideias principais e ajustámos sound design e ritmo para visualização vertical.',
+      outcome:
+        'A edição tornou-se uma peça de movimento de referência no portfólio do estúdio e um modelo repetível para conteúdo de criadores com alta retenção.',
+    },
+  },
+  {
+    id: '23',
+    title: 'Ingenium 2.0',
+    en: {
+      challenge:
+        'Mechatronics is dense, technical, and hard to teach with text alone. The client needed a bilingual learning product that students could use without a specialist beside them.',
+      approach:
+        'We structured the curriculum into visual modules, built a Portuguese/English interface, and paired each concept with diagrams, short explanations, and progress cues.',
+      outcome:
+        'Ingenium 2.0 gives students a clearer path through technical material and gives the teaching team a reusable digital backbone for new modules.',
+    },
+    pt: {
+      challenge:
+        'A mecatrónica é densa, técnica e difícil de ensinar apenas com texto. O cliente precisava de um produto de aprendizagem bilingue que os estudantes pudessem usar sem um especialista ao lado.',
+      approach:
+        'Estruturámos o currículo em módulos visuais, construímos uma interface português/inglês e associámos cada conceito a diagramas, explicações curtas e indicadores de progresso.',
+      outcome:
+        'O Ingenium 2.0 dá aos estudantes um percurso mais claro pelo material técnico e à equipa docente uma base digital reutilizável para novos módulos.',
+    },
+  },
+];
+
+function caseStudiesHtml(lang) {
+  const labels =
+    lang === 'pt'
+      ? { challenge: 'Desafio', approach: 'Abordagem', outcome: 'Resultado' }
+      : { challenge: 'Challenge', approach: 'Approach', outcome: 'Outcome' };
+
+  return CASE_STUDIES.map((study) => {
+    const copy = lang === 'pt' ? study.pt : study.en;
+    return `<article>
+      <h3>${escapeHtml(study.title)}</h3>
+      <p><strong>${labels.challenge}:</strong> ${escapeHtml(copy.challenge)}</p>
+      <p><strong>${labels.approach}:</strong> ${escapeHtml(copy.approach)}</p>
+      <p><strong>${labels.outcome}:</strong> ${escapeHtml(copy.outcome)}</p>
+    </article>`;
+  }).join('\n');
+}
+
 function loadProjectsSummary() {
   try {
     const src = fs.readFileSync(PROJECTS_TS_PATH, 'utf8');
@@ -64,8 +363,8 @@ function replaceCanonicalAndHreflang(html, canonicalUrl, enUrl, ptUrl) {
     `<link rel="alternate" hreflang="en" href="${enUrl}" />`
   );
   out = out.replace(
-    /<link\s+rel="alternate"\s+hreflang="pt"\s+href="[^"]*"\s*\/?>/i,
-    `<link rel="alternate" hreflang="pt" href="${ptUrl}" />`
+    /<link\s+rel="alternate"\s+hreflang="(?:pt-AO|pt)"\s+href="[^"]*"\s*\/?>/i,
+    `<link rel="alternate" hreflang="pt-AO" href="${ptUrl}" />`
   );
   out = out.replace(
     /<link\s+rel="alternate"\s+hreflang="x-default"\s+href="[^"]*"\s*\/?>/i,
@@ -175,15 +474,15 @@ function main() {
       enPath: '/',
       ptPath: '/pt',
       outFile: path.join(DIST_DIR, 'index.html'),
-      title: 'Razlo Digital Studio — AI SEO, Web Development & Video Production',
+      title: 'Web Development & SEO Agency in Luanda, Angola | Razlo Digital Studio',
       description:
-        'Razlo Digital Studio is a bilingual creative technology studio in Luanda, Angola specializing in web development, brand identity, AI SEO, AI media, and cinematic video production.',
+        'Razlo Digital Studio is a web development and SEO agency in Luanda, Angola. We build fast bilingual websites, brand identities and cinematic video for growing companies.',
       jsonLd: {
         '@context': 'https://schema.org',
         '@type': 'WebPage',
         '@id': `${BASE_ORIGIN}/#webpage`,
         url: `${BASE_ORIGIN}/`,
-        name: 'Razlo Digital Studio — AI SEO, Web Development & Video Production',
+        name: 'Web Development & SEO Agency in Luanda, Angola | Razlo Digital Studio',
         isPartOf: { '@id': `${BASE_ORIGIN}/#website` },
         about: { '@id': `${BASE_ORIGIN}/#organization` },
         inLanguage: 'en',
@@ -191,9 +490,9 @@ function main() {
       bodyHtml: shellWrap(
         'en',
         `
-        <p>Based in Luanda, Angola</p>
-        <h1>Digital experiences that move people.</h1>
-        <p>Websites, brands, AI SEO, WebGL interactive applications, and films made to move people — crafted by Razlo Digital Studio in English and Portuguese.</p>
+        <p>Web development in Luanda, Angola</p>
+        <h1>Websites &amp; SEO in Angola that move people.</h1>
+        <p>Razlo Digital Studio is a digital agency in Luanda for web development, SEO, brands, WebGL applications and films — built in English and Portuguese.</p>
         <section>
           <h2>Our Values — Craft, Care &amp; Connection</h2>
           <p>We approach every project with clarity — honest and open. We obsess over craft in every detail, build with care for the humans behind the screen, and foster connection across every touchpoint.</p>
@@ -223,25 +522,25 @@ function main() {
       enPath: '/',
       ptPath: '/pt',
       outFile: path.join(DIST_DIR, 'pt', 'index.html'),
-      title: 'Razlo Digital Studio — Agência Digital, Criação de Sites & Vídeo | Luanda',
+      title: 'Criação de Sites em Luanda | Agência Digital & SEO Angola | Razlo',
       description:
-        'A Razlo Digital Studio é uma agência digital em Luanda, Angola, especializada em criação de sites, AI SEO, identidade visual e produção cinematográfica.',
+        'A Razlo Digital Studio é uma agência digital em Luanda especializada em criação de sites, desenvolvimento web e SEO em Angola. Sites rápidos, marcas fortes e vídeo cinematográfico.',
       jsonLd: {
         '@context': 'https://schema.org',
         '@type': 'WebPage',
         '@id': `${BASE_ORIGIN}/pt#webpage`,
         url: `${BASE_ORIGIN}/pt`,
-        name: 'Razlo Digital Studio — Agência Digital, Criação de Sites & Vídeo | Luanda',
+        name: 'Criação de Sites em Luanda | Agência Digital & SEO Angola | Razlo',
         isPartOf: { '@id': `${BASE_ORIGIN}/#website` },
         about: { '@id': `${BASE_ORIGIN}/#organization` },
-        inLanguage: 'pt',
+        inLanguage: 'pt-AO',
       },
       bodyHtml: shellWrap(
         'pt',
         `
-        <p>Com sede em Luanda, Angola · Agência Digital</p>
-        <h1>Experiências digitais que movem pessoas.</h1>
-        <p>Agência digital em Luanda dedicada à criação de sites, marcas, AI SEO, aplicações WebGL interativas e filmes feitos para mover pessoas em português e inglês.</p>
+        <p>Agência digital em Luanda, Angola</p>
+        <h1>Criação de sites em Luanda que movem pessoas.</h1>
+        <p>Desenvolvimento web e SEO em Angola, marcas, aplicações WebGL interativas e filmes — criados pela Razlo Digital Studio em português e inglês.</p>
         <section>
           <h2>Nossos Valores — Rigor, Cuidado e Conexão</h2>
           <p>Abordamos cada projeto com clareza — honesta e transparente. Cuidamos do rigor em cada detalhe, criamos com cuidado pelas pessoas por trás do ecrã e geramos conexão em cada ponto de contacto.</p>
@@ -304,7 +603,14 @@ function main() {
         `
         <h1>Real projects, real impact.</h1>
         <p>Websites, interactive WebGL web apps, commercial video edits, and brand design crafted by Razlo Digital Studio in Luanda, Angola.</p>
-        ${worksListEnHtml}
+        <section>
+          <h2>Case studies</h2>
+          ${caseStudiesHtml('en')}
+        </section>
+        <section>
+          <h2>All projects</h2>
+          ${worksListEnHtml}
+        </section>
       `
       ),
     },
@@ -323,7 +629,7 @@ function main() {
         url: `${BASE_ORIGIN}/pt/works`,
         name: 'Nosso Trabalho — Portfólio da Agência Digital Razlo',
         isPartOf: { '@id': `${BASE_ORIGIN}/#website` },
-        inLanguage: 'pt',
+        inLanguage: 'pt-AO',
         mainEntity: {
           '@type': 'ItemList',
           numberOfItems: projects.length,
@@ -347,7 +653,14 @@ function main() {
         `
         <h1>Projetos reais, impacto real.</h1>
         <p>Portfólio da nossa agência digital em Luanda: criação de sites, aplicações interativas WebGL, produção de vídeo e design de marca em Angola.</p>
-        ${worksListPtHtml}
+        <section>
+          <h2>Estudos de caso</h2>
+          ${caseStudiesHtml('pt')}
+        </section>
+        <section>
+          <h2>Todos os projetos</h2>
+          ${worksListPtHtml}
+        </section>
       `
       ),
     },
@@ -392,7 +705,36 @@ function main() {
         'en',
         `
         <h1>Simple, transparent pricing.</h1>
-        <p>Web Development from $50 to $750, AI Media &amp; AI SEO from $50 to $700, Video Production from $50 to $875, Graphic Design from $50 to $175, plus Equity Partnerships.</p>
+        <p>Clear starting prices for web development, AI media and AI SEO, video production, and brand identity. Choose a plan, then shape the scope around your goals — no hidden fees.</p>
+        <p>Reference exchange rate: 1 USD = 950 Kz. AOA invoices use the National Bank of Angola rate on the invoice date.</p>
+        ${pricingTablesHtml('en')}
+        <section>
+          <h2>What every engagement includes</h2>
+          <ul>
+            <li>A written scope, timeline, and fixed price before work begins.</li>
+            <li>Mobile-first delivery and performance checks on real devices.</li>
+            <li>Bilingual English/Portuguese copy support where relevant.</li>
+            <li>Launch handover with files, access, and a short training session.</li>
+          </ul>
+        </section>
+        <section>
+          <h2>How to choose a plan</h2>
+          <ol>
+            <li>Start with the outcome: a landing page, a booked service, a product launch, or a full brand system.</li>
+            <li>Pick the closest plan, then tell us what is missing.</li>
+            <li>We confirm scope and price in writing before the first invoice.</li>
+          </ol>
+        </section>
+        <section>
+          <h2>Pricing questions</h2>
+          <h3>Are prices in USD or AOA?</h3>
+          <p>Plans are quoted in USD and shown in AOA at a reference rate. The final AOA amount follows the National Bank of Angola rate on the invoice date.</p>
+          <h3>Do you work with clients outside Luanda?</h3>
+          <p>Yes. The studio is based in Luanda and works with clients across Angola and internationally in English and Portuguese.</p>
+          <h3>Can I start small and upgrade later?</h3>
+          <p>Yes. Many clients start with a Starter or Essential build and add pages, SEO, media, or a booking system as the business grows.</p>
+        </section>
+        <p><a href="/contact">Start a project</a> or <a href="/works">see the work</a>.</p>
       `
       ),
     },
@@ -411,7 +753,7 @@ function main() {
         url: `${BASE_ORIGIN}/pt/pricing`,
         name: 'Preços — Razlo Digital Studio',
         isPartOf: { '@id': `${BASE_ORIGIN}/#website` },
-        inLanguage: 'pt',
+        inLanguage: 'pt-AO',
         mainEntity: {
           '@type': 'OfferCatalog',
           name: 'Planos de Criação de Sites e Média — Razlo Digital Studio (USD / AOA)',
@@ -437,7 +779,36 @@ function main() {
         'pt',
         `
         <h1>Preços simples e transparentes.</h1>
-        <p>Planos transparentes em USD e AOA na nossa agência digital em Luanda: criação de sites de $50 a $750, Média IA &amp; AI SEO de $50 a $700, Produção de Vídeo de $50 a $875, Design Gráfico de $50 a $175 e Parcerias por Participação.</p>
+        <p>Preços de partida claros para criação de sites, média com IA e AI SEO, produção de vídeo e identidade visual. Escolha um plano e ajustamos o âmbito aos seus objetivos — sem custos ocultos.</p>
+        <p>Câmbio de referência: 1 USD = 950 Kz. As faturas em AOA usam o câmbio do Banco Nacional de Angola na data da fatura.</p>
+        ${pricingTablesHtml('pt')}
+        <section>
+          <h2>O que todos os projetos incluem</h2>
+          <ul>
+            <li>Âmbito, prazos e preço fixo por escrito antes do início.</li>
+            <li>Entrega mobile-first e testes de desempenho em dispositivos reais.</li>
+            <li>Apoio de copy bilingue português/inglês quando relevante.</li>
+            <li>Entrega final com ficheiros, acessos e uma breve formação.</li>
+          </ul>
+        </section>
+        <section>
+          <h2>Como escolher um plano</h2>
+          <ol>
+            <li>Comece pelo resultado: uma landing page, reservas, um lançamento de produto ou um sistema de marca completo.</li>
+            <li>Escolha o plano mais próximo e diga-nos o que falta.</li>
+            <li>Confirmamos âmbito e preço por escrito antes da primeira fatura.</li>
+          </ol>
+        </section>
+        <section>
+          <h2>Perguntas sobre preços</h2>
+          <h3>Os preços são em USD ou AOA?</h3>
+          <p>Os planos são cotados em USD e apresentados em AOA a um câmbio de referência. O valor final em AOA segue o câmbio do Banco Nacional de Angola na data da fatura.</p>
+          <h3>Trabalham com clientes fora de Luanda?</h3>
+          <p>Sim. O estúdio está em Luanda e trabalha com clientes em Angola e no estrangeiro, em português e inglês.</p>
+          <h3>Posso começar pequeno e evoluir depois?</h3>
+          <p>Sim. Muitos clientes começam com um site Starter ou Essential e acrescentam páginas, SEO, média ou reservas à medida que o negócio cresce.</p>
+        </section>
+        <p><a href="/pt/contact">Iniciar um projeto</a> ou <a href="/pt/works">ver os trabalhos</a>.</p>
       `
       ),
     },
@@ -471,8 +842,40 @@ function main() {
         `
         <h1>A studio built for presence.</h1>
         <p>Independent web engineering, visual identity, cinema, and AI direction crafted under one roof in Luanda, Angola by Rafael Bulezi.</p>
-        <h2>Four Disciplines &amp; Studio Philosophy</h2>
-        <p>Web Systems, Brand Identity, Cinema &amp; Motion, and AI Direction — built on Clarity before ornament, Built for everyday hands, Tools follow direction, and Craft with purpose.</p>
+        <section>
+          <h2>Who we are</h2>
+          <p>Razlo Digital Studio is an independent creative technology studio founded in 2024 by Creative Director Rafael Bulezi. We work in English and Portuguese with founders, cultural projects, and growing brands that need a clear, confident presence online.</p>
+        </section>
+        <section>
+          <h2>Four disciplines, one studio</h2>
+          <h3>Web systems</h3>
+          <p>Bespoke websites and WebGL applications built for speed, clarity, and real business outcomes — from landing pages to interactive 3D learning tools.</p>
+          <h3>Brand identity</h3>
+          <p>Logo systems, typography, colour, and guidelines that give a business a consistent visual language across digital and print.</p>
+          <h3>Cinema &amp; motion</h3>
+          <p>Commercial edits, brand films, and motion graphics with a strong narrative spine, considered sound design, and platform-native pacing.</p>
+          <h3>AI direction</h3>
+          <p>AI media, AI SEO, and generative production used with intent — to extend a brand's output without diluting its point of view.</p>
+        </section>
+        <section>
+          <h2>How we work</h2>
+          <ol>
+            <li>Discovery — understand the business, audience, and competitive context.</li>
+            <li>Direction — agree the visual and technical approach before production.</li>
+            <li>Build — work in weekly increments with visible progress.</li>
+            <li>Review — test on real devices, refine copy, and tune performance.</li>
+            <li>Launch — deploy, verify SEO, and hand over files and access.</li>
+          </ol>
+        </section>
+        <section>
+          <h2>Studio philosophy</h2>
+          <p>Clarity before ornament. Built for everyday hands. Tools follow direction. Craft with purpose. We care about the details that make a site feel inevitable rather than decorated.</p>
+        </section>
+        <section>
+          <h2>Based in Luanda, working worldwide</h2>
+          <p>The studio is based in Luanda, Angola, and collaborates with clients across Africa and internationally. Projects run in English and Portuguese.</p>
+        </section>
+        <p><a href="/contact">Start a project</a> or <a href="/works">see the work</a>.</p>
       `
       ),
     },
@@ -492,7 +895,7 @@ function main() {
         name: 'Sobre a Razlo Digital Studio',
         isPartOf: { '@id': `${BASE_ORIGIN}/#website` },
         mainEntity: { '@id': `${BASE_ORIGIN}/#organization` },
-        inLanguage: 'pt',
+        inLanguage: 'pt-AO',
         breadcrumb: {
           '@type': 'BreadcrumbList',
           itemListElement: [
@@ -506,8 +909,40 @@ function main() {
         `
         <h1>Um estúdio criado para presença.</h1>
         <p>Agência digital e estúdio em Luanda dedicado à criação de sites, engenharia web, identidade visual, cinema e direção de IA sob o mesmo teto por Rafael Bulezi.</p>
-        <h2>Quatro Disciplinas &amp; Filosofia do Estúdio</h2>
-        <p>Sistemas Web (criação de sites e plataformas WebGL), Identidade Visual, Cinema &amp; Motion e Direção de IA — guiados por Clareza antes do ornamento, Feito para mãos reais, Ferramentas seguem direção e Rigor com propósito.</p>
+        <section>
+          <h2>Quem somos</h2>
+          <p>A Razlo Digital Studio é um estúdio independente de tecnologia criativa fundado em 2024 pelo diretor criativo Rafael Bulezi. Trabalhamos em português e inglês com fundadores, projetos culturais e marcas em crescimento que precisam de uma presença online clara e confiante.</p>
+        </section>
+        <section>
+          <h2>Quatro disciplinas, um estúdio</h2>
+          <h3>Sistemas web</h3>
+          <p>Websites à medida e aplicações WebGL construídas para velocidade, clareza e resultados reais — de landing pages a ferramentas de aprendizagem 3D interativas.</p>
+          <h3>Identidade visual</h3>
+          <p>Sistemas de logótipo, tipografia, cor e manuais que dão ao negócio uma linguagem visual consistente no digital e na impressão.</p>
+          <h3>Cinema e movimento</h3>
+          <p>Edições comerciais, filmes de marca e motion graphics com narrativa forte, sound design cuidado e ritmo adaptado a cada plataforma.</p>
+          <h3>Direção de IA</h3>
+          <p>Média com IA, AI SEO e produção generativa usados com intenção — para ampliar a produção da marca sem diluir o seu ponto de vista.</p>
+        </section>
+        <section>
+          <h2>Como trabalhamos</h2>
+          <ol>
+            <li>Descoberta — compreender o negócio, o público e o contexto competitivo.</li>
+            <li>Direção — definir a abordagem visual e técnica antes da produção.</li>
+            <li>Construção — trabalhar em ciclos semanais com progresso visível.</li>
+            <li>Revisão — testar em dispositivos reais, afinar copy e desempenho.</li>
+            <li>Lançamento — publicar, verificar SEO e entregar ficheiros e acessos.</li>
+          </ol>
+        </section>
+        <section>
+          <h2>Filosofia do estúdio</h2>
+          <p>Clareza antes do ornamento. Feito para mãos reais. Ferramentas seguem a direção. Rigor com propósito. Cuidamos dos detalhes que fazem um site parecer inevitável em vez de decorado.</p>
+        </section>
+        <section>
+          <h2>Com base em Luanda, a trabalhar em todo o mundo</h2>
+          <p>O estúdio está em Luanda, Angola, e colabora com clientes em toda a África e internacionalmente. Os projetos decorrem em português e inglês.</p>
+        </section>
+        <p><a href="/pt/contact">Iniciar um projeto</a> ou <a href="/pt/works">ver os trabalhos</a>.</p>
       `
       ),
     },
@@ -540,7 +975,39 @@ function main() {
         'en',
         `
         <h1>Let's start something real.</h1>
-        <p>Reach Razlo Digital Studio in Luanda, Angola at contact@razlo.digital or via WhatsApp ${PHONE_DISPLAY} (Mon–Sat, 9AM–6PM).</p>
+        <p>Tell us what you are building. We reply to every serious inquiry within one business day, in English or Portuguese.</p>
+        <section>
+          <h2>What we can help with</h2>
+          <ul>
+            <li>Website design and development, including WebGL and interactive 3D.</li>
+            <li>AI SEO, technical SEO, and multilingual site structure.</li>
+            <li>Brand identity, logo systems, and design guidelines.</li>
+            <li>Video production, commercial edits, and motion graphics.</li>
+            <li>AI media, short-form content, and campaign production.</li>
+          </ul>
+        </section>
+        <section>
+          <h2>How an inquiry works</h2>
+          <ol>
+            <li>Send the brief through the form, email, or WhatsApp.</li>
+            <li>We reply within one business day with questions or a call invitation.</li>
+            <li>We agree the outcome, scope, timeline, and budget range.</li>
+            <li>You receive a written proposal with a fixed price before work begins.</li>
+          </ol>
+        </section>
+        <section>
+          <h2>Contact details</h2>
+          <p>Email: <a href="mailto:contact@razlo.digital">contact@razlo.digital</a><br />
+          WhatsApp: <a href="https://wa.me/244974446093">${PHONE_DISPLAY}</a><br />
+          Studio: Luanda, Angola<br />
+          Hours: Monday–Saturday, 9AM–6PM (WAT)</p>
+          <p>Languages: English and Portuguese.</p>
+        </section>
+        <section>
+          <h2>Before you write</h2>
+          <p>It helps to include your goal, your timeline, a budget range, and any links or references you like. If you are not sure yet, send what you have — we will help shape the rest.</p>
+        </section>
+        <p><a href="/pricing">See starting prices</a> or <a href="/works">browse the portfolio</a>.</p>
       `
       ),
     },
@@ -560,7 +1027,7 @@ function main() {
         name: 'Contacto — Razlo Digital Studio',
         isPartOf: { '@id': `${BASE_ORIGIN}/#website` },
         mainEntity: { '@id': `${BASE_ORIGIN}/#organization` },
-        inLanguage: 'pt',
+        inLanguage: 'pt-AO',
         breadcrumb: {
           '@type': 'BreadcrumbList',
           itemListElement: [
@@ -573,7 +1040,39 @@ function main() {
         'pt',
         `
         <h1>Vamos começar algo real.</h1>
-        <p>Fale com a nossa agência digital em Luanda, Angola, pelo e-mail contact@razlo.digital ou WhatsApp ${PHONE_DISPLAY} (Seg–Sáb, 9h–18h) para projetos de criação de sites, AI SEO, vídeo e identidade visual.</p>
+        <p>Conte-nos o que está a construir. Respondemos a todos os pedidos sérios em um dia útil, em português ou inglês.</p>
+        <section>
+          <h2>Em que podemos ajudar</h2>
+          <ul>
+            <li>Design e desenvolvimento de websites, incluindo WebGL e 3D interativo.</li>
+            <li>AI SEO, SEO técnico e estrutura de sites multilingue.</li>
+            <li>Identidade visual, sistemas de logótipo e manuais de marca.</li>
+            <li>Produção de vídeo, edições comerciais e motion graphics.</li>
+            <li>Média com IA, conteúdo short-form e produção de campanhas.</li>
+          </ul>
+        </section>
+        <section>
+          <h2>Como funciona um pedido</h2>
+          <ol>
+            <li>Envie o briefing pelo formulário, e-mail ou WhatsApp.</li>
+            <li>Respondemos em um dia útil com perguntas ou convite para uma chamada.</li>
+            <li>Acordamos o resultado, âmbito, prazos e intervalo de orçamento.</li>
+            <li>Recebe uma proposta escrita com preço fixo antes do início.</li>
+          </ol>
+        </section>
+        <section>
+          <h2>Contactos</h2>
+          <p>E-mail: <a href="mailto:contact@razlo.digital">contact@razlo.digital</a><br />
+          WhatsApp: <a href="https://wa.me/244974446093">${PHONE_DISPLAY}</a><br />
+          Estúdio: Luanda, Angola<br />
+          Horário: segunda–sábado, 9h–18h (WAT)</p>
+          <p>Idiomas: português e inglês.</p>
+        </section>
+        <section>
+          <h2>Antes de escrever</h2>
+          <p>Ajuda incluir o objetivo, o prazo, um intervalo de orçamento e ligações ou referências de que gosta. Se ainda não tem tudo definido, envie o que tiver — ajudamos a completar o resto.</p>
+        </section>
+        <p><a href="/pt/pricing">Ver preços de partida</a> ou <a href="/pt/works">explorar o portfólio</a>.</p>
       `
       ),
     },
@@ -617,7 +1116,7 @@ function main() {
         url: `${BASE_ORIGIN}/pt/privacy`,
         name: 'Política de Privacidade — Razlo Digital Studio',
         isPartOf: { '@id': `${BASE_ORIGIN}/#website` },
-        inLanguage: 'pt',
+        inLanguage: 'pt-AO',
       },
       bodyHtml: shellWrap(
         'pt',
@@ -667,7 +1166,7 @@ function main() {
         url: `${BASE_ORIGIN}/pt/terms`,
         name: 'Termos de Serviço — Razlo Digital Studio',
         isPartOf: { '@id': `${BASE_ORIGIN}/#website` },
-        inLanguage: 'pt',
+        inLanguage: 'pt-AO',
       },
       bodyHtml: shellWrap(
         'pt',
@@ -686,11 +1185,12 @@ function main() {
     const isPt = cfg.lang === 'pt';
 
     let pageHtml = template;
-    pageHtml = pageHtml.replace(/<html\s+lang="[^"]*"/i, `<html lang="${cfg.lang}"`);
+    const htmlLang = isPt ? 'pt-AO' : 'en';
+    pageHtml = pageHtml.replace(/<html\s+lang="[^"]*"/i, `<html lang="${htmlLang}"`);
     pageHtml = pageHtml.replace(/<title>[\s\S]*?<\/title>/i, `<title>${escapeHtml(cfg.title)}</title>`);
     pageHtml = replaceMetaTag(pageHtml, 'name', 'description', cfg.description);
-    pageHtml = replaceMetaTag(pageHtml, 'property', 'og:locale', isPt ? 'pt_PT' : 'en_US');
-    pageHtml = replaceMetaTag(pageHtml, 'property', 'og:locale:alternate', isPt ? 'en_US' : 'pt_PT');
+    pageHtml = replaceMetaTag(pageHtml, 'property', 'og:locale', isPt ? 'pt_AO' : 'en_US');
+    pageHtml = replaceMetaTag(pageHtml, 'property', 'og:locale:alternate', isPt ? 'en_US' : 'pt_AO');
     pageHtml = replaceMetaTag(pageHtml, 'property', 'og:url', canonicalUrl);
     pageHtml = replaceMetaTag(pageHtml, 'property', 'og:title', cfg.title);
     pageHtml = replaceMetaTag(pageHtml, 'property', 'og:description', cfg.description);

@@ -161,9 +161,9 @@
   background: transparent;
   color: var(--ma-ink-secondary);
   font-family: var(--font-sans);
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 600;
-  letter-spacing: 0.14em;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
   white-space: nowrap;
   cursor: pointer;
@@ -208,7 +208,7 @@
 }
 
 .ma-filter-tab__count {
-  font-size: 8.5px;
+  font-size: 12px;
   font-weight: 700;
   opacity: 0.52;
   font-variant-numeric: tabular-nums;
@@ -561,10 +561,10 @@
   border-radius: 999px;
   background: rgba(14, 11, 9, 0.58);
   border: 1px solid rgba(255, 255, 255, 0.24);
-  font-size: 8.5px;
+  font-size: 12px;
   font-weight: 700;
   line-height: 1;
-  letter-spacing: 0.2em;
+  letter-spacing: 0.14em;
   padding-left: calc(9px + 0.1em);
   text-transform: uppercase;
   color: #fff8f0;
@@ -690,8 +690,8 @@
   .ma-filter-tab {
     min-height: 44px;
     padding: 0 11px;
-    font-size: 9px;
-    letter-spacing: 0.1em;
+    font-size: 12px;
+    letter-spacing: 0.08em;
   }
 }
 

@@ -44,19 +44,23 @@ export function useDocumentMeta(title: string, description: string, canonicalPat
       new URLSearchParams(window.location.search).get('lang') === 'pt';
     const canonicalUrl = isPtUrl ? ptUrl : enUrl;
 
-    document.documentElement.lang = lang;
+    document.documentElement.lang = lang === 'pt' ? 'pt-AO' : 'en';
     document.title = title;
 
     upsertMeta('name', 'description', description);
     upsertLink('canonical', canonicalUrl);
     upsertLink('alternate', enUrl, 'en');
-    upsertLink('alternate', ptUrl, 'pt');
+    document
+      .querySelectorAll('link[rel="alternate"][hreflang="pt"]')
+      .forEach((el) => el.remove());
+    upsertLink('alternate', ptUrl, 'pt-AO');
     upsertLink('alternate', enUrl, 'x-default');
 
     upsertMeta('property', 'og:url', canonicalUrl);
     upsertMeta('property', 'og:title', title);
     upsertMeta('property', 'og:description', description);
-    upsertMeta('property', 'og:locale', lang === 'pt' ? 'pt_PT' : 'en_US');
+    upsertMeta('property', 'og:locale', lang === 'pt' ? 'pt_AO' : 'en_US');
+    upsertMeta('property', 'og:locale:alternate', lang === 'pt' ? 'en_US' : 'pt_AO');
 
     upsertMeta('name', 'twitter:url', canonicalUrl);
     upsertMeta('name', 'twitter:title', title);

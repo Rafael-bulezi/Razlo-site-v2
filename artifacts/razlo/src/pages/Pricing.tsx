@@ -188,13 +188,22 @@ const PRICING_DATA: Record<PricingCategory, PricingPlan[]> = {
 
 const CATEGORIES = Object.keys(PRICING_DATA) as PricingCategory[];
 
+function formatKwanza(amount: number) {
+  const grouped = new Intl.NumberFormat('pt-AO', {
+    maximumFractionDigits: 0,
+  })
+    .format(Math.round(amount))
+    .replace(/(\d)\s+(?=\d)/g, '$1.');
+  return `${grouped} Kz`;
+}
+
 function formatPrice(priceUSD: number, currency: Currency) {
-  const amount = currency === 'USD' ? priceUSD : priceUSD * EXCHANGE_RATE;
+  if (currency === 'AOA') return formatKwanza(priceUSD * EXCHANGE_RATE);
   return new Intl.NumberFormat('en-US', {
     style: 'currency',
-    currency,
+    currency: 'USD',
     maximumFractionDigits: 0,
-  }).format(amount);
+  }).format(priceUSD);
 }
 
 export default function Pricing() {
@@ -311,6 +320,13 @@ export default function Pricing() {
             <span className="pr-cur-tag">{t('currency', 'moeda')}</span>
           </div>
         </div>
+
+        <p className="pr-rate-note">
+          {t(
+            'AOA prices use a reference rate of 950 Kz per USD.',
+            'Os preços em AOA usam um câmbio de referência de 950 Kz por USD.'
+          )}
+        </p>
 
         {/* ============ 4-COLUMN TIER GRID OR PARTNERSHIP ============ */}
         <AnimatePresence mode="wait">

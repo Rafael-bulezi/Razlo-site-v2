@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>404 — Page Not Found | Razlo Digital Studio</title>
+    <style>
+      :root {
+        color-scheme: light;
+        --cream: #faf0e6;
+        --ink: #161210;
+        --muted: #5c534c;
+        --copper: #b15d2e;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        display: grid;
+        place-items: center;
+        padding: 32px 20px;
+        background:
+          radial-gradient(70% 55% at 82% 12%, rgba(237, 195, 166, 0.45) 0%, transparent 62%),
+          radial-gradient(60% 50% at 8% 92%, rgba(214, 148, 104, 0.28) 0%, transparent 60%),
+          var(--cream);
+        color: var(--ink);
+        font-family: "Space Grotesk", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+      }
+      main {
+        width: min(720px, 100%);
+        text-align: center;
+      }
+      .eyebrow {
+        display: inline-flex;
+        align-items: center;
+        gap: 9px;
+        margin: 0 0 22px;
+        font-size: 12px;
+        font-weight: 600;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+        color: var(--copper);
+      }
+      .eyebrow::before {
+        content: "";
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: var(--copper);
+      }
+      .code {
+        margin: 0;
+        font-family: Georgia, "Times New Roman", serif;
+        font-size: clamp(6rem, 22vw, 12rem);
+        font-weight: 500;
+        line-height: 0.82;
+        letter-spacing: -0.06em;
+        color: rgba(177, 93, 46, 0.2);
+      }
+      h1 {
+        margin: -0.18em 0 16px;
+        font-family: Georgia, "Times New Roman", serif;
+        font-size: clamp(1.9rem, 5vw, 3.1rem);
+        font-weight: 500;
+        line-height: 1.05;
+        letter-spacing: -0.02em;
+      }
+      h1 em { font-style: italic; color: var(--copper); }
+      p {
+        max-width: 46ch;
+        margin: 0 auto 12px;
+        font-size: 15px;
+        line-height: 1.7;
+        color: var(--muted);
+      }
+      p.pt { font-size: 14px; }
+      .actions {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 10px;
+        margin: 28px 0 0;
+      }
+      a {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 48px;
+        padding: 0 22px;
+        border-radius: 999px;
+        border: 1px solid rgba(177, 93, 46, 0.45);
+        color: var(--copper);
+        font-size: 13px;
+        font-weight: 600;
+        text-decoration: none;
+        transition: background-color 160ms ease, color 160ms ease, transform 160ms ease;
+      }
+      a.primary {
+        background: var(--copper);
+        border-color: var(--copper);
+        color: #fff;
+      }
+      a:hover { transform: translateY(-1px); background: #fff; color: var(--ink); }
+      a.primary:hover { background: #8f3f16; border-color: #8f3f16; color: #fff; }
+      .home-pt { display: none; }
+      html[data-lang="pt"] .home-en { display: none; }
+      html[data-lang="pt"] .home-pt { display: inline-flex; }
+      footer {
+        margin: 34px 0 0;
+        font-size: 12px;
+        color: rgba(92, 83, 76, 0.8);
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <p class="eyebrow">Razlo Digital Studio · Luanda</p>
+      <p class="code" aria-hidden="true">404</p>
+      <h1>This page went <em>missing.</em></h1>
+      <p>The page may have moved, been renamed, or never existed. Let's get you back to the work.</p>
+      <p class="pt" lang="pt-AO">Esta página não existe ou foi movida. Volte ao início ou explore o nosso portfólio.</p>
+      <div class="actions">
+        <a class="primary" href="/">Back to home</a>
+        <a class="home-pt" href="/pt" lang="pt-AO">Ir para o início</a>
+        <a href="/works">View works</a>
+        <a href="/contact">Start a project</a>
+      </div>
+      <footer>© <span id="year">2026</span> Razlo Digital Studio · <a href="/privacy" style="min-height:auto;padding:0;border:0;font-size:12px;text-decoration:underline;background:none">Privacy</a></footer>
+    </main>
+    <script>
+      (function () {
+        document.getElementById("year").textContent = new Date().getFullYear();
+        if ((navigator.language || "").toLowerCase().indexOf("pt") === 0) {
+          document.documentElement.setAttribute("data-lang", "pt");
+        }
+      })();
+    </script>
+  </body>
+</html>

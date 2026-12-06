@@ -126,7 +126,7 @@
   padding: 0 9px;
   border-radius: 999px;
   font-family: var(--font-sans);
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.16em;
   line-height: 1;
@@ -338,7 +338,7 @@
 }
 
 .nav-brand-sub {
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.28em;
   text-transform: uppercase;

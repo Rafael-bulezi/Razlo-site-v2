@@ -210,6 +210,10 @@ export default function Contact() {
     message: initialPrefill.message,
   });
   const [submitted, setSubmitted] = useState(false);
+  const [sending, setSending] = useState(false);
+  const [submitError, setSubmitError] = useState('');
+  const [delivery, setDelivery] = useState<'email' | 'whatsapp'>('email');
+  const [website, setWebsite] = useState('');
 
   useEffect(() => {
     const prefill = getPrefill(searchParams, lang);
@@ -237,10 +241,40 @@ export default function Contact() {
       : `Hi! I'm ${formData.name} (${formData.email}). I'm interested in ${serviceDisplay || 'your services'}. Budget: ${budgetDisplay || 'TBD'}. ${formData.message}`;
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (sending) return;
+    setSubmitError('');
+    setSending(true);
+    try {
+      const response = await fetch('/api/contact', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          ...formData,
+          website,
+          locale: lang,
+        }),
+      });
+      if (!response.ok) throw new Error('send_failed');
+      setDelivery('email');
+      setSubmitted(true);
+    } catch {
+      setSubmitError(
+        t(
+          'We could not send this automatically. Please use WhatsApp or email below — your message is still here.',
+          'Não foi possível enviar automaticamente. Use o WhatsApp ou o e-mail abaixo — a sua mensagem continua aqui.'
+        )
+      );
+    } finally {
+      setSending(false);
+    }
+  };
+
+  const handleWhatsApp = () => {
     const msg = buildInquiryText();
     window.open(`https://wa.me/244974446093?text=${encodeURIComponent(msg)}`, '_blank', 'noopener,noreferrer');
+    setDelivery('whatsapp');
     setSubmitted(true);
   };
 
@@ -251,6 +285,9 @@ export default function Contact() {
   const reset = () => {
     setFormData({ name: '', email: '', service: '', budget: '', message: '' });
     setSubmitted(false);
+    setSubmitError('');
+    setDelivery('email');
+    setWebsite('');
   };
 
   const idOrbLg = `ct-olg-${uid}`;
@@ -492,19 +529,43 @@ export default function Contact() {
                   />
                 </div>
 
-                <button type="submit" className="ct-submit-btn">
-                  <span>{t('Send via WhatsApp', 'Enviar via WhatsApp')}</span>
+                <div className="ct-hp" aria-hidden="true">
+                  <label htmlFor={`ct-website-${uid}`}>Website</label>
+                  <input
+                    id={`ct-website-${uid}`}
+                    type="text"
+                    name="website"
+                    tabIndex={-1}
+                    autoComplete="off"
+                    value={website}
+                    onChange={(e) => setWebsite(e.target.value)}
+                  />
+                </div>
+
+                <button type="submit" className="ct-submit-btn" disabled={sending}>
+                  <span>
+                    {sending
+                      ? t('Sending…', 'A enviar…')
+                      : t('Send message', 'Enviar mensagem')}
+                  </span>
                   <ArrowUpRight size={16} />
                 </button>
-                <p className="mt-3 text-center text-xs text-[#5C534C]">
-                  {t('Prefer email?', 'Prefere e-mail?')}{' '}
-                  <a
-                    href={mailtoFallbackHref}
-                    className="font-semibold text-[#943406] underline underline-offset-4 hover:text-[#C45A1A] transition-colors"
-                  >
-                    {t('Send directly to contact@razlo.digital', 'Enviar diretamente para contact@razlo.digital')}
+
+                {submitError && (
+                  <p className="ct-form-error" role="alert">
+                    {submitError}
+                  </p>
+                )}
+
+                <div className="ct-form-fallbacks">
+                  <button type="button" onClick={handleWhatsApp} className="ct-wa-link">
+                    <MessageCircle size={15} aria-hidden="true" />
+                    <span>{t('Send via WhatsApp instead', 'Enviar antes por WhatsApp')}</span>
+                  </button>
+                  <a href={mailtoFallbackHref} className="ct-mail-link">
+                    {t('Or email contact@razlo.digital', 'Ou envie para contact@razlo.digital')}
                   </a>
-                </p>
+                </div>
               </form>
             ) : (
               <div className="ct-sent">
@@ -523,10 +584,15 @@ export default function Contact() {
                   )}
                 </h2>
                 <p>
-                  {t(
-                    "We've opened a conversation on WhatsApp with your details. Our team will review your brief and respond within 24 hours.",
-                    'Abrimos uma conversa no WhatsApp com os seus dados. A nossa equipa analisará o briefing e responderá em 24 horas.'
-                  )}
+                  {delivery === 'email'
+                    ? t(
+                        "Your message is on its way to our studio inbox. We'll review your brief and reply within 24 hours.",
+                        'A sua mensagem segue para o e-mail do estúdio. Vamos analisar o briefing e responder em 24 horas.'
+                      )
+                    : t(
+                        "We've opened a conversation on WhatsApp with your details. Our team will review your brief and respond within 24 hours.",
+                        'Abrimos uma conversa no WhatsApp com os seus dados. A nossa equipa analisará o briefing e responderá em 24 horas.'
+                      )}
                 </p>
                 <button type="button" onClick={reset} className="ct-reset">
                   <span>{t('Send another', 'Enviar outra')}</span>
