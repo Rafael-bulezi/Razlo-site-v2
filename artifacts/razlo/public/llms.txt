@@ -10,6 +10,7 @@
 - **Hours:** Monday–Saturday, 09:00–18:00 (WAT)
 - **Languages:** English, Portuguese (Angola)
 - **Social:** https://www.instagram.com/razlo.digital/ · https://web.facebook.com/profile.php?id=61586714334907 · https://www.youtube.com/@razlodigital
+- **Google Business Profile:** Razlo Digital Studio — Web Designer · Luanda, Angola · https://g.page/r/CVA5IzFeQvEEBI/review
 
 ## Services & Transparent Pricing (USD / AOA)
 - **Web Development (Criação de Sites):** Starter ($50), Essential ($300), Professional ($520), Enterprise ($750)
@@ -20,7 +21,7 @@
 
 ## Featured Works & Interactive Demos
 - **Iman Gadzhi: Scaling Systems** (High-retention creator documentary motion edit)
-- **Angola Solar Bet: Living Cinema** (Atmospheric Angolan AI cinema film)
+- **Angola's Solar Bet** (Atmospheric Angolan AI cinema film)
 - **Ingenium 2.0** (Bilingual Portuguese/English Mechatronics visual learning web app)
 - **Pamosi Viva Surdo v2** (Interactive 3D Angolan Sign Language LGA WebGL platform)
 - **Arduino AC Lamp 3D** (Live Three.js hardware circuit simulation at https://www.razlo.digital/demos/ac-lamp-3d)
