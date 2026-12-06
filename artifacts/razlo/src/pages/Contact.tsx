@@ -2,6 +2,8 @@ import { useEffect, useId, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { ArrowUpRight, Check, ChevronDown, Clock, Mail, MapPin, MessageCircle } from 'lucide-react';
 import Navbar from '../components/Navbar';
+import Footer from '../components/Footer';
+import SectionCompartment from '../components/SectionCompartment';
 import { useDocumentMeta } from '../lib/useDocumentMeta';
 import { useLanguage, type Language } from '../i18n/LanguageContext';
 import './Contact.css';
@@ -327,7 +329,8 @@ export default function Contact() {
         </defs>
       </svg>
 
-      {/* Ambient Waves */}
+      <SectionCompartment id="contact" initialInView>
+        {/* Ambient Waves */}
       <svg className="ct-waves" viewBox="0 0 1600 900" preserveAspectRatio="none" aria-hidden="true">
         <path d="M 920 0 C 1060 110, 1260 155, 1600 140" fill="none" stroke="rgba(214, 126, 68, 0.42)" strokeWidth="1.25" />
         <path d="M 0 760 C 260 800, 480 875, 760 885 C 1060 895, 1280 790, 1600 810" fill="none" stroke="rgba(218, 138, 82, 0.34)" strokeWidth="1.2" />
@@ -603,55 +606,11 @@ export default function Contact() {
           </div>
         </div>
       </main>
+      </SectionCompartment>
 
-      {/* Bottom Copyright & Social Strip (Facebook, Instagram, YouTube) */}
-      <footer className="ct-bottom-bar">
-        <p className="ct-copyright">
-          &copy; {new Date().getFullYear()} Razlo Digital.{' '}
-          {t('All rights reserved.', 'Todos os direitos reservados.')}
-        </p>
-        <div className="ct-follow">
-          <span className="ct-follow-label">{t('Follow us', 'Siga-nos')}</span>
-          <span className="ct-follow-rule" aria-hidden="true" />
-          <div className="ct-social-row" aria-label={t('Social media', 'Redes sociais')}>
-            <a
-              href="https://web.facebook.com/profile.php?id=61586714334907"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="ct-social-orb"
-              aria-label="Facebook"
-            >
-              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                <path d="M14 13.5h2.5l1-4H14v-2c0-1.03 0-2 2-2h1.5V2.14c-.326-.043-1.557-.14-2.857-.14C11.928 2 10 3.657 10 6.7v2.8H7v4h3V22h4v-8.5z" />
-              </svg>
-            </a>
-            <a
-              href="https://www.instagram.com/razlo.digital/"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="ct-social-orb"
-              aria-label="Instagram"
-            >
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                <rect x="2.5" y="2.5" width="19" height="19" rx="5" />
-                <circle cx="12" cy="12" r="4.2" />
-                <circle cx="17.6" cy="6.4" r="1" fill="currentColor" stroke="none" />
-              </svg>
-            </a>
-            <a
-              href="https://www.youtube.com/@razlodigital"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="ct-social-orb"
-              aria-label="YouTube"
-            >
-              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                <path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2 31.4 31.4 0 0 0 0 12a31.4 31.4 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1A31.4 31.4 0 0 0 24 12a31.4 31.4 0 0 0-.5-5.8zM9.6 15.6V8.4l6.2 3.6-6.2 3.6z" />
-              </svg>
-            </a>
-          </div>
-        </div>
-      </footer>
+      <SectionCompartment id="footer">
+        <Footer />
+      </SectionCompartment>
     </div>
   );
 }

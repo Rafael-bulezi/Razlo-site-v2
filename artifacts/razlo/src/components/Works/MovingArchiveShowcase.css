@@ -19,7 +19,7 @@
   --ma-fs-hero: clamp(1.95rem, min(4.2vw, 6vh), 3.95rem);
 
   --ma-perspective: clamp(1320px, 105vw, 1960px);
-  --ma-aspect: 0.74;
+  --ma-aspect: 0.75;
   --ma-gap: clamp(7px, 0.7vw, 12px);
   --ma-curve-lift: 0.90;
   --ma-curve-bias-y: 0.025;
@@ -48,9 +48,31 @@
   font-family: var(--font-sans);
   background-color: var(--ma-studio-mid);
   background-image:
-    radial-gradient(68% 64% at 14% 10%, rgba(251, 244, 236, 0.94) 0%, rgba(251, 244, 236, 0.42) 44%, rgba(251, 244, 236, 0) 76%),
-    radial-gradient(62% 58% at 94% 92%, rgba(238, 220, 207, 0.88) 0%, rgba(238, 220, 207, 0.36) 48%, rgba(238, 220, 207, 0) 80%),
-    linear-gradient(180deg, #f8efe6 0%, #f5e9de 58%, #f1e2d6 76%, #f3e6da 100%);
+    radial-gradient(56% 42% at 50% 42%, rgba(255, 251, 246, 0.92) 0%, rgba(255, 247, 238, 0.45) 42%, rgba(255, 247, 238, 0) 76%),
+    radial-gradient(46% 36% at 50% 56%, rgba(214, 95, 24, 0.14) 0%, rgba(196, 82, 18, 0.05) 52%, rgba(196, 82, 18, 0) 80%),
+    radial-gradient(64% 58% at 10% 8%, rgba(255, 250, 244, 0.94) 0%, rgba(255, 250, 244, 0.35) 45%, rgba(255, 250, 244, 0) 76%),
+    radial-gradient(68% 60% at 92% 90%, rgba(226, 198, 176, 0.72) 0%, rgba(232, 208, 190, 0.28) 52%, rgba(238, 220, 207, 0) 82%),
+    linear-gradient(180deg, #f9f1e8 0%, #f4e6d9 48%, #ebd9c9 82%, #efe0d3 100%);
+}
+
+.ma-showcase::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 56%;
+  width: min(88vw, 960px);
+  height: clamp(220px, 34vh, 380px);
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(255, 255, 255, 0.65) 0%,
+    rgba(232, 152, 98, 0.16) 44%,
+    rgba(196, 90, 26, 0) 76%
+  );
+  filter: blur(28px);
+  pointer-events: none;
+  z-index: 0;
 }
 
 .ma-showcase *,
@@ -149,6 +171,7 @@
 
 .ma-filter-tab {
   position: relative;
+  flex-shrink: 0;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -220,102 +243,288 @@
 }
 
 /* ==========================================================================
-   "ALL" VIEW: 4 VERTICAL ALTERNATING CONVEYOR COLUMNS
+   "ALL" VIEW: PANEL 1 ASYMMETRIC 5x6 BENTO GRID
    ========================================================================== */
-.ma-columns-viewport {
+.ma-bento-wrap {
   position: relative;
   z-index: 4;
   width: 100%;
-  max-width: 1380px;
-  height: clamp(540px, 68vh, 760px);
-  margin-top: clamp(12px, 1.8vh, 22px);
+  max-width: 1280px;
+  margin-top: clamp(16px, 2.5vh, 28px);
   padding-inline: var(--ma-pad-x);
-  overflow: hidden;
-  -webkit-mask-image: linear-gradient(
-    to bottom,
-    transparent 0%,
-    rgba(0, 0, 0, 0.55) 7%,
-    #000000 15%,
-    #000000 85%,
-    rgba(0, 0, 0, 0.55) 93%,
-    transparent 100%
-  );
-  mask-image: linear-gradient(
-    to bottom,
-    transparent 0%,
-    rgba(0, 0, 0, 0.55) 7%,
-    #000000 15%,
-    #000000 85%,
-    rgba(0, 0, 0, 0.55) 93%,
-    transparent 100%
-  );
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
 }
 
-.ma-columns-grid {
+.ma-bento-grid {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: var(--ma-grid-gap);
-  width: 100%;
-  height: 100%;
+  gap: 14px;
+  height: clamp(470px, 43vw, 575px);
+  grid-template-columns: 1.44fr 1.06fr 0.62fr 1.08fr 0.98fr;
+  grid-template-rows: 3.7fr 0.65fr 0.65fr 1.75fr 0.45fr 2.8fr;
+  grid-template-areas:
+    "fashion banking razlo city ecommerce"
+    "fashion banking razlo city audio"
+    "fashion digital razlo city audio"
+    "fashion digital badge city audio"
+    "fashion digital music music skyline"
+    "accent  digital music music skyline";
 }
 
-.ma-col-lane {
+.ma-bento-card--fashion   { grid-area: fashion; }
+.ma-bento-card--accent    { grid-area: accent; width: 66%; justify-self: end; }
+.ma-bento-card--banking   { grid-area: banking; }
+.ma-bento-card--digital   { grid-area: digital; }
+.ma-bento-card--razlo     { grid-area: razlo; background: #0f0d0c; }
+.ma-bento-card--badge     { grid-area: badge; }
+.ma-bento-card--city      { grid-area: city; }
+.ma-bento-card--music     { grid-area: music; }
+.ma-bento-card--ecommerce { grid-area: ecommerce; }
+.ma-bento-card--audio     { grid-area: audio; }
+.ma-bento-card--skyline   { grid-area: skyline; }
+
+.ma-bento-card {
   position: relative;
+  overflow: hidden;
+  border-radius: 18px;
+  background: #140f0d;
+  min-width: 0;
+  min-height: 0;
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  padding: 0;
+  text-align: left;
+  cursor: pointer;
+  box-shadow:
+    0 14px 28px -12px rgba(24, 14, 8, 0.28),
+    0 4px 10px -2px rgba(24, 14, 8, 0.08);
+  transition:
+    transform 0.36s var(--ma-ease),
+    box-shadow 0.36s var(--ma-ease),
+    border-color 0.28s ease;
+}
+
+.ma-bento-card > img {
   width: 100%;
   height: 100%;
-  overflow: hidden;
-  padding-inline: 4px;
+  object-fit: cover;
+  object-position: center 20%;
+  display: block;
+  transition: transform 0.52s var(--ma-ease);
 }
 
-.ma-col-track {
+.ma-bento-card:hover {
+  transform: translateY(-3px);
+  border-color: rgba(255, 255, 255, 0.92);
+  box-shadow:
+    0 24px 44px -14px rgba(22, 12, 8, 0.36),
+    0 10px 26px -8px rgba(214, 95, 24, 0.28);
+  z-index: 4;
+}
+
+.ma-bento-card:hover > img {
+  transform: scale(1.055);
+}
+
+.ma-bento-vignette {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(
+    180deg,
+    rgba(16, 10, 8, 0) 0%,
+    rgba(16, 10, 8, 0) 36%,
+    rgba(16, 10, 8, 0.34) 64%,
+    rgba(16, 10, 8, 0.74) 85%,
+    rgba(16, 10, 8, 0.92) 100%
+  );
+}
+
+.ma-bento-overlay {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  z-index: 2;
   display: flex;
-  flex-direction: column;
-  width: 100%;
-  will-change: transform;
-  backface-visibility: hidden;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 13px 15px;
+  color: #ffffff;
 }
 
-.ma-col-track--up {
-  animation-name: ma-col-up;
-  animation-timing-function: linear;
-  animation-iteration-count: infinite;
+.ma-bento-overlay--end {
+  justify-content: flex-end;
 }
 
-.ma-col-track--down {
-  animation-name: ma-col-down;
-  animation-timing-function: linear;
-  animation-iteration-count: infinite;
+.ma-bento-meta {
+  min-width: 0;
 }
 
-.ma-col-lane:hover .ma-col-track,
-.ma-col-lane:focus-within .ma-col-track {
-  animation-play-state: paused;
+.ma-bento-meta h2 {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: clamp(0.84rem, 1vw, 1rem);
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: -0.015em;
+  color: #ffffff;
+  text-shadow: 0 1px 10px rgba(16, 10, 8, 0.5);
 }
 
-.ma-col-half {
+.ma-bento-card--fashion .ma-bento-meta h2 {
+  font-size: clamp(0.96rem, 1.22vw, 1.18rem);
+}
+
+.ma-bento-meta span {
+  display: block;
+  margin-top: 2px;
+  font-size: 11px;
+  font-weight: 500;
+  color: rgba(255, 247, 242, 0.8);
+}
+
+.ma-bento-monogram {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding-bottom: 32px;
+  font-family: var(--font-serif);
+  font-size: clamp(2.1rem, 3.1vw, 2.85rem);
+  font-weight: 600;
+  color: #e85d1a;
+  background: radial-gradient(circle at 50% 42%, rgba(232, 93, 26, 0.18) 0%, rgba(15, 13, 12, 0.96) 65%);
+}
+
+.ma-bento-card--badge {
   display: flex;
-  flex-direction: column;
-  gap: var(--ma-col-gap);
-  padding-bottom: var(--ma-col-gap);
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 6px;
+  background: rgba(255, 250, 245, 0.92);
+  border: 1px solid rgba(116, 86, 66, 0.16);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    0 8px 20px -6px rgba(44, 24, 14, 0.14);
+}
+
+.ma-bento-card > img.ma-bento-badge-avatar {
+  width: 34px;
+  height: 34px;
+  aspect-ratio: 1 / 1;
+  border-radius: 50%;
+  object-fit: cover;
+  object-position: center 20%;
+  border: 1.5px solid rgba(232, 93, 26, 0.45);
   flex-shrink: 0;
 }
 
-@keyframes ma-col-up {
-  from {
-    transform: translate3d(0, 0, 0);
-  }
-  to {
-    transform: translate3d(0, -50%, 0);
-  }
+.ma-bento-badge-arrow {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 1px solid rgba(26, 20, 18, 0.18);
+  display: grid;
+  place-items: center;
+  color: var(--ma-ink-primary);
+  transition: all 0.24s var(--ma-ease);
+  flex-shrink: 0;
 }
 
-@keyframes ma-col-down {
-  from {
-    transform: translate3d(0, -50%, 0);
-  }
-  to {
-    transform: translate3d(0, 0, 0);
-  }
+.ma-bento-card--badge:hover .ma-bento-badge-arrow {
+  background: var(--ma-copper);
+  border-color: var(--ma-copper);
+  color: #ffffff;
+  transform: translateX(2px);
+}
+
+.ma-bento-circle {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1.25px solid rgba(255, 255, 255, 0.84);
+  background: rgba(20, 13, 10, 0.36);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  color: #ffffff;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  transition: all 0.26s var(--ma-ease);
+}
+
+.ma-bento-circle--lg {
+  width: 42px;
+  height: 42px;
+  border-width: 1.5px;
+}
+
+.ma-bento-circle--sm {
+  width: 28px;
+  height: 28px;
+}
+
+.ma-bento-circle--play {
+  padding-left: 2px;
+}
+
+.ma-bento-circle--ghost {
+  border-color: transparent;
+  background: transparent;
+  backdrop-filter: none;
+  width: 26px;
+  height: 26px;
+}
+
+.ma-bento-card:hover .ma-bento-circle:not(.ma-bento-circle--ghost) {
+  background: rgba(214, 95, 24, 0.92);
+  border-color: #ffffff;
+  transform: scale(1.08);
+}
+
+.ma-bento-card:hover .ma-bento-circle--ghost {
+  transform: translateX(3px);
+  color: #f4863c;
+}
+
+.ma-bento-pager {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 2px;
+}
+
+.ma-bento-pager-btn {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: var(--ma-ink-primary);
+  cursor: pointer;
+  transition: transform 0.2s var(--ma-ease), color 0.2s ease;
+}
+
+.ma-bento-pager-btn > span {
+  display: grid;
+  place-items: center;
+}
+
+.ma-bento-pager-btn:hover {
+  transform: scale(1.06);
+  color: var(--ma-copper);
+}
+
+.ma-bento-pager-count {
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  font-variant-numeric: tabular-nums;
+  color: var(--ma-ink-secondary);
 }
 
 /* ==========================================================================
@@ -327,9 +536,9 @@
   width: 100%;
   flex: 1 1 auto;
   min-height: clamp(420px, 56vh, 620px);
-  margin-top: clamp(10px, 1.5vh, 18px);
+  margin-top: clamp(22px, 3vh, 34px);
   padding: clamp(8px, 1.2vh, 16px) clamp(12px, 2vw, 28px);
-  perspective: var(--ma-perspective);
+  perspective: calc(var(--ma-perspective) + 240px);
   perspective-origin: 50% 50%;
   transform-style: preserve-3d;
   overflow: visible;
@@ -337,6 +546,26 @@
   user-select: none;
   cursor: grab;
   outline: none;
+}
+
+.ma-stage::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: clamp(10px, 2vh, 24px);
+  width: min(72vw, 680px);
+  height: clamp(32px, 5vh, 52px);
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(64, 34, 16, 0.24) 0%,
+    rgba(96, 48, 22, 0.10) 48%,
+    rgba(96, 48, 22, 0) 76%
+  );
+  filter: blur(12px);
+  pointer-events: none;
+  z-index: 0;
 }
 
 .ma-stage[data-dragging="true"] {
@@ -412,8 +641,8 @@
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.98),
     inset 0 -1px 0 rgba(255, 255, 255, 0.42),
-    0 10px 24px -10px rgba(20, 16, 12, 0.14),
-    0 2px 6px -1px rgba(20, 16, 12, 0.06);
+    0 14px 30px -10px rgba(24, 14, 8, 0.22),
+    0 4px 10px -2px rgba(20, 14, 10, 0.10);
   cursor: pointer;
   text-align: left;
 }
@@ -462,7 +691,6 @@
   border-radius: 22px;
   isolation: isolate;
   transform-origin: 50% 50%;
-  transform-style: preserve-3d;
   backface-visibility: hidden;
   text-align: center;
   transform:
@@ -484,13 +712,21 @@
   pointer-events: none;
 }
 
+.ma-card--carousel:not([data-hidden="true"]):not([data-hero="true"]):hover {
+  border-color: rgba(255, 255, 255, 0.98);
+  box-shadow:
+    inset 0 1px 0 #ffffff,
+    0 20px 38px -12px rgba(177, 93, 46, 0.28),
+    0 6px 14px -4px rgba(20, 14, 10, 0.16);
+}
+
 .ma-card--carousel[data-hero="true"] {
   border-color: #ffffff;
   box-shadow:
     inset 0 1px 0 #ffffff,
-    inset 0 -1px 0 rgba(255, 226, 202, 0.62),
-    0 24px 48px -16px rgba(177, 93, 46, 0.28),
-    0 8px 18px -6px rgba(20, 14, 10, 0.14);
+    inset 0 -1px 0 rgba(255, 226, 202, 0.65),
+    0 32px 64px -16px rgba(138, 66, 24, 0.34),
+    0 12px 26px -6px rgba(20, 14, 10, 0.22);
 }
 
 .ma-card--carousel .ma-card__core {
@@ -498,7 +734,7 @@
 }
 
 .ma-card--carousel .ma-card__top {
-  justify-content: center;
+  justify-content: flex-start;
   padding-top: clamp(10px, 1.3vh, 14px);
 }
 
@@ -523,24 +759,35 @@
   position: absolute;
   inset: 0;
   z-index: 0;
+  overflow: hidden;
+  background: #14100d;
 }
 
 .ma-card__media img {
+  position: absolute;
+  inset: 0;
   display: block;
   width: 100%;
   height: 100%;
-  object-fit: cover;
-  object-position: center;
   transition: transform 0.6s var(--ma-ease);
 }
 
-.ma-card__media img.is-widescreen {
-  object-fit: contain;
-  background: radial-gradient(circle at 50% 48%, #261408 0%, #0d0907 84%);
+.ma-card__media img.ma-card__bg {
+  z-index: 0;
+  object-fit: cover;
+  filter: blur(18px) saturate(1.15) brightness(0.66);
+  transform: scale(1.18);
+  pointer-events: none;
 }
 
-.ma-card:hover .ma-card__media img {
-  transform: scale(1.04);
+.ma-card__media img.ma-card__fg {
+  z-index: 1;
+  object-fit: contain;
+  object-position: center;
+}
+
+.ma-card:hover .ma-card__media img.ma-card__fg {
+  transform: scale(1.02);
 }
 
 .ma-card__top {
@@ -664,6 +911,25 @@
   outline-offset: 2px;
 }
 
+@media (max-width: 1024px) {
+  .ma-bento-grid {
+    height: auto;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-rows: repeat(6, minmax(130px, auto));
+    grid-template-areas:
+      "fashion   fashion   banking"
+      "fashion   fashion   digital"
+      "accent    razlo     digital"
+      "city      badge     ecommerce"
+      "city      music     music"
+      "audio     skyline   skyline";
+  }
+  .ma-bento-card--accent {
+    width: 100%;
+    justify-self: stretch;
+  }
+}
+
 @media (max-width: 900px) {
   .ma-showcase {
     padding-top: clamp(5rem, 8.8vh, 5.8rem);
@@ -671,12 +937,20 @@
 }
 
 @media (max-width: 768px) {
-  .ma-columns-viewport {
-    height: clamp(480px, 64vh, 620px);
-  }
-  .ma-columns-grid {
+  .ma-bento-grid {
+    gap: 10px;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 12px;
+    grid-auto-rows: 158px;
+    grid-template-areas:
+      "fashion   fashion"
+      "fashion   fashion"
+      "banking   razlo"
+      "digital   city"
+      "digital   city"
+      "accent    badge"
+      "music     music"
+      "ecommerce audio"
+      "skyline   skyline";
   }
   .ma-stage {
     min-height: clamp(360px, 50vh, 460px);
@@ -685,13 +959,42 @@
 
 @media (max-width: 640px) {
   .ma-filter-bar {
-    padding: 3px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    overflow: visible;
+    gap: 5px;
+    padding: 6px;
+    width: 100%;
+    max-width: 360px;
+    border-radius: 22px;
   }
   .ma-filter-tab {
-    min-height: 44px;
-    padding: 0 11px;
-    font-size: 12px;
+    min-height: 36px;
+    padding: 0 10px;
+    font-size: 11px;
     letter-spacing: 0.08em;
+  }
+  .ma-stage {
+    min-height: 390px;
+    padding: 10px 8px 54px;
+  }
+  .ma-stage-nav {
+    top: auto;
+    bottom: 6px;
+    transform: none;
+    width: 40px;
+    height: 40px;
+  }
+  .ma-stage-nav--prev {
+    left: calc(50% - 50px);
+  }
+  .ma-stage-nav--next {
+    right: calc(50% - 50px);
+  }
+  .ma-stage-nav:hover,
+  .ma-stage-nav:active {
+    transform: scale(0.96);
   }
 }
 

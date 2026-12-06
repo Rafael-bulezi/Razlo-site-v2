@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence } from 'motion/react';
 import { ArrowUpRight, Play } from 'lucide-react';
 import { PROJECTS } from '../data/projects';
@@ -6,6 +6,7 @@ import { Project } from '../types/project';
 import { useCurtain } from './Curtain';
 import { useLanguage } from '../i18n/LanguageContext';
 import { preloadRoute } from '../lib/routePrefetch';
+import { isScrollLocked } from '../lib/scrollLock';
 import ProjectDetail from './Works/ProjectDetail';
 import './Hero.css';
 
@@ -15,6 +16,10 @@ export default function Hero() {
   const { navigate } = useCurtain();
   const { lang, t } = useLanguage();
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
+  const heroSecRef = useRef<HTMLElement | null>(null);
+  const leftVideoRef = useRef<HTMLVideoElement | null>(null);
+  const rightVideoRef = useRef<HTMLVideoElement | null>(null);
+  const inViewRef = useRef(true);
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(() =>
     typeof window !== 'undefined' &&
     typeof window.matchMedia === 'function' &&
@@ -30,6 +35,48 @@ export default function Hero() {
     return () => mq.removeEventListener?.('change', onChange);
   }, []);
 
+  useEffect(() => {
+    if (prefersReducedMotion) return;
+    const syncPlayback = () => {
+      const shouldPlay =
+        inViewRef.current &&
+        !isScrollLocked() &&
+        !selectedProject &&
+        document.visibilityState !== 'hidden';
+      [leftVideoRef.current, rightVideoRef.current].forEach((vid) => {
+        if (!vid) return;
+        if (shouldPlay) {
+          vid.play().catch(() => {});
+        } else if (!vid.paused) {
+          vid.pause();
+        }
+      });
+    };
+
+    const el = heroSecRef.current;
+    let observer: IntersectionObserver | null = null;
+    if (el && typeof IntersectionObserver !== 'undefined') {
+      observer = new IntersectionObserver(
+        ([entry]) => {
+          inViewRef.current = entry.isIntersecting;
+          syncPlayback();
+        },
+        { threshold: 0.05, rootMargin: '80px 0px' }
+      );
+      observer.observe(el);
+    }
+
+    window.addEventListener('razlo:modal-lock', syncPlayback);
+    document.addEventListener('visibilitychange', syncPlayback);
+    syncPlayback();
+
+    return () => {
+      observer?.disconnect();
+      window.removeEventListener('razlo:modal-lock', syncPlayback);
+      document.removeEventListener('visibilitychange', syncPlayback);
+    };
+  }, [prefersReducedMotion, selectedProject]);
+
   const modalProjects = FEATURED_MODAL_IDS
     .map((id) => PROJECTS.find((p) => p.id === id))
     .filter(Boolean) as Project[];
@@ -44,7 +91,7 @@ export default function Hero() {
 
   return (
     <>
-      <section className="hero-bento-sec">
+      <section ref={heroSecRef} className="hero-bento-sec">
         {/* Subtle Decorative Curves & Terracotta Orbit Behind Hero Triptych */}
         <svg
           className="hero-curves"
@@ -89,30 +136,30 @@ export default function Hero() {
             <div className="hero-copy-top">
               <p className="hero-kicker">
                 {lang === 'pt' ? (
-                  <>Agência digital em <b>Luanda</b></>
+                  <>Com base em <b>Luanda</b></>
                 ) : (
-                  <>Web development in <b>Luanda</b></>
+                  <>Based in <b>Luanda</b></>
                 )}
               </p>
 
               <h1 className="hero-title">
                 {lang === 'pt' ? (
                   <>
-                    <span className="hero-title-line">Criação</span>{' '}
-                    <span className="hero-title-line">de sites em</span>{' '}
-                    <span className="hero-title-line">Luanda que</span>{' '}
+                    <span className="hero-title-line">Experiências</span>{' '}
+                    <span className="hero-title-line">digitais</span>{' '}
                     <span className="hero-title-line">
-                      <em className="hero-move-accent">movem</em> pessoas.
-                    </span>
+                      que <em className="hero-move-accent">movem</em>
+                    </span>{' '}
+                    <span className="hero-title-line">pessoas.</span>
                   </>
                 ) : (
                   <>
-                    <span className="hero-title-line">Websites</span>{' '}
-                    <span className="hero-title-line">&amp; SEO in</span>{' '}
-                    <span className="hero-title-line">Angola that</span>{' '}
+                    <span className="hero-title-line">Digital</span>{' '}
+                    <span className="hero-title-line">experiences</span>{' '}
                     <span className="hero-title-line">
-                      <em className="hero-move-accent">move</em> people.
-                    </span>
+                      that <em className="hero-move-accent">move</em>
+                    </span>{' '}
+                    <span className="hero-title-line">people.</span>
                   </>
                 )}
               </h1>
@@ -121,8 +168,8 @@ export default function Hero() {
             <div className="hero-copy-bottom">
               <p className="hero-lede">
                 {t(
-                  'Digital agency in Luanda for web development, SEO and film.',
-                  'Desenvolvimento web e SEO em Angola, marcas e filmes que movem.'
+                  'Website, branding, filming, video editing that amazes people.',
+                  'Websites, branding, filmagem e edição de vídeo que surpreendem pessoas.'
                 )}
               </p>
 
@@ -150,7 +197,7 @@ export default function Hero() {
               <div className="ht-wrap ht-wrap--left">
                 <button
                   type="button"
-                  className="ht-card ht-card--left"
+                  className="ht-card ht-card--left ht-card--video"
                   onClick={() => openProjectById('25')}
                   aria-label="Motion Edit — Iman Gadzhi: Scaling Systems"
                 >
@@ -165,6 +212,7 @@ export default function Hero() {
                     />
                     {!prefersReducedMotion && (
                       <video
+                        ref={leftVideoRef}
                         src="/videos/iman-gadzhi-edit.mp4"
                         poster="/projects/covers/iman-gadzhi.webp"
                         autoPlay
@@ -214,7 +262,7 @@ export default function Hero() {
               <div className="ht-wrap ht-wrap--right">
                 <button
                   type="button"
-                  className="ht-card ht-card--right ht-card--showreel"
+                  className="ht-card ht-card--right ht-card--showreel ht-card--video"
                   onClick={() => openProjectById('19')}
                   aria-label="Motion Showreel — Click to watch Razlo Showreel"
                 >
@@ -229,6 +277,7 @@ export default function Hero() {
                     />
                     {!prefersReducedMotion && (
                       <video
+                        ref={rightVideoRef}
                         src="/videos/razlo-motion-showcase.mp4"
                         poster="/projects/covers/razlo-showreel.webp"
                         autoPlay

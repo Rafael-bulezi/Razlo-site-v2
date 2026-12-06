@@ -4,6 +4,7 @@ import { useLocation } from 'react-router-dom';
 import { useCurtain } from './Curtain';
 import { useLanguage } from '../i18n/LanguageContext';
 import { preloadRoute } from '../lib/routePrefetch';
+import { lockBodyScroll } from '../lib/scrollLock';
 import RazloLogo from './RazloLogo';
 import { cn } from '../lib/utils';
 import './Navbar.css';
@@ -97,13 +98,13 @@ export default function Navbar() {
 
   useEffect(() => {
     if (!expanded) return;
-    document.body.style.overflow = 'hidden';
+    const releaseScrollLock = lockBodyScroll('navbar');
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') setExpanded(false);
     };
     window.addEventListener('keydown', onKey);
     return () => {
-      document.body.style.overflow = '';
+      releaseScrollLock();
       window.removeEventListener('keydown', onKey);
     };
   }, [expanded]);
@@ -195,14 +196,14 @@ export default function Navbar() {
         </button>
       </div>
 
-      {/* Full-screen simplified porcelain liquid-glass navigation overlay (unmounts immediately on close) */}
-      {expanded && (
-        <div
-          className="nav-overlay"
-          role="dialog"
-          aria-modal="true"
-          aria-label="Site navigation"
-        >
+      {/* Pre-mounted full-screen porcelain liquid-glass overlay for zero-lag open */}
+      <div
+        className={cn('nav-overlay', expanded && 'is-open')}
+        role="dialog"
+        aria-modal={expanded}
+        aria-hidden={!expanded}
+        aria-label="Site navigation"
+      >
           <svg className="nav-svg-defs" aria-hidden="true">
             <defs>
               <radialGradient id={idOrbLg} cx="35%" cy="30%" r="72%">
@@ -337,7 +338,7 @@ export default function Navbar() {
                     <div
                       key={link.path}
                       className="nav-link-wrap"
-                      style={{ animationDelay: `${index * 28 + 30}ms` }}
+                      style={{ transitionDelay: expanded ? `${160 + index * 68}ms` : '0ms' }}
                     >
                       <a
                         href={targetPath}
@@ -418,8 +419,7 @@ export default function Navbar() {
               </div>
             </div>
           </footer>
-        </div>
-      )}
+      </div>
     </>
   );
 }

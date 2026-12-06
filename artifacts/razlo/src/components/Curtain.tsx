@@ -11,6 +11,7 @@ import {
 import { useNavigate, useLocation } from 'react-router-dom';
 import { scrollToTopImmediate } from '../lib/lenis';
 import { preloadRoute } from '../lib/routePrefetch';
+import { clearAllScrollLocks } from '../lib/scrollLock';
 import RazloLogo from './RazloLogo';
 
 interface CurtainContextType {
@@ -31,7 +32,7 @@ const COVER_MS = 260;
 const POST_MOUNT_HOLD_MS = 90;
 const REVEAL_MS = 380;
 const PREFETCH_TIMEOUT_MS = 650;
-const HARD_FAILSAFE_MS = 1600;
+const HARD_FAILSAFE_MS = 1250;
 
 const CURTAIN_STYLES = `
 .razlo-curtain-porcelain {
@@ -48,7 +49,7 @@ const CURTAIN_STYLES = `
 }
 
 .razlo-curtain-porcelain[data-phase="revealing"] {
-  pointer-events: none;
+  pointer-events: none !important;
 }
 
 .razlo-curtain-veil {
@@ -248,7 +249,7 @@ export function CurtainProvider({ children }: { children: ReactNode }) {
     clearScheduled();
     clearFailsafe();
     internalNavRef.current = false;
-    document.body.style.overflow = '';
+    clearAllScrollLocks();
     setPhase('idle');
   }, [clearScheduled, clearFailsafe]);
 
@@ -321,7 +322,7 @@ export function CurtainProvider({ children }: { children: ReactNode }) {
           await prefetchWithTimeout;
         } finally {
           if (seq !== seqRef.current) return;
-          document.body.style.overflow = '';
+          clearAllScrollLocks();
           internalNavRef.current = true;
           routerNavigate(path);
           scrollToTopImmediate();

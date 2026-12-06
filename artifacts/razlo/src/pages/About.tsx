@@ -11,13 +11,15 @@ import {
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
 import CustomVideo from '../components/CustomVideo';
+import SectionCompartment from '../components/SectionCompartment';
 import { useCurtain } from '../components/Curtain';
 import { useDocumentMeta } from '../lib/useDocumentMeta';
+import { lockBodyScroll } from '../lib/scrollLock';
 import { useLanguage, type Language } from '../i18n/LanguageContext';
 import { cn } from '../lib/utils';
 import './About.css';
 
-const HERO_IMMERSIVE_IMAGE = '/projects/about-hero-immersive.webp';
+const HERO_IMMERSIVE_IMAGE = '/projects/covers/rafael-founder.webp';
 const ORB_AMBER_IMAGE = '/projects/about-orb-amber.png';
 
 type DisciplineKey = 'web' | 'brand' | 'cinema' | 'ai';
@@ -382,8 +384,7 @@ export default function About() {
 
   useEffect(() => {
     if (!storyOpen && !drawerView) return;
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
+    const releaseScrollLock = lockBodyScroll('about-modal');
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         setStoryOpen(false);
@@ -392,7 +393,7 @@ export default function About() {
     };
     window.addEventListener('keydown', onKey);
     return () => {
-      document.body.style.overflow = prevOverflow;
+      releaseScrollLock();
       window.removeEventListener('keydown', onKey);
     };
   }, [storyOpen, drawerView]);
@@ -1520,7 +1521,9 @@ export default function About() {
         </main>
       </div>
 
-      <Footer />
+      <SectionCompartment id="footer">
+        <Footer />
+      </SectionCompartment>
 
       {/* ============ UNIFIED SLIDE-OVER DISCIPLINE & APPROACH DRAWER ============ */}
       <div

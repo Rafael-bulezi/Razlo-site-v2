@@ -23,15 +23,14 @@
   overflow-x: clip;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
   color: var(--ct-ink);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
-  background-color: var(--ct-mid);
+  background-color: #f4e6d8;
   background-image:
-    radial-gradient(64% 58% at 24% 26%, rgba(250, 240, 230, 0.96) 0%, rgba(250, 240, 230, 0.50) 50%, transparent 100%),
-    radial-gradient(96% 96% at 50% 48%, rgba(247, 232, 219, 0) 48%, rgba(242, 222, 201, 0.56) 84%, rgba(242, 222, 201, 0.92) 100%),
-    linear-gradient(135deg, var(--ct-key) 0%, var(--ct-mid) 54%, var(--ct-corner) 100%);
+    radial-gradient(64% 48% at 24% 20%, rgba(250, 240, 230, 0.96) 0%, rgba(250, 240, 230, 0.50) 50%, transparent 100%),
+    radial-gradient(84% 62% at 52% 40%, rgba(247, 232, 219, 0) 48%, rgba(242, 222, 201, 0.45) 84%, rgba(242, 222, 201, 0) 100%),
+    linear-gradient(180deg, #faf0e6 0%, #f7e8db 44%, #f4e6d8 100%);
 }
 
 .ct-page *,
@@ -114,8 +113,8 @@
 }
 
 .ct-orb--br {
-  width: clamp(220px, 28vw, 420px);
-  bottom: clamp(-210px, -16vw, -110px);
+  width: clamp(190px, 24vw, 360px);
+  bottom: clamp(120px, 16vh, 220px);
   right: clamp(-95px, -6vw, -40px);
   animation: ct-float-slow 16s ease-in-out -5s infinite;
 }
@@ -138,9 +137,9 @@
   width: min(1320px, 100%);
   margin: 0 auto;
   padding:
-    clamp(4.2rem, 7.5vh, 5.8rem)
+    clamp(5.2rem, 9vh, 6.8rem)
     clamp(20px, 4.5vw, 64px)
-    clamp(0.75rem, 1.8vh, 1.5rem);
+    clamp(2.5rem, 4.5vh, 4rem);
   display: flex;
   flex-direction: column;
   justify-content: center;

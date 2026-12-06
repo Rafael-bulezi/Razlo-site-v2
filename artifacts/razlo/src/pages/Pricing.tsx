@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from 'motion/react';
 import { ArrowUpRight, Check } from 'lucide-react';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
+import SectionCompartment from '../components/SectionCompartment';
 import Button from '../components/ui/razlo-button';
 import { useCurtain } from '../components/Curtain';
 import { useDocumentMeta } from '../lib/useDocumentMeta';
@@ -248,9 +249,55 @@ export default function Pricing() {
         </defs>
       </svg>
 
+      {/* Architectural Decorative Copper Lines across the Pricing canvas */}
+      <svg className="pr-waves" viewBox="0 0 1600 1200" preserveAspectRatio="none" aria-hidden="true">
+        <path
+          d="M -60 210 C 260 110, 560 40, 880 120 C 1180 195, 1410 130, 1660 45"
+          fill="none"
+          stroke="rgba(196, 90, 26, 0.24)"
+          strokeWidth="1.25"
+        />
+        <path
+          d="M -80 340 C 180 280, 420 390, 740 310 C 1060 230, 1340 285, 1660 210"
+          fill="none"
+          stroke="rgba(214, 126, 68, 0.18)"
+          strokeWidth="1.1"
+        />
+        <path
+          d="M -60 660 C 280 560, 620 710, 980 615 C 1270 538, 1470 580, 1660 650"
+          fill="none"
+          stroke="rgba(196, 90, 26, 0.2)"
+          strokeWidth="1.2"
+        />
+        <path
+          d="M -60 980 C 310 890, 690 1050, 1080 945 C 1320 880, 1500 915, 1660 985"
+          fill="none"
+          stroke="rgba(214, 126, 68, 0.22)"
+          strokeWidth="1.25"
+        />
+        <path
+          d="M 1180 -20 C 1340 180, 1490 420, 1420 820 C 1380 1010, 1290 1120, 1210 1220"
+          fill="none"
+          stroke="rgba(196, 90, 26, 0.16)"
+          strokeWidth="1.1"
+        />
+        <path
+          d="M 190 -20 C 80 240, 60 560, 155 920 C 190 1050, 240 1140, 290 1220"
+          fill="none"
+          stroke="rgba(214, 126, 68, 0.15)"
+          strokeWidth="1.1"
+        />
+      </svg>
+
       <main className="pr-main">
         {/* Soft Floating Porcelain Orbs */}
         <div className="pr-orb pr-orb--hero" aria-hidden="true">
+          <svg viewBox="0 0 100 100">
+            <circle cx="50" cy="50" r="46" fill={`url(#${orbGradId})`} stroke={`url(#${orbRimId})`} strokeWidth="1.5" />
+            <ellipse cx="33" cy="27" rx="13" ry="7.5" transform="rotate(-32 33 27)" fill="#FFFFFF" opacity="0.92" />
+          </svg>
+        </div>
+        <div className="pr-orb pr-orb--left" aria-hidden="true">
           <svg viewBox="0 0 100 100">
             <circle cx="50" cy="50" r="46" fill={`url(#${orbGradId})`} stroke={`url(#${orbRimId})`} strokeWidth="1.5" />
             <ellipse cx="33" cy="27" rx="13" ry="7.5" transform="rotate(-32 33 27)" fill="#FFFFFF" opacity="0.92" />
@@ -512,7 +559,9 @@ export default function Pricing() {
         </section>
       </main>
 
-      <Footer />
+      <SectionCompartment id="footer">
+        <Footer />
+      </SectionCompartment>
     </div>
   );
 }

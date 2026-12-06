@@ -6,10 +6,11 @@ import Footer from '../components/Footer';
 import ProjectDetail from '../components/Works/ProjectDetail';
 import MovingArchiveShowcase from '../components/Works/MovingArchiveShowcase';
 import StudioCoversFan from '../components/Works/StudioCoversFan';
-import CaseStudies from '../components/Works/CaseStudies';
+import SectionCompartment from '../components/SectionCompartment';
 import { PROJECTS } from '../data/projects';
 import { Project } from '../types/project';
 import { useDocumentMeta } from '../lib/useDocumentMeta';
+import { lockBodyScroll } from '../lib/scrollLock';
 import { useLanguage } from '../i18n/LanguageContext';
 import './Works.css';
 
@@ -36,15 +37,19 @@ export default function Works() {
     : -1;
 
   useEffect(() => {
+    if (!selectedProject) return;
+    return lockBodyScroll('project-detail');
+  }, [selectedProject]);
+
+  useEffect(() => {
     if (!vaultOpen) return;
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
+    const releaseScrollLock = lockBodyScroll('works-vault');
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') setVaultOpen(false);
     };
     window.addEventListener('keydown', onKey);
     return () => {
-      document.body.style.overflow = prevOverflow;
+      releaseScrollLock();
       window.removeEventListener('keydown', onKey);
     };
   }, [vaultOpen]);
@@ -53,15 +58,16 @@ export default function Works() {
     <div className="wk">
       <Navbar />
 
-      {/* ============ MOVING ARCHIVE HERO SHOWCASE ============ */}
-      <MovingArchiveShowcase
-        onSelectProject={setSelectedProject}
-        onOpenVault={() => setVaultOpen(true)}
-      />
+      <SectionCompartment id="works-showcase" initialInView>
+        <MovingArchiveShowcase
+          onSelectProject={setSelectedProject}
+          onOpenVault={() => setVaultOpen(true)}
+        />
+      </SectionCompartment>
 
-      <CaseStudies />
-
-      <Footer />
+      <SectionCompartment id="footer">
+        <Footer />
+      </SectionCompartment>
 
       {/* ============ PROJECT CASE STUDY LIGHTBOX ============ */}
       <AnimatePresence>

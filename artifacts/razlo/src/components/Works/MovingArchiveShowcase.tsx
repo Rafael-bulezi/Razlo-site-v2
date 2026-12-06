@@ -1,34 +1,46 @@
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { ArrowRight, ChevronLeft, ChevronRight, Play } from 'lucide-react';
 import { CATEGORIES, PROJECTS } from '../../data/projects';
 import { optimizeCloudinaryUrl } from '../../lib/utils';
 import { Category, Project } from '../../types/project';
 import { useLanguage } from '../../i18n/LanguageContext';
 import './MovingArchiveShowcase.css';
 
-/* Lead order when All is selected so flagship covers including 25-28 lead the archive columns */
-const ALL_LEAD_IDS = ['25', '23', '18', '26', '27', '28', '01', '24', '19', '05', '17', '15'] as const;
-
-const COL_CONFIG = [
-  { direction: 'up' as const, duration: '52s', delay: '-4s' },
-  { direction: 'down' as const, duration: '58s', delay: '-18s' },
-  { direction: 'up' as const, duration: '54s', delay: '-10s' },
-  { direction: 'down' as const, duration: '62s', delay: '-24s' },
+/* Ordered slots inside Panel 1 Bento Grid across all 27 projects (9 per set + Showreel center) */
+const BENTO_BATCH_IDS: readonly (readonly [string, string, string, string, string, string, string, string, string])[] = [
+  ['25', '21', '23', '01', '26', '18', '09', '11', '05'],
+  ['27', '20', '24', '17', '28', '12', '03', '10', '15'],
+  ['02', '14', '12', '04', '16', '22', '13', '08', '06'],
 ];
+
+const BENTO_AREAS = [
+  'fashion',
+  'accent',
+  'banking',
+  'digital',
+  'city',
+  'music',
+  'ecommerce',
+  'audio',
+  'skyline',
+] as const;
+
+const Z_PLANE_LIFT = 240;
 
 const SLOT_BY_OFFSET: Record<
   number,
   { scale: number; y: number; z: number; ry: number; rx: number; rz: number; opacity: number; zIndex: number }
 > = {
-  [-2]: { scale: 0.68, y: -0.05, z: -140, ry: 12.5, rx: -0.8, rz: -1.8, opacity: 0.86, zIndex: 2 },
-  [-1]: { scale: 0.80, y: 0.005, z: -58, ry: 7.5, rx: 0.2, rz: -0.9, opacity: 0.95, zIndex: 4 },
+  [-2]: { scale: 0.68, y: -0.05, z: -140, ry: 12.5, rx: -0.8, rz: -1.8, opacity: 0.88, zIndex: 2 },
+  [-1]: { scale: 0.80, y: 0.005, z: -58, ry: 7.5, rx: 0.2, rz: -0.9, opacity: 0.96, zIndex: 4 },
   0: { scale: 1.12, y: -0.025, z: 32, ry: 0.0, rx: 0.0, rz: 0.0, opacity: 1.0, zIndex: 7 },
-  1: { scale: 0.80, y: 0.005, z: -58, ry: -7.5, rx: 0.2, rz: 0.9, opacity: 0.95, zIndex: 5 },
-  2: { scale: 0.68, y: -0.05, z: -140, ry: -12.5, rx: -0.8, rz: 1.8, opacity: 0.86, zIndex: 3 },
-  3: { scale: 0.56, y: -0.10, z: -210, ry: -15.0, rx: -1.5, rz: 2.3, opacity: 0.76, zIndex: 1 },
+  1: { scale: 0.80, y: 0.005, z: -58, ry: -7.5, rx: 0.2, rz: 0.9, opacity: 0.96, zIndex: 5 },
+  2: { scale: 0.68, y: -0.05, z: -140, ry: -12.5, rx: -0.8, rz: 1.8, opacity: 0.88, zIndex: 3 },
+  3: { scale: 0.56, y: -0.10, z: -210, ry: -15.0, rx: -1.5, rz: 2.3, opacity: 0.78, zIndex: 1 },
 };
 
 const REFERENCE_CURVE_SLOTS = [-2, -1, 0, 1, 2, 3].map((k) => SLOT_BY_OFFSET[k]);
+const MOBILE_CURVE_OFFSETS = [-1, 0, 1] as const;
 
 const mod = (n: number, m: number) => ((n % m) + m) % m;
 
@@ -57,16 +69,6 @@ function projectedHalfWidth(
   );
 }
 
-function buildColumnSegment(items: Project[], minCards = 6): Project[] {
-  if (items.length === 0) return [];
-  const repeats = Math.max(1, Math.ceil(minCards / items.length));
-  const segment: Project[] = [];
-  for (let i = 0; i < repeats; i++) {
-    segment.push(...items);
-  }
-  return segment;
-}
-
 interface MovingArchiveShowcaseProps {
   onSelectProject: (project: Project) => void;
   onOpenVault?: () => void;
@@ -83,27 +85,18 @@ export default function MovingArchiveShowcase({
   const cardRefs = useRef<(HTMLButtonElement | null)[]>([]);
 
   const [activeCategory, setActiveCategory] = useState<Category>('All');
+  const [bentoBatchIdx, setBentoBatchIdx] = useState(0);
   const [activeIndex, setActiveIndex] = useState(1);
   const [isDragging, setIsDragging] = useState(false);
-  const [isCompactCols, setIsCompactCols] = useState<boolean>(() =>
-    typeof window !== 'undefined' ? window.matchMedia('(max-width: 768px)').matches : false
-  );
 
-  useEffect(() => {
-    if (typeof window === 'undefined') return;
-    const mq = window.matchMedia('(max-width: 768px)');
-    setIsCompactCols(mq.matches);
-    const onChange = (e: MediaQueryListEvent) => setIsCompactCols(e.matches);
-    mq.addEventListener('change', onChange);
-    return () => mq.removeEventListener('change', onChange);
-  }, []);
+  const projectsById = useMemo(() => new Map(PROJECTS.map((p) => [p.id, p])), []);
 
   const orderedAll = useMemo<Project[]>(() => {
-    const byId = new Map(PROJECTS.map((p) => [p.id, p]));
-    const lead = ALL_LEAD_IDS.map((id) => byId.get(id)).filter((p): p is Project => Boolean(p));
+    const leadIds = BENTO_BATCH_IDS[0];
+    const lead = leadIds.map((id) => projectsById.get(id)).filter((p): p is Project => Boolean(p));
     const leadSet = new Set(lead.map((p) => p.id));
     return [...lead, ...PROJECTS.filter((p) => !leadSet.has(p.id))];
-  }, []);
+  }, [projectsById]);
 
   const categoryCounts = useMemo<Partial<Record<Category, number>>>(() => {
     const counts: Partial<Record<Category, number>> = { All: PROJECTS.length };
@@ -123,19 +116,15 @@ export default function MovingArchiveShowcase({
   const isAllView = activeCategory === 'All';
   const count = featured.length;
 
-  const conveyorColumns = useMemo(() => {
-    if (!isAllView) return [];
-    const colCount = isCompactCols ? 2 : 4;
-    const buckets: Project[][] = Array.from({ length: colCount }, () => []);
-    orderedAll.forEach((project, idx) => {
-      buckets[idx % colCount].push(project);
-    });
-    return buckets.map((bucket, colIdx) => ({
-      colIdx,
-      config: COL_CONFIG[colIdx % COL_CONFIG.length],
-      segment: buildColumnSegment(bucket, 6),
-    }));
-  }, [isAllView, isCompactCols, orderedAll]);
+  const bentoProjects = useMemo(() => {
+    const ids = BENTO_BATCH_IDS[bentoBatchIdx % BENTO_BATCH_IDS.length];
+    return ids.map((id, slotIdx) => projectsById.get(id) ?? orderedAll[slotIdx % orderedAll.length]);
+  }, [bentoBatchIdx, projectsById, orderedAll]);
+
+  const razloReelProject = useMemo(
+    () => projectsById.get('19') ?? orderedAll[0],
+    [projectsById, orderedAll]
+  );
 
   const dragRef = useRef({
     active: false,
@@ -199,10 +188,11 @@ export default function MovingArchiveShowcase({
     const rootSt = showcase ? getComputedStyle(showcase) : getComputedStyle(stage);
     const stageSt = getComputedStyle(stage);
     const rect = stage.getBoundingClientRect();
+    const isMobileStage = rect.width < 640;
 
     const availW = Math.max(
-      300,
-      rect.width - (parseFloat(stageSt.paddingLeft) || 16) - (parseFloat(stageSt.paddingRight) || 16)
+      260,
+      rect.width - (parseFloat(stageSt.paddingLeft) || 12) - (parseFloat(stageSt.paddingRight) || 12)
     );
     const availH = Math.max(
       240,
@@ -210,32 +200,41 @@ export default function MovingArchiveShowcase({
     );
     const P =
       parseFloat(stageSt.perspective) ||
-      Math.min(1960, Math.max(1320, window.innerWidth * 1.05));
-    const aspect = parseFloat(rootSt.getPropertyValue('--ma-aspect')) || 0.74;
+      Math.min(2200, Math.max(1560, window.innerWidth * 1.05 + Z_PLANE_LIFT));
+    const baseP = Math.max(800, P - Z_PLANE_LIFT);
+    const aspect = parseFloat(rootSt.getPropertyValue('--ma-aspect')) || 0.75;
     const baseGap =
       parseFloat(rootSt.getPropertyValue('--ma-gap')) ||
       Math.min(12, Math.max(7, window.innerWidth * 0.007));
     const curveLift = parseFloat(rootSt.getPropertyValue('--ma-curve-lift')) || 0.9;
     const curveBiasY = parseFloat(rootSt.getPropertyValue('--ma-curve-bias-y')) || 0.025;
 
+    const activeSlots = isMobileStage
+      ? MOBILE_CURVE_OFFSETS.map((k) => SLOT_BY_OFFSET[k])
+      : REFERENCE_CURVE_SLOTS;
+
     let totalGapW = 0;
-    for (let i = 0; i < REFERENCE_CURVE_SLOTS.length - 1; i++) {
-      totalGapW += baseGap * 0.5 * (REFERENCE_CURVE_SLOTS[i].scale + REFERENCE_CURVE_SLOTS[i + 1].scale);
+    for (let i = 0; i < activeSlots.length - 1; i++) {
+      totalGapW += baseGap * 0.5 * (activeSlots[i].scale + activeSlots[i + 1].scale);
     }
 
     let unitSum = 0;
-    for (let i = 0; i < REFERENCE_CURVE_SLOTS.length; i++) {
-      unitSum += projectedHalfWidth(1, 1 / aspect, REFERENCE_CURVE_SLOTS[i], P) * 2;
+    for (let i = 0; i < activeSlots.length; i++) {
+      unitSum += projectedHalfWidth(1, 1 / aspect, activeSlots[i], baseP) * 2;
     }
 
-    const cardW = Math.min((availW - totalGapW) / unitSum, (availH / 1.24) * aspect, 340);
+    const maxCardW = isMobileStage ? 228 : 340;
+    const cardW = Math.max(
+      148,
+      Math.min((availW - totalGapW) / unitSum, (availH / (isMobileStage ? 1.18 : 1.24)) * aspect, maxCardW)
+    );
     const cardH = cardW / aspect;
     stage.style.setProperty('--ma-card-w', `${cardW.toFixed(2)}px`);
     stage.style.setProperty('--ma-card-h', `${cardH.toFixed(2)}px`);
 
     const hw: Record<number, number> = {};
     [-2, -1, 0, 1, 2, 3].forEach((off) => {
-      hw[off] = projectedHalfWidth(cardW, cardH, SLOT_BY_OFFSET[off], P);
+      hw[off] = projectedHalfWidth(cardW, cardH, SLOT_BY_OFFSET[off], baseP);
     });
     const gapStep = (a: number, b: number) =>
       baseGap * 0.5 * (SLOT_BY_OFFSET[a].scale + SLOT_BY_OFFSET[b].scale);
@@ -248,7 +247,7 @@ export default function MovingArchiveShowcase({
     posX[-2] = posX[-1] - (hw[-1] + gapStep(-2, -1) + hw[-2]);
 
     let centerShiftX = 0;
-    if (count >= 6) {
+    if (!isMobileStage && count >= 6) {
       const rightEdge = posX[3] + hw[3];
       const leftEdge = posX[-2] - hw[-2];
       if (rightEdge > availW * 0.5) {
@@ -262,13 +261,14 @@ export default function MovingArchiveShowcase({
       const el = cardRefs.current[cardIdx];
       if (!el) continue;
       const offset = getSignedOffset(cardIdx, activeIndex, count);
-      const slot = SLOT_BY_OFFSET[offset];
+      const hiddenOnMobile = isMobileStage && Math.abs(offset) > 1;
+      const slot = hiddenOnMobile ? undefined : SLOT_BY_OFFSET[offset];
       if (!slot) {
         const dir = offset > 0 ? 1 : -1;
         el.dataset.hidden = 'true';
-        el.style.setProperty('--tx', `${(dir * availW * 0.36).toFixed(2)}px`);
+        el.style.setProperty('--tx', `${(dir * availW * 0.42).toFixed(2)}px`);
         el.style.setProperty('--ty', `${(0.06 * cardH).toFixed(2)}px`);
-        el.style.setProperty('--tz', '-280px');
+        el.style.setProperty('--tz', '0px');
         el.style.setProperty('--ry', `${dir * -16}deg`);
         el.style.setProperty('--rx', '-2deg');
         el.style.setProperty('--rz', `${dir * 2.5}deg`);
@@ -279,10 +279,11 @@ export default function MovingArchiveShowcase({
       }
 
       delete el.dataset.hidden;
-      const invP = (P - slot.z) / P;
+      const liftedZ = slot.z + Z_PLANE_LIFT;
+      const invP = (P - liftedZ) / P;
       el.style.setProperty('--tx', `${((posX[offset] + centerShiftX) * invP).toFixed(2)}px`);
       el.style.setProperty('--ty', `${((slot.y * curveLift + curveBiasY) * cardH * invP).toFixed(2)}px`);
-      el.style.setProperty('--tz', `${slot.z}px`);
+      el.style.setProperty('--tz', `${liftedZ}px`);
       el.style.setProperty('--ry', `${slot.ry}deg`);
       el.style.setProperty('--rx', `${slot.rx}deg`);
       el.style.setProperty('--rz', `${slot.rz}deg`);
@@ -324,8 +325,8 @@ export default function MovingArchiveShowcase({
     if (!d.active || e.pointerId !== d.id) return;
     const dx = e.clientX - d.startX;
     const dy = e.clientY - d.startY;
-    if (!d.moved && Math.hypot(dx, dy) >= 8) {
-      if (Math.abs(dx) >= Math.abs(dy) * 0.75) {
+    if (!d.moved && Math.hypot(dx, dy) >= 18) {
+      if (Math.abs(dx) >= Math.abs(dy) * 0.8) {
         d.moved = true;
         setIsDragging(true);
       } else {
@@ -401,45 +402,65 @@ export default function MovingArchiveShowcase({
   const lineWarmB = `ma-line-b-${uid}`;
   const lineWarmC = `ma-line-c-${uid}`;
 
-  const renderColumnCard = (
-    rawProject: Project,
-    key: string,
-    interactive = true,
-    eager = false
-  ) => {
+  const renderBentoCard = (rawProject: Project, area: (typeof BENTO_AREAS)[number]) => {
     const project = localizeProject(rawProject);
-    const catShort = shortCatLabel(rawProject.category);
+    const isVideo = Boolean(rawProject.videoUrl);
+    const showOverlay = area !== 'accent';
+    const isCompactMeta = area === 'audio' || area === 'skyline';
+
     return (
       <button
-        key={key}
+        key={`${bentoBatchIdx}-${area}-${rawProject.id}`}
         type="button"
-        className="ma-card ma-card--col"
-        tabIndex={interactive ? 0 : -1}
+        className={`ma-bento-card ma-bento-card--${area}`}
         aria-label={t(
           `Open ${project.title} case study`,
           `Abrir estudo de caso ${project.title}`
         )}
         onClick={() => onSelectProject(rawProject)}
       >
-        <div className="ma-card__core">
-          <div className="ma-card__media">
-            <img
-              src={optimizeCloudinaryUrl(project.image, 800)}
-              alt={`${project.title} — ${catLabel(rawProject.category)}`}
-              width={540}
-              height={720}
-              loading={eager ? 'eager' : 'lazy'}
-              decoding="async"
-            />
+        <img
+          src={optimizeCloudinaryUrl(project.image, area === 'fashion' || area === 'music' ? 1100 : 850)}
+          alt={`${project.title} — ${catLabel(rawProject.category)}`}
+          loading="eager"
+          decoding="async"
+        />
+        <div className="ma-bento-vignette" aria-hidden="true" />
+        {showOverlay && (
+          <div className={`ma-bento-overlay${isCompactMeta ? ' ma-bento-overlay--end' : ''}`}>
+            {!isCompactMeta && (
+              <div className="ma-bento-meta">
+                <h2>{project.title}</h2>
+                <span>{catLabel(rawProject.category)}</span>
+              </div>
+            )}
+            {area === 'fashion' ? (
+              <span className="ma-bento-circle ma-bento-circle--lg ma-bento-circle--play" aria-hidden="true">
+                <Play size={14} fill="currentColor" strokeWidth={0} />
+              </span>
+            ) : area === 'skyline' ? (
+              <span className="ma-bento-circle ma-bento-circle--lg" aria-hidden="true">
+                {isVideo ? (
+                  <Play size={14} fill="currentColor" strokeWidth={0} />
+                ) : (
+                  <ArrowRight size={15} strokeWidth={1.9} />
+                )}
+              </span>
+            ) : area === 'audio' ? (
+              <span className="ma-bento-circle ma-bento-circle--sm" aria-hidden="true">
+                <ArrowRight size={13} strokeWidth={2} />
+              </span>
+            ) : area === 'digital' || area === 'city' ? (
+              <span className="ma-bento-circle ma-bento-circle--ghost" aria-hidden="true">
+                <ArrowRight size={14} strokeWidth={1.9} />
+              </span>
+            ) : area === 'ecommerce' ? null : (
+              <span className="ma-bento-circle" aria-hidden="true">
+                <ArrowRight size={14} strokeWidth={1.9} />
+              </span>
+            )}
           </div>
-          <div className="ma-card__top">
-            <span className="ma-card__kicker">{catShort}</span>
-          </div>
-          <footer className="ma-card__footer">
-            <h2 className="ma-card__title">{project.title}</h2>
-            <span className="ma-card__rule" aria-hidden="true" />
-          </footer>
-        </div>
+        )}
       </button>
     );
   };
@@ -463,66 +484,92 @@ export default function MovingArchiveShowcase({
       >
         <defs>
           <linearGradient id={lineWarmA} x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor="#c45212" stopOpacity="0.34" />
-            <stop offset="55%" stopColor="#de7d42" stopOpacity="0.22" />
-            <stop offset="100%" stopColor="#e89e6c" stopOpacity="0" />
+            <stop offset="0%" stopColor="#c45212" stopOpacity="0.44" />
+            <stop offset="55%" stopColor="#de7d42" stopOpacity="0.26" />
+            <stop offset="100%" stopColor="#e89e6c" stopOpacity="0.04" />
           </linearGradient>
           <linearGradient id={lineWarmB} x1="100%" y1="0%" x2="0%" y2="100%">
-            <stop offset="0%" stopColor="#b84a10" stopOpacity="0.32" />
-            <stop offset="60%" stopColor="#df8448" stopOpacity="0.18" />
-            <stop offset="100%" stopColor="#f0b68a" stopOpacity="0" />
+            <stop offset="0%" stopColor="#b84a10" stopOpacity="0.42" />
+            <stop offset="60%" stopColor="#df8448" stopOpacity="0.22" />
+            <stop offset="100%" stopColor="#f0b68a" stopOpacity="0.04" />
           </linearGradient>
           <linearGradient id={lineWarmC} x1="0%" y1="100%" x2="100%" y2="0%">
-            <stop offset="0%" stopColor="#c45212" stopOpacity="0.30" />
-            <stop offset="55%" stopColor="#de7e44" stopOpacity="0.18" />
-            <stop offset="100%" stopColor="#f0b68a" stopOpacity="0" />
+            <stop offset="0%" stopColor="#c45212" stopOpacity="0.38" />
+            <stop offset="55%" stopColor="#de7e44" stopOpacity="0.24" />
+            <stop offset="100%" stopColor="#f0b68a" stopOpacity="0.04" />
           </linearGradient>
         </defs>
 
         <path
           className="ma-arch-stroke"
-          d="M -20 190 C 120 120, 230 48, 340 -10"
+          d="M -60 490 C 260 220, 660 120, 1080 185 C 1320 222, 1500 315, 1660 430"
           stroke={`url(#${lineWarmA})`}
-          strokeWidth="1.15"
+          strokeWidth="1.25"
         />
         <path
           className="ma-arch-stroke"
-          d="M -20 285 C 95 215, 190 120, 255 -10"
+          d="M -60 725 C 340 890, 820 905, 1280 760 C 1440 710, 1560 650, 1660 595"
+          stroke={`url(#${lineWarmC})`}
+          strokeWidth="1.2"
+        />
+        <path
+          className="ma-arch-stroke"
+          d="M -40 310 C 180 510, 210 740, 40 970"
           stroke={`url(#${lineWarmA})`}
-          strokeWidth="0.85"
+          strokeWidth="1.05"
+          strokeOpacity="0.72"
+        />
+        <path
+          className="ma-arch-stroke"
+          d="M 1590 120 C 1410 350, 1390 640, 1580 940"
+          stroke={`url(#${lineWarmB})`}
+          strokeWidth="1.05"
+          strokeOpacity="0.72"
+        />
+        <path
+          className="ma-arch-stroke"
+          d="M -20 190 C 145 110, 265 40, 410 -10"
+          stroke={`url(#${lineWarmA})`}
+          strokeWidth="1.3"
+        />
+        <path
+          className="ma-arch-stroke"
+          d="M -20 295 C 110 218, 210 122, 290 -10"
+          stroke={`url(#${lineWarmA})`}
+          strokeWidth="0.95"
+          strokeOpacity="0.75"
+        />
+        <path
+          className="ma-arch-stroke"
+          d="M 1140 -10 C 1275 98, 1435 170, 1620 225"
+          stroke={`url(#${lineWarmB})`}
+          strokeWidth="1.3"
+        />
+        <path
+          className="ma-arch-stroke"
+          d="M 1290 -10 C 1385 68, 1495 118, 1620 145"
+          stroke={`url(#${lineWarmB})`}
+          strokeWidth="0.95"
           strokeOpacity="0.7"
-        />
-        <path
-          className="ma-arch-stroke"
-          d="M 1190 -10 C 1300 90, 1435 160, 1620 205"
-          stroke={`url(#${lineWarmB})`}
-          strokeWidth="1.15"
-        />
-        <path
-          className="ma-arch-stroke"
-          d="M 1310 -10 C 1395 62, 1495 112, 1620 135"
-          stroke={`url(#${lineWarmB})`}
-          strokeWidth="0.85"
-          strokeOpacity="0.65"
         />
         <path
           className="ma-arch-stroke"
           d="M -20 755 C 125 810, 245 875, 365 970"
           stroke={`url(#${lineWarmC})`}
-          strokeWidth="1.1"
+          strokeWidth="1.2"
         />
         <path
           className="ma-arch-stroke"
           d="M 1215 970 C 1335 885, 1465 820, 1620 780"
           stroke={`url(#${lineWarmC})`}
-          strokeWidth="1.15"
+          strokeWidth="1.25"
         />
         <path
           className="ma-arch-stroke"
           d="M 1340 970 C 1430 912, 1525 874, 1620 854"
           stroke={`url(#${lineWarmC})`}
-          strokeWidth="0.85"
-          strokeOpacity="0.65"
+          strokeWidth="0.95"
+          strokeOpacity="0.7"
         />
       </svg>
 
@@ -572,36 +619,76 @@ export default function MovingArchiveShowcase({
         </div>
       </nav>
 
-      {/* "All" View: 4 Vertical Alternating Conveyor Columns with Top & Bottom Phase Fades */}
+      {/* "All" View: Panel 1 Asymmetric 5x6 Bento Grid */}
       {isAllView ? (
         <div
-          className="ma-columns-viewport"
+          className="ma-bento-wrap"
           role="region"
-          aria-label={t('Portfolio projects showcase', 'Mostruário de projetos')}
+          aria-label={t('Portfolio bento showcase', 'Mostruário de projetos em grelha bento')}
         >
-          <div className="ma-columns-grid">
-            {conveyorColumns.map(({ colIdx, config, segment }) => (
-              <div key={`col-${conveyorColumns.length}-${colIdx}`} className="ma-col-lane">
-                <div
-                  className={`ma-col-track ma-col-track--${config.direction}`}
-                  style={{
-                    animationDuration: config.duration,
-                    animationDelay: config.delay,
-                  }}
-                >
-                  <div className="ma-col-half">
-                    {segment.map((proj, idx) =>
-                      renderColumnCard(proj, `c${colIdx}-a-${idx}-${proj.id}`, idx < 6, idx < 2)
-                    )}
-                  </div>
-                  <div className="ma-col-half" aria-hidden="true">
-                    {segment.map((proj, idx) =>
-                      renderColumnCard(proj, `c${colIdx}-b-${idx}-${proj.id}`, false, false)
-                    )}
-                  </div>
+          <div className="ma-bento-grid">
+            {bentoProjects.slice(0, 4).map((proj, i) => renderBentoCard(proj, BENTO_AREAS[i]))}
+
+            {/* Col 3 Top: Signature Razlo Monogram Card opening Showreel */}
+            <button
+              type="button"
+              className="ma-bento-card ma-bento-card--razlo"
+              aria-label={t('Open Razlo Motion Showreel', 'Abrir Showreel Razlo')}
+              onClick={() => onSelectProject(razloReelProject)}
+            >
+              <div className="ma-bento-monogram" aria-hidden="true">R</div>
+              <div className="ma-bento-overlay">
+                <div className="ma-bento-meta">
+                  <h2>Razlo Studio</h2>
+                  <span>{t('Showreel', 'Showreel')}</span>
                 </div>
               </div>
-            ))}
+            </button>
+
+            {/* Col 3 Middle: Studio Badge Tile cycling through all 27 works batches */}
+            <button
+              type="button"
+              className="ma-bento-card ma-bento-card--badge"
+              aria-label={t('See next curated set of projects', 'Ver próximo conjunto de projetos')}
+              onClick={() => setBentoBatchIdx((i) => (i + 1) % BENTO_BATCH_IDS.length)}
+            >
+              <img
+                src="/projects/covers/rafael-founder.webp"
+                alt="Rafael Bulezi"
+                className="ma-bento-badge-avatar"
+                loading="eager"
+                decoding="async"
+              />
+              <span className="ma-bento-badge-arrow" aria-hidden="true">
+                <ArrowRight size={14} strokeWidth={2} />
+              </span>
+            </button>
+
+            {bentoProjects.slice(4, 9).map((proj, i) => renderBentoCard(proj, BENTO_AREAS[i + 4]))}
+          </div>
+
+          <div className="ma-bento-pager" role="group" aria-label={t('Switch project set', 'Trocar coleção')}>
+            <button
+              type="button"
+              className="razlo-glass-control ma-bento-pager-btn"
+              onClick={() =>
+                setBentoBatchIdx((i) => (i - 1 + BENTO_BATCH_IDS.length) % BENTO_BATCH_IDS.length)
+              }
+              aria-label={t('Previous project set', 'Conjunto anterior')}
+            >
+              <span><ChevronLeft size={16} strokeWidth={2} /></span>
+            </button>
+            <span className="ma-bento-pager-count">
+              {String(bentoBatchIdx + 1).padStart(2, '0')} / {String(BENTO_BATCH_IDS.length).padStart(2, '0')}
+            </span>
+            <button
+              type="button"
+              className="razlo-glass-control ma-bento-pager-btn"
+              onClick={() => setBentoBatchIdx((i) => (i + 1) % BENTO_BATCH_IDS.length)}
+              aria-label={t('Next project set', 'Próximo conjunto')}
+            >
+              <span><ChevronRight size={16} strokeWidth={2} /></span>
+            </button>
           </div>
         </div>
       ) : (
@@ -620,7 +707,7 @@ export default function MovingArchiveShowcase({
           onPointerDown={handleStagePointerDown}
           onPointerMove={handleStagePointerMove}
           onPointerUp={handleStagePointerUp}
-          onPointerCancel={handleStagePointerUp}
+          onPointerCancel={handleStagePointerLeave}
           onPointerLeave={handleStagePointerLeave}
           onWheel={handleStageWheel}
           onKeyDown={handleStageKeyDown}
@@ -680,10 +767,19 @@ export default function MovingArchiveShowcase({
                   <div className="ma-card__media">
                     <img
                       src={optimizeCloudinaryUrl(project.image, 900)}
+                      alt=""
+                      aria-hidden="true"
+                      className="ma-card__bg"
+                      loading="eager"
+                      decoding="async"
+                    />
+                    <img
+                      src={optimizeCloudinaryUrl(project.image, 900)}
                       alt={`${project.title} — ${catLabel(rawProject.category)}`}
+                      className="ma-card__fg"
                       width={540}
                       height={720}
-                      loading={idx < 4 ? 'eager' : 'lazy'}
+                      loading="eager"
                       decoding="async"
                     />
                   </div>

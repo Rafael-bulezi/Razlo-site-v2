@@ -113,21 +113,62 @@ body {
   border-color: rgba(255, 255, 255, 0.1);
 }
 
-/* Viewport compartmentalization — target animated classes only (zero global * recalculation) */
+/* Viewport & modal compartmentalization — pause offscreen or occluded infinite animations */
 [data-section][data-in-view="false"] .glass-bubble,
 [data-section][data-in-view="false"] .crystal-bubble,
 [data-section][data-in-view="false"] .sp-bubble,
+[data-section][data-in-view="false"] .sp-orb,
+[data-section][data-in-view="false"] .sp-chevron,
+[data-section][data-in-view="false"] .hero-floating-orb,
 [data-section][data-in-view="false"] .rv-star,
 [data-section][data-in-view="false"] .rv-sphere-tr,
 [data-section][data-in-view="false"] .rv-sphere-bl,
 [data-section][data-in-view="false"] .rv-sphere-ml,
 [data-section][data-in-view="false"] .rv-sphere-ll,
 [data-section][data-in-view="false"] .rv-sphere-mr,
+[data-section][data-in-view="false"] .rv-spine-runner,
+[data-section][data-in-view="false"] .rv-pill::after,
+[data-section][data-in-view="false"] .rv-icon-motion--craft,
+[data-section][data-in-view="false"] .rv-craft-eye,
+[data-section][data-in-view="false"] .rv-craft-slit,
+[data-section][data-in-view="false"] .rv-icon-motion--care,
+[data-section][data-in-view="false"] .rv-icon-motion--connection,
+[data-section][data-in-view="false"] .rv-conn-core,
+[data-section][data-in-view="false"] .rv-conn-node,
 [data-section][data-in-view="false"] .rv-scroll-cue__chevron,
+[data-section][data-in-view="false"] .pm-orb,
+[data-section][data-in-view="false"] .pm-bridge__flow,
+[data-section][data-in-view="false"] .pm-pill::after,
+[data-section][data-in-view="false"] .ft-orb,
+[data-section][data-in-view="false"] .ct-orb,
+[data-section][data-in-view="false"] .ma-col-track,
 [data-section][data-in-view="false"] .fan,
 [data-section][data-in-view="false"] .caret,
-[data-section][data-in-view="false"] .offer svg {
-  animation-play-state: paused;
+[data-section][data-in-view="false"] .offer svg,
+[data-section][data-in-view="false"] .marquee-track-v2,
+[data-section][data-in-view="false"] .animate-flowing-energy,
+:root[data-modal-open="true"] [data-section] .sp-orb,
+:root[data-modal-open="true"] [data-section] .sp-chevron,
+:root[data-modal-open="true"] [data-section] .hero-floating-orb,
+:root[data-modal-open="true"] [data-section] .rv-star,
+:root[data-modal-open="true"] [data-section] .rv-sphere-tr,
+:root[data-modal-open="true"] [data-section] .rv-sphere-bl,
+:root[data-modal-open="true"] [data-section] .rv-sphere-ml,
+:root[data-modal-open="true"] [data-section] .rv-sphere-ll,
+:root[data-modal-open="true"] [data-section] .rv-sphere-mr,
+:root[data-modal-open="true"] [data-section] .rv-spine-runner,
+:root[data-modal-open="true"] [data-section] .rv-pill::after,
+:root[data-modal-open="true"] [data-section] .rv-icon-motion--craft,
+:root[data-modal-open="true"] [data-section] .rv-icon-motion--care,
+:root[data-modal-open="true"] [data-section] .rv-icon-motion--connection,
+:root[data-modal-open="true"] [data-section] .rv-scroll-cue__chevron,
+:root[data-modal-open="true"] [data-section] .pm-orb,
+:root[data-modal-open="true"] [data-section] .pm-bridge__flow,
+:root[data-modal-open="true"] [data-section] .pm-pill::after,
+:root[data-modal-open="true"] [data-section] .ft-orb,
+:root[data-modal-open="true"] [data-section] .ct-orb,
+:root[data-modal-open="true"] [data-section] .ma-col-track {
+  animation-play-state: paused !important;
 }
 
 @layer utilities {

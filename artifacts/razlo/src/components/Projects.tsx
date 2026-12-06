@@ -247,11 +247,20 @@ export default function Projects() {
                       <div className="sp-card__media">
                         <img
                           src={optimizeCloudinaryUrl(project.image, 900)}
+                          alt=""
+                          aria-hidden="true"
+                          className="sp-card__bg"
+                          loading="eager"
+                          decoding="sync"
+                        />
+                        <img
+                          src={optimizeCloudinaryUrl(project.image, 900)}
                           alt={`${project.title} — ${project.category}`}
+                          className="sp-card__fg"
                           width={540}
                           height={720}
-                          loading="lazy"
-                          decoding="async"
+                          loading="eager"
+                          decoding="sync"
                         />
                       </div>
 
