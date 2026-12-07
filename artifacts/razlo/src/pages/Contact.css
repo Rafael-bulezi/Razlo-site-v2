@@ -762,6 +762,15 @@
   outline-offset: 3px;
 }
 
+@media (max-width: 767px) {
+  .ct-lede {
+    display: none;
+  }
+  .ct-info-bar {
+    margin-top: 1.15rem;
+  }
+}
+
 @media (max-width: 640px) {
   .ct-orb--mid-bead,
   .ct-orb--tr-bead {

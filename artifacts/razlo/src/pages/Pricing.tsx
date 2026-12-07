@@ -1,6 +1,6 @@
-import { useId, useState } from 'react';
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { ArrowUpRight, Check } from 'lucide-react';
+import { ArrowUpRight, Check, ChevronLeft, ChevronRight } from 'lucide-react';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
 import SectionCompartment from '../components/SectionCompartment';
@@ -189,6 +189,8 @@ const PRICING_DATA: Record<PricingCategory, PricingPlan[]> = {
 
 const CATEGORIES = Object.keys(PRICING_DATA) as PricingCategory[];
 
+const modPr = (n: number, m: number) => ((n % m) + m) % m;
+
 function formatKwanza(amount: number) {
   const grouped = new Intl.NumberFormat('pt-AO', {
     maximumFractionDigits: 0,
@@ -225,7 +227,79 @@ export default function Pricing() {
   const uid = useId().replace(/:/g, '');
   const [currency, setCurrency] = useState<Currency>('USD');
   const [category, setCategory] = useState<PricingCategory>('Web');
+  const [isMobileViewport, setIsMobileViewport] = useState(() =>
+    typeof window !== 'undefined' ? window.innerWidth <= 767 : false
+  );
+  const [mobileSlideIdx, setMobileSlideIdx] = useState(0);
+
+  const trackRef = useRef<HTMLDivElement | null>(null);
+  const slideRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const scrollRafRef = useRef<number>(0);
+
   const { navigate } = useCurtain();
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const mq = window.matchMedia('(max-width: 767px)');
+    const sync = () => setIsMobileViewport(mq.matches);
+    sync();
+    mq.addEventListener('change', sync);
+    return () => mq.removeEventListener('change', sync);
+  }, []);
+
+  useEffect(() => {
+    setMobileSlideIdx(0);
+    if (trackRef.current) {
+      trackRef.current.scrollTo({ left: 0, behavior: 'auto' });
+    }
+  }, [category]);
+
+  useEffect(() => {
+    return () => {
+      if (scrollRafRef.current) window.cancelAnimationFrame(scrollRafRef.current);
+    };
+  }, []);
+
+  const mobileSlideCount = category === 'Partnership' ? 3 : PRICING_DATA[category].length;
+  slideRefs.current.length = mobileSlideCount;
+
+  const scrollToSlide = useCallback(
+    (targetIdx: number) => {
+      if (mobileSlideCount <= 0) return;
+      const clamped = modPr(targetIdx, mobileSlideCount);
+      setMobileSlideIdx(clamped);
+      const track = trackRef.current;
+      const slide = slideRefs.current[clamped];
+      if (!track || !slide) return;
+      const targetLeft =
+        clamped === 0 ? 0 : Math.max(0, slide.offsetLeft - track.offsetLeft - 20);
+      track.scrollTo({ left: targetLeft, behavior: 'smooth' });
+    },
+    [mobileSlideCount]
+  );
+
+  const handleTrackScroll = useCallback(() => {
+    if (scrollRafRef.current) window.cancelAnimationFrame(scrollRafRef.current);
+    scrollRafRef.current = window.requestAnimationFrame(() => {
+      const track = trackRef.current;
+      if (!track) return;
+      const trackRect = track.getBoundingClientRect();
+      const targetX = trackRect.left + trackRect.width * 0.36;
+      let bestIdx = 0;
+      let bestDist = Infinity;
+      slideRefs.current.forEach((slide, idx) => {
+        if (!slide) return;
+        const r = slide.getBoundingClientRect();
+        const center = r.left + r.width * 0.5;
+        const d = Math.abs(center - targetX);
+        if (d < bestDist) {
+          bestDist = d;
+          bestIdx = idx;
+        }
+      });
+      setMobileSlideIdx(bestIdx);
+    });
+  }, []);
 
   const orbGradId = `pr-orb-${uid}`;
   const orbRimId = `pr-rim-${uid}`;
@@ -375,9 +449,210 @@ export default function Pricing() {
           )}
         </p>
 
-        {/* ============ 4-COLUMN TIER GRID OR PARTNERSHIP ============ */}
-        <AnimatePresence mode="wait">
-          {category === 'Partnership' ? (
+        {/* ============ 4-COLUMN TIER GRID OR MOBILE HORIZONTAL SNAP CAROUSEL ============ */}
+        {isMobileViewport ? (
+          <section
+            key={`mob-${category}`}
+            className="pr-mobile-wrap"
+            aria-label={t(`${category} pricing plans`, `Planos de ${CATEGORY_PT[category]}`)}
+          >
+            <div
+              ref={trackRef}
+              className="pr-carousel-track"
+              onScroll={handleTrackScroll}
+              role="region"
+              aria-roledescription="carousel"
+            >
+              {category === 'Partnership' ? (
+                <>
+                  {[0, 1, 2].map((slideIdx) => (
+                    <div
+                      key={slideIdx}
+                      ref={(el) => {
+                        slideRefs.current[slideIdx] = el;
+                      }}
+                      className="pr-carousel-slide"
+                    >
+                      {slideIdx === 0 && (
+                        <article className="pr-card is-featured pr-carousel-card">
+                          <div className="pr-card-top">
+                            <div className="pr-card-head">
+                              <span className="pr-card-kicker">{t('Partnership', 'Parceria')}</span>
+                              <span className="pr-card-badge">{t('Cohort', 'Ciclo')}</span>
+                            </div>
+                            <h2 className="pr-card-title">
+                              {t('Equity & revenue-share', 'Participação & receita')}
+                            </h2>
+                            <p className="pr-card-note">
+                              {t('For early-stage startups & growth brands', 'Startups & marcas em crescimento')}
+                            </p>
+                            <div className="pr-card-rule" />
+                            <p className="pr-partner-slide-body">
+                              {t(
+                                'We invest our design, engineering, and storytelling power for shared upside. Only 2–3 partner brands per cohort.',
+                                'Investimos design, engenharia e narrativa em troca de receita partilhada. Apenas 2 a 3 parceiros por ciclo.'
+                              )}
+                            </p>
+                          </div>
+                          <button
+                            type="button"
+                            className="pr-card-cta is-featured"
+                            onClick={() => navigate('/contact?category=Partnership')}
+                          >
+                            <span>{t('Apply for partnership', 'Candidatar-se')}</span>
+                            <ArrowUpRight size={14} strokeWidth={2} aria-hidden="true" />
+                          </button>
+                        </article>
+                      )}
+                      {slideIdx === 1 && (
+                        <article className="pr-card pr-carousel-card">
+                          <div className="pr-card-top">
+                            <div className="pr-card-head">
+                              <span className="pr-card-kicker">{t('Partnership · 02', 'Parceria · 02')}</span>
+                            </div>
+                            <h2 className="pr-card-title">{t('What we bring', 'O que trazemos')}</h2>
+                            <div className="pr-card-rule" />
+                            <ul className="pr-card-features">
+                              <li><Check size={13} strokeWidth={2.2} /><span>{t('Full digital design & branding', 'Design digital e branding completo')}</span></li>
+                              <li><Check size={13} strokeWidth={2.2} /><span>{t('Production-grade React/Next.js code', 'Código React/Next.js de produção')}</span></li>
+                              <li><Check size={13} strokeWidth={2.2} /><span>{t('AI content engine & video strategy', 'Motor de conteúdo IA e estratégia de vídeo')}</span></li>
+                              <li><Check size={13} strokeWidth={2.2} /><span>{t('Ongoing optimization & support', 'Otimização e acompanhamento contínuo')}</span></li>
+                            </ul>
+                          </div>
+                          <button
+                            type="button"
+                            className="pr-card-cta"
+                            onClick={() => navigate('/contact?category=Partnership')}
+                          >
+                            <span>{t('Apply for partnership', 'Candidatar-se')}</span>
+                            <ArrowUpRight size={14} strokeWidth={2} aria-hidden="true" />
+                          </button>
+                        </article>
+                      )}
+                      {slideIdx === 2 && (
+                        <article className="pr-card pr-carousel-card">
+                          <div className="pr-card-top">
+                            <div className="pr-card-head">
+                              <span className="pr-card-kicker">{t('Partnership · 03', 'Parceria · 03')}</span>
+                            </div>
+                            <h2 className="pr-card-title">{t('Who qualifies', 'Quem se qualifica')}</h2>
+                            <div className="pr-card-rule" />
+                            <ul className="pr-card-features">
+                              <li><Check size={13} strokeWidth={2.2} /><span>{t('Clear validation or traction', 'Validação clara ou tração inicial')}</span></li>
+                              <li><Check size={13} strokeWidth={2.2} /><span>{t('Dedicated team in Angola or remote', 'Equipa dedicada em Angola ou remota')}</span></li>
+                              <li><Check size={13} strokeWidth={2.2} /><span>{t('High-growth digital or consumer model', 'Modelo de alto crescimento')}</span></li>
+                            </ul>
+                          </div>
+                          <button
+                            type="button"
+                            className="pr-card-cta"
+                            onClick={() => navigate('/contact?category=Partnership')}
+                          >
+                            <span>{t('Apply for partnership', 'Candidatar-se')}</span>
+                            <ArrowUpRight size={14} strokeWidth={2} aria-hidden="true" />
+                          </button>
+                        </article>
+                      )}
+                    </div>
+                  ))}
+                </>
+              ) : (
+                PRICING_DATA[category].map((plan, slideIdx) => {
+                  const featured = Boolean(plan.isFeatured);
+                  const formattedPrice = formatPrice(plan.priceUSD, currency);
+                  const catDisplay = lang === 'pt' ? CATEGORY_PT[category] : category;
+                  const badgeDisplay = lang === 'pt' ? plan.badgeLabelPt : plan.badgeLabel;
+                  const noteDisplay = lang === 'pt' ? plan.notePt : plan.note;
+                  const featuresList = lang === 'pt' ? plan.featuresPt : plan.features;
+                  return (
+                    <div
+                      key={plan.name}
+                      ref={(el) => {
+                        slideRefs.current[slideIdx] = el;
+                      }}
+                      className="pr-carousel-slide"
+                    >
+                      <article className={cn('pr-card pr-carousel-card', featured && 'is-featured')}>
+                        <div className="pr-card-top">
+                          <div className="pr-card-head">
+                            <span className="pr-card-kicker">
+                              {catDisplay} · {t('Plan', 'Plano')}
+                            </span>
+                            {featured && badgeDisplay && (
+                              <span className="pr-card-badge">{badgeDisplay}</span>
+                            )}
+                          </div>
+
+                          <h2 className="pr-card-title">{plan.name}</h2>
+                          <p className="pr-card-price">{formattedPrice}</p>
+                          <p className="pr-card-note">{noteDisplay}</p>
+
+                          <div className="pr-card-rule" />
+
+                          <ul className="pr-card-features">
+                            {featuresList.map((feature) => (
+                              <li key={feature}>
+                                <Check size={13} strokeWidth={2.2} aria-hidden="true" />
+                                <span>{feature}</span>
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+
+                        <button
+                          type="button"
+                          className={cn('pr-card-cta', featured && 'is-featured')}
+                          onClick={() =>
+                            navigate(
+                              `/contact?plan=${encodeURIComponent(plan.name)}&category=${encodeURIComponent(category)}`
+                            )
+                          }
+                        >
+                          <span>{t('Start with this plan', 'Começar com este plano')}</span>
+                          <ArrowUpRight size={14} strokeWidth={2} aria-hidden="true" />
+                        </button>
+                      </article>
+                    </div>
+                  );
+                })
+              )}
+            </div>
+
+            <div className="pr-carousel-controls" role="group" aria-label={t('Pricing slides', 'Navegação de planos')}>
+              <button
+                type="button"
+                className="razlo-glass-control pr-carousel-arrow"
+                aria-label={t('Previous plan', 'Plano anterior')}
+                onClick={() => scrollToSlide(mobileSlideIdx - 1)}
+              >
+                <span><ChevronLeft size={17} strokeWidth={1.9} /></span>
+              </button>
+
+              <div className="pr-carousel-dots" aria-hidden="true">
+                {Array.from({ length: mobileSlideCount }).map((_, idx) => (
+                  <button
+                    key={idx}
+                    type="button"
+                    tabIndex={-1}
+                    className={cn('pr-carousel-dot', idx === mobileSlideIdx && 'is-active')}
+                    onClick={() => scrollToSlide(idx)}
+                  />
+                ))}
+              </div>
+
+              <button
+                type="button"
+                className="razlo-glass-control pr-carousel-arrow"
+                aria-label={t('Next plan', 'Próximo plano')}
+                onClick={() => scrollToSlide(mobileSlideIdx + 1)}
+              >
+                <span><ChevronRight size={17} strokeWidth={1.9} /></span>
+              </button>
+            </div>
+          </section>
+        ) : (
+          <AnimatePresence mode="wait" initial={false}>
+            {category === 'Partnership' ? (
             <motion.section
               key="partnership"
               initial={{ opacity: 0, y: 18 }}
@@ -517,7 +792,8 @@ export default function Pricing() {
               })}
             </motion.section>
           )}
-        </AnimatePresence>
+          </AnimatePresence>
+        )}
 
         {/* ============ BOTTOM CONSULTATION BAND ============ */}
         <section className="pr-unsure">

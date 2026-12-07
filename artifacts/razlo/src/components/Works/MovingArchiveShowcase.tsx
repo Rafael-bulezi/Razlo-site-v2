@@ -88,6 +88,25 @@ export default function MovingArchiveShowcase({
   const [bentoBatchIdx, setBentoBatchIdx] = useState(0);
   const [activeIndex, setActiveIndex] = useState(1);
   const [isDragging, setIsDragging] = useState(false);
+  const [isMobileViewport, setIsMobileViewport] = useState(() =>
+    typeof window !== 'undefined' ? window.innerWidth <= 640 : false
+  );
+  const [catWindowStart, setCatWindowStart] = useState(0);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const mq = window.matchMedia('(max-width: 640px)');
+    const sync = () => setIsMobileViewport(mq.matches);
+    sync();
+    mq.addEventListener('change', sync);
+    return () => mq.removeEventListener('change', sync);
+  }, []);
+
+  const maxCatWindowStart = Math.max(0, CATEGORIES.length - 3);
+  const visibleCategories = useMemo(() => {
+    if (!isMobileViewport) return CATEGORIES;
+    return CATEGORIES.slice(catWindowStart, catWindowStart + 3);
+  }, [isMobileViewport, catWindowStart]);
 
   const projectsById = useMemo(() => new Map(PROJECTS.map((p) => [p.id, p])), []);
 
@@ -160,9 +179,24 @@ export default function MovingArchiveShowcase({
   const handleCategoryChange = (cat: Category) => {
     clearTimersAndDrag();
     setActiveCategory(cat);
+    const catIdx = CATEGORIES.indexOf(cat);
+    if (catIdx >= 0) {
+      setCatWindowStart((prev) => {
+        if (catIdx < prev) return catIdx;
+        if (catIdx > prev + 2) return Math.min(maxCatWindowStart, catIdx - 2);
+        return prev;
+      });
+    }
     const nextList = cat === 'All' ? orderedAll : orderedAll.filter((p) => p.category === cat);
     const nextLen = nextList.length;
     setActiveIndex(nextLen >= 5 ? 2 : nextLen >= 3 ? 1 : 0);
+  };
+
+  const shiftCategoryWindow = (delta: number) => {
+    setCatWindowStart((prev) => {
+      if (maxCatWindowStart === 0) return 0;
+      return mod(prev + delta, maxCatWindowStart + 1);
+    });
   };
 
   const focusProject = useCallback(
@@ -223,11 +257,13 @@ export default function MovingArchiveShowcase({
       unitSum += projectedHalfWidth(1, 1 / aspect, activeSlots[i], baseP) * 2;
     }
 
-    const maxCardW = isMobileStage ? 228 : 340;
-    const cardW = Math.max(
-      148,
-      Math.min((availW - totalGapW) / unitSum, (availH / (isMobileStage ? 1.18 : 1.24)) * aspect, maxCardW)
-    );
+    const maxCardW = isMobileStage ? 276 : 340;
+    const cardW = isMobileStage
+      ? Math.max(216, Math.min(availW * 0.64, (availH / 1.18) * aspect, maxCardW))
+      : Math.max(
+          148,
+          Math.min((availW - totalGapW) / unitSum, (availH / 1.24) * aspect, maxCardW)
+        );
     const cardH = cardW / aspect;
     stage.style.setProperty('--ma-card-w', `${cardW.toFixed(2)}px`);
     stage.style.setProperty('--ma-card-h', `${cardH.toFixed(2)}px`);
@@ -240,11 +276,20 @@ export default function MovingArchiveShowcase({
       baseGap * 0.5 * (SLOT_BY_OFFSET[a].scale + SLOT_BY_OFFSET[b].scale);
 
     const posX: Record<number, number> = { 0: 0 };
-    posX[1] = posX[0] + hw[0] + gapStep(0, 1) + hw[1];
-    posX[2] = posX[1] + hw[1] + gapStep(1, 2) + hw[2];
-    posX[3] = posX[2] + hw[2] + gapStep(2, 3) + hw[3];
-    posX[-1] = posX[0] - (hw[0] + gapStep(-1, 0) + hw[-1]);
-    posX[-2] = posX[-1] - (hw[-1] + gapStep(-2, -1) + hw[-2]);
+    if (isMobileStage) {
+      const mobileSideX = Math.max(cardW * 0.56, availW * 0.34);
+      posX[1] = mobileSideX;
+      posX[-1] = -mobileSideX;
+      posX[2] = mobileSideX * 1.65;
+      posX[-2] = -mobileSideX * 1.65;
+      posX[3] = mobileSideX * 2.1;
+    } else {
+      posX[1] = posX[0] + hw[0] + gapStep(0, 1) + hw[1];
+      posX[2] = posX[1] + hw[1] + gapStep(1, 2) + hw[2];
+      posX[3] = posX[2] + hw[2] + gapStep(2, 3) + hw[3];
+      posX[-1] = posX[0] - (hw[0] + gapStep(-1, 0) + hw[-1]);
+      posX[-2] = posX[-1] - (hw[-1] + gapStep(-2, -1) + hw[-2]);
+    }
 
     let centerShiftX = 0;
     if (!isMobileStage && count >= 6) {
@@ -401,6 +446,13 @@ export default function MovingArchiveShowcase({
   const lineWarmA = `ma-line-a-${uid}`;
   const lineWarmB = `ma-line-b-${uid}`;
   const lineWarmC = `ma-line-c-${uid}`;
+  const marbleCopperId = `ma-r-cop-${uid}`;
+  const marbleHiId = `ma-r-hi-${uid}`;
+  const marbleBladeId = `ma-r-bl-${uid}`;
+  const marbleIrisId = `ma-r-ir-${uid}`;
+  const marbleGlowId = `ma-r-gl-${uid}`;
+  const marbleOrbClipId = `ma-r-cl-${uid}`;
+  const marbleSheenId = `ma-r-sh-${uid}`;
 
   const renderBentoCard = (rawProject: Project, area: (typeof BENTO_AREAS)[number]) => {
     const project = localizeProject(rawProject);
@@ -594,7 +646,17 @@ export default function MovingArchiveShowcase({
         aria-label={t('Filter projects by category', 'Filtrar projetos por categoria')}
       >
         <div className="ma-filter-bar" role="tablist">
-          {CATEGORIES.map((category) => {
+          {isMobileViewport && (
+            <button
+              type="button"
+              className="ma-filter-arrow"
+              aria-label={t('Previous categories', 'Categorias anteriores')}
+              onClick={() => shiftCategoryWindow(-1)}
+            >
+              <ChevronLeft size={14} strokeWidth={2.2} />
+            </button>
+          )}
+          {visibleCategories.map((category) => {
             const isActive = category === activeCategory;
             const countVal = categoryCounts[category];
             return (
@@ -616,6 +678,16 @@ export default function MovingArchiveShowcase({
               </button>
             );
           })}
+          {isMobileViewport && (
+            <button
+              type="button"
+              className="ma-filter-arrow"
+              aria-label={t('Next categories', 'Próximas categorias')}
+              onClick={() => shiftCategoryWindow(1)}
+            >
+              <ChevronRight size={14} strokeWidth={2.2} />
+            </button>
+          )}
         </div>
       </nav>
 
@@ -629,14 +701,89 @@ export default function MovingArchiveShowcase({
           <div className="ma-bento-grid">
             {bentoProjects.slice(0, 4).map((proj, i) => renderBentoCard(proj, BENTO_AREAS[i]))}
 
-            {/* Col 3 Top: Signature Razlo Monogram Card opening Showreel */}
+            {/* Col 3 Top: Signature Marble Amber Sphere + Beveled Razlo Monogram Card opening Showreel */}
             <button
               type="button"
               className="ma-bento-card ma-bento-card--razlo"
               aria-label={t('Open Razlo Motion Showreel', 'Abrir Showreel Razlo')}
               onClick={() => onSelectProject(razloReelProject)}
             >
-              <div className="ma-bento-monogram" aria-hidden="true">R</div>
+              <div className="ma-bento-monogram" aria-hidden="true">
+                <svg viewBox="0 0 180 180" className="ma-bento-marble-svg" xmlns="http://www.w3.org/2000/svg">
+                  <defs>
+                    <clipPath id={marbleOrbClipId}>
+                      <circle cx="90" cy="90" r="82" />
+                    </clipPath>
+                    <linearGradient id={marbleCopperId} x1="28" y1="20" x2="92" y2="100" gradientUnits="userSpaceOnUse">
+                      <stop offset="0%" stopColor="#F6B892" />
+                      <stop offset="38%" stopColor="#C86D3B" />
+                      <stop offset="72%" stopColor="#8A3E18" />
+                      <stop offset="100%" stopColor="#EAA176" />
+                    </linearGradient>
+                    <linearGradient id={marbleHiId} x1="28" y1="22" x2="80" y2="68" gradientUnits="userSpaceOnUse">
+                      <stop offset="0%" stopColor="#FFD9C0" />
+                      <stop offset="50%" stopColor="#D47B49" />
+                      <stop offset="100%" stopColor="#9A481E" />
+                    </linearGradient>
+                    <linearGradient id={marbleBladeId} x1="0" y1="0" x2="14" y2="16" gradientUnits="userSpaceOnUse">
+                      <stop offset="0%" stopColor="#F5B48D" />
+                      <stop offset="55%" stopColor="#C26434" />
+                      <stop offset="100%" stopColor="#8C3E18" />
+                    </linearGradient>
+                    <clipPath id={marbleIrisId}>
+                      <circle cx="63" cy="45" r="16.2" />
+                    </clipPath>
+                    <filter id={marbleGlowId} x="-25%" y="-25%" width="150%" height="150%">
+                      <feDropShadow dx="0" dy="3" stdDeviation="4" floodColor="#1c0500" floodOpacity="0.65" />
+                      <feDropShadow dx="0" dy="0" stdDeviation="6" floodColor="#ffaa66" floodOpacity="0.35" />
+                    </filter>
+                    <radialGradient id={marbleSheenId} cx="32%" cy="24%" r="60%">
+                      <stop offset="0%" stopColor="#ffffff" stopOpacity="0.28" />
+                      <stop offset="38%" stopColor="#ffe0c2" stopOpacity="0.06" />
+                      <stop offset="100%" stopColor="#ffffff" stopOpacity="0" />
+                    </radialGradient>
+                  </defs>
+                  <circle cx="90" cy="90" r="82" fill="#2c0b01" />
+                  <g clipPath={`url(#${marbleOrbClipId})`}>
+                    <image
+                      href="/projects/about-orb-amber.png"
+                      x="6"
+                      y="6"
+                      width="168"
+                      height="168"
+                      preserveAspectRatio="xMidYMid slice"
+                    />
+                    <g transform="translate(90, 90) scale(1.12) translate(-60, -60)" filter={`url(#${marbleGlowId})`}>
+                      <path d="M28 24 L42 38 L42 74 L28 88 Z" fill={`url(#${marbleCopperId})`} />
+                      <path d="M28 91.5 L42 77.5 L42 99 L28 99 Z" fill={`url(#${marbleHiId})`} />
+                      <path
+                        d="M31 20.5 L63 20.5 C79.5 20.5 91.5 31.2 91.5 45 C91.5 55.4 85 64 75.5 67.6 L70 59.5 C76.8 56.8 81.5 51.4 81.5 45 C81.5 35.8 73.2 29.2 63 29.2 L44.5 29.2 L31 20.5 Z"
+                        fill={`url(#${marbleHiId})`}
+                      />
+                      <path
+                        d="M44.5 31.5 C46.8 29.8 54 27 63 27 C73.2 27 81.5 34.8 81.5 45 C81.5 55.2 73.2 63 63 63 C55.6 63 49.4 58.6 46.6 52.4 L51 50.2 C53.1 54.8 57.7 57.8 63 57.8 C70.3 57.8 76.2 52.1 76.2 45 C76.2 37.9 70.3 32.2 63 32.2 C57.2 32.2 52.3 35.8 50.6 41 Z"
+                        fill={`url(#${marbleCopperId})`}
+                        opacity="0.95"
+                      />
+                      <path d="M45 64.5 L59 64.5 L92 99 L73.5 99 L45 70 Z" fill={`url(#${marbleCopperId})`} />
+                      <g clipPath={`url(#${marbleIrisId})`}>
+                        <g className="ma-bento-iris-blades">
+                          {[0, 60, 120, 180, 240, 300].map((deg, idx) => (
+                            <path
+                              key={deg}
+                              d="M6.18 0.54 L3.99 4.75 L-0.55 15.79 A15.8 15.8 0 0 0 10.78 11.56 Z"
+                              fill={idx % 2 === 0 ? `url(#${marbleHiId})` : `url(#${marbleBladeId})`}
+                              transform={`translate(63 45) rotate(${deg})`}
+                            />
+                          ))}
+                        </g>
+                      </g>
+                    </g>
+                    <circle cx="90" cy="90" r="82" fill={`url(#${marbleSheenId})`} />
+                  </g>
+                  <circle cx="90" cy="90" r="81.5" fill="none" stroke="rgba(255, 224, 190, 0.46)" strokeWidth="1.5" />
+                </svg>
+              </div>
               <div className="ma-bento-overlay">
                 <div className="ma-bento-meta">
                   <h2>Razlo Studio</h2>
