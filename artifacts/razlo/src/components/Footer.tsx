@@ -9,6 +9,7 @@ import './Footer.css';
 const LINKS = [
   { label: 'Home', labelPt: 'Início', path: '/' },
   { label: 'Works', labelPt: 'Trabalhos', path: '/works' },
+  { label: 'Videos', labelPt: 'Vídeos', path: '/videos' },
   { label: 'About', labelPt: 'Sobre', path: '/about' },
   { label: 'Pricing', labelPt: 'Preços', path: '/pricing' },
   { label: 'Contact', labelPt: 'Contacto', path: '/contact' },

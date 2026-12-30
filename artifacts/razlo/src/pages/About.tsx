@@ -474,13 +474,17 @@ export default function About() {
                 <>
                   <span>Um estúdio</span>
                   <span>criado para</span>
-                  <em>presença.</em>
+                  <span className="razlo-hero-bubble ab-hero-bubble">
+                    <em>presença.</em>
+                  </span>
                 </>
               ) : (
                 <>
                   <span>A studio</span>
                   <span>built for</span>
-                  <em>presence.</em>
+                  <span className="razlo-hero-bubble ab-hero-bubble">
+                    <em>presence.</em>
+                  </span>
                 </>
               )}
             </h1>

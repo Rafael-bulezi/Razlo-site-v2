@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
-import { Category, Project } from '../types/project';
+import { Category, Project, VideoCategory } from '../types/project';
 
 export type Language = 'en' | 'pt';
 
@@ -139,6 +139,12 @@ const PROJECT_PT: Record<string, ProjectTranslation> = {
       'Vídeo vertical em tons quentes de âmbar que mistura tipografia expressiva, cortes rápidos e voz bem definida.',
     techStack: ['Edição Vertical', 'Tipografia Cinética', 'Correção de Cor'],
   },
+  '29': {
+    title: 'Leila Hormozi: Sistemas de 10 a 30',
+    description:
+      'Reel editorial em creme e lima que explica como escalar operações de 10 para 30 pessoas — cortes rápidos, tipografia forte e diagramas animados para alta retenção.',
+    techStack: ['Edição Vertical', 'Motion Editorial', 'Desenho Sonoro'],
+  },
 };
 
 const CATEGORY_PT: Record<Category, string> = {
@@ -147,6 +153,14 @@ const CATEGORY_PT: Record<Category, string> = {
   Videos: 'Vídeos',
   'Web Apps': 'Web Apps',
   Design: 'Design',
+};
+
+const VIDEO_CATEGORY_PT: Record<VideoCategory, string> = {
+  All: 'Todos',
+  'Short-Form': 'Curtos',
+  Commercial: 'Comercial',
+  'Cinema & AI': 'Cinema & IA',
+  Stories: 'Histórias',
 };
 
 const SHORT_CATEGORY_PT: Record<string, string> = {
@@ -162,6 +176,7 @@ interface LanguageContextValue {
   toggleLang: () => void;
   t: (en: string, pt: string) => string;
   catLabel: (cat: Category) => string;
+  videoCatLabel: (cat: VideoCategory) => string;
   shortCatLabel: (cat: string) => string;
   localizeProject: (project: Project) => Project;
 }
@@ -224,6 +239,7 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
       toggleLang,
       t: (en, pt) => (lang === 'pt' ? pt : en),
       catLabel: (cat) => (lang === 'pt' ? CATEGORY_PT[cat] ?? cat : cat),
+      videoCatLabel: (cat) => (lang === 'pt' ? VIDEO_CATEGORY_PT[cat] ?? cat : cat),
       shortCatLabel: (cat) =>
         lang === 'pt'
           ? SHORT_CATEGORY_PT[cat] ?? cat.toUpperCase()
@@ -260,6 +276,7 @@ export function useLanguage() {
       toggleLang: () => {},
       t: (en: string, _pt: string) => en,
       catLabel: (cat: Category) => cat,
+      videoCatLabel: (cat: VideoCategory) => cat,
       shortCatLabel: (cat: string) =>
         cat === 'Websites' ? 'SITE' : cat === 'Videos' ? 'VIDEO' : cat.toUpperCase(),
       localizeProject: (p: Project) => p,

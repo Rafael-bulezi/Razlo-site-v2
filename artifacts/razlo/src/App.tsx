@@ -6,6 +6,7 @@ import RazloLogo from './components/RazloLogo';
 import Home from './pages/Home';
 
 const Works = lazy(() => import('./pages/Works'));
+const Videos = lazy(() => import('./pages/Videos'));
 const About = lazy(() => import('./pages/About'));
 const Contact = lazy(() => import('./pages/Contact'));
 const Pricing = lazy(() => import('./pages/Pricing'));
@@ -66,6 +67,7 @@ function AppContent() {
           <Routes>
             <Route path="/" element={<Home />} />
             <Route path="/works" element={<Works />} />
+            <Route path="/videos" element={<Videos />} />
             <Route path="/about" element={<About />} />
             <Route path="/contact" element={<Contact />} />
             <Route path="/pricing" element={<Pricing />} />
@@ -73,6 +75,7 @@ function AppContent() {
             <Route path="/terms" element={<Legal mode="terms" />} />
             <Route path="/pt" element={<Home />} />
             <Route path="/pt/works" element={<Works />} />
+            <Route path="/pt/videos" element={<Videos />} />
             <Route path="/pt/about" element={<About />} />
             <Route path="/pt/contact" element={<Contact />} />
             <Route path="/pt/pricing" element={<Pricing />} />

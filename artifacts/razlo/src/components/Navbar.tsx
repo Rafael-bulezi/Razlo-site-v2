@@ -11,10 +11,11 @@ import './Navbar.css';
 
 const NAV_LINKS = [
   { num: '01', label: 'Home', labelPt: 'Início', path: '/', note: 'Studio flagship', notePt: 'Página principal' },
-  { num: '02', label: 'Works', labelPt: 'Trabalhos', path: '/works', note: 'Selected films & sites', notePt: 'Filmes e websites' },
-  { num: '03', label: 'About', labelPt: 'Sobre', path: '/about', note: 'Founder & philosophy', notePt: 'Fundador e filosofia' },
-  { num: '04', label: 'Pricing', labelPt: 'Preços', path: '/pricing', note: 'Transparent plans', notePt: 'Planos transparentes' },
-  { num: '05', label: 'Contact', labelPt: 'Contacto', path: '/contact', note: 'Start a conversation', notePt: 'Iniciar conversa' },
+  { num: '02', label: 'Works', labelPt: 'Trabalhos', path: '/works', note: 'Websites, apps & design', notePt: 'Websites, apps e design' },
+  { num: '03', label: 'Videos', labelPt: 'Vídeos', path: '/videos', note: 'Reels, edits & films', notePt: 'Reels, edições e filmes' },
+  { num: '04', label: 'About', labelPt: 'Sobre', path: '/about', note: 'Founder & philosophy', notePt: 'Fundador e filosofia' },
+  { num: '05', label: 'Pricing', labelPt: 'Preços', path: '/pricing', note: 'Transparent plans', notePt: 'Planos transparentes' },
+  { num: '06', label: 'Contact', labelPt: 'Contacto', path: '/contact', note: 'Start a conversation', notePt: 'Iniciar conversa' },
 ];
 
 export default function Navbar() {

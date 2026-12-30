@@ -1,16 +1,17 @@
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
+import { useLocation } from 'react-router-dom';
 import { ArrowRight, ChevronLeft, ChevronRight, Play } from 'lucide-react';
-import { CATEGORIES, PROJECTS } from '../../data/projects';
+import { WORK_CATEGORIES, WORKS_PROJECTS } from '../../data/projects';
 import { optimizeCloudinaryUrl } from '../../lib/utils';
-import { Category, Project } from '../../types/project';
+import { Project, WorkCategory } from '../../types/project';
 import { useLanguage } from '../../i18n/LanguageContext';
+import { useCurtain } from '../Curtain';
 import './MovingArchiveShowcase.css';
 
-/* Ordered slots inside Panel 1 Bento Grid across all 27 projects (9 per set + Showreel center) */
+/* Ordered slots inside Panel 1 Bento Grid across the 11 non-video works (9 per set, 2 balanced batches) */
 const BENTO_BATCH_IDS: readonly (readonly [string, string, string, string, string, string, string, string, string])[] = [
-  ['25', '21', '23', '01', '26', '18', '09', '11', '05'],
-  ['27', '20', '24', '17', '28', '12', '03', '10', '15'],
-  ['02', '14', '12', '04', '16', '22', '13', '08', '06'],
+  ['01', '21', '23', '17', '18', '12', '09', '11', '24'],
+  ['20', '10', '23', '01', '18', '17', '09', '21', '12'],
 ];
 
 const BENTO_AREAS = [
@@ -79,12 +80,16 @@ export default function MovingArchiveShowcase({
   onOpenVault,
 }: MovingArchiveShowcaseProps) {
   const { lang, t, catLabel, shortCatLabel, localizeProject } = useLanguage();
+  const { navigate } = useCurtain();
+  const location = useLocation();
+  const isPtRoute = location.pathname === '/pt' || location.pathname.startsWith('/pt/');
+  const videosPath = isPtRoute ? '/pt/videos' : '/videos';
   const uid = useId().replace(/:/g, '');
   const showcaseRef = useRef<HTMLElement | null>(null);
   const stageRef = useRef<HTMLDivElement | null>(null);
   const cardRefs = useRef<(HTMLButtonElement | null)[]>([]);
 
-  const [activeCategory, setActiveCategory] = useState<Category>('All');
+  const [activeCategory, setActiveCategory] = useState<WorkCategory>('All');
   const [bentoBatchIdx, setBentoBatchIdx] = useState(0);
   const [activeIndex, setActiveIndex] = useState(1);
   const [isDragging, setIsDragging] = useState(false);
@@ -102,26 +107,26 @@ export default function MovingArchiveShowcase({
     return () => mq.removeEventListener('change', sync);
   }, []);
 
-  const maxCatWindowStart = Math.max(0, CATEGORIES.length - 3);
+  const maxCatWindowStart = Math.max(0, WORK_CATEGORIES.length - 3);
   const visibleCategories = useMemo(() => {
-    if (!isMobileViewport) return CATEGORIES;
-    return CATEGORIES.slice(catWindowStart, catWindowStart + 3);
+    if (!isMobileViewport) return WORK_CATEGORIES;
+    return WORK_CATEGORIES.slice(catWindowStart, catWindowStart + 3);
   }, [isMobileViewport, catWindowStart]);
 
-  const projectsById = useMemo(() => new Map(PROJECTS.map((p) => [p.id, p])), []);
+  const projectsById = useMemo(() => new Map(WORKS_PROJECTS.map((p) => [p.id, p])), []);
 
   const orderedAll = useMemo<Project[]>(() => {
     const leadIds = BENTO_BATCH_IDS[0];
     const lead = leadIds.map((id) => projectsById.get(id)).filter((p): p is Project => Boolean(p));
     const leadSet = new Set(lead.map((p) => p.id));
-    return [...lead, ...PROJECTS.filter((p) => !leadSet.has(p.id))];
+    return [...lead, ...WORKS_PROJECTS.filter((p) => !leadSet.has(p.id))];
   }, [projectsById]);
 
-  const categoryCounts = useMemo<Partial<Record<Category, number>>>(() => {
-    const counts: Partial<Record<Category, number>> = { All: PROJECTS.length };
-    CATEGORIES.forEach((cat) => {
+  const categoryCounts = useMemo<Partial<Record<WorkCategory, number>>>(() => {
+    const counts: Partial<Record<WorkCategory, number>> = { All: WORKS_PROJECTS.length };
+    WORK_CATEGORIES.forEach((cat) => {
       if (cat !== 'All') {
-        counts[cat] = PROJECTS.filter((p) => p.category === cat).length;
+        counts[cat] = WORKS_PROJECTS.filter((p) => p.category === cat).length;
       }
     });
     return counts;
@@ -139,11 +144,6 @@ export default function MovingArchiveShowcase({
     const ids = BENTO_BATCH_IDS[bentoBatchIdx % BENTO_BATCH_IDS.length];
     return ids.map((id, slotIdx) => projectsById.get(id) ?? orderedAll[slotIdx % orderedAll.length]);
   }, [bentoBatchIdx, projectsById, orderedAll]);
-
-  const razloReelProject = useMemo(
-    () => projectsById.get('19') ?? orderedAll[0],
-    [projectsById, orderedAll]
-  );
 
   const dragRef = useRef({
     active: false,
@@ -176,10 +176,10 @@ export default function MovingArchiveShowcase({
     };
   }, [clearTimersAndDrag]);
 
-  const handleCategoryChange = (cat: Category) => {
+  const handleCategoryChange = (cat: WorkCategory) => {
     clearTimersAndDrag();
     setActiveCategory(cat);
-    const catIdx = CATEGORIES.indexOf(cat);
+    const catIdx = WORK_CATEGORIES.indexOf(cat);
     if (catIdx >= 0) {
       setCatWindowStart((prev) => {
         if (catIdx < prev) return catIdx;
@@ -487,8 +487,12 @@ export default function MovingArchiveShowcase({
               </div>
             )}
             {area === 'fashion' ? (
-              <span className="ma-bento-circle ma-bento-circle--lg ma-bento-circle--play" aria-hidden="true">
-                <Play size={14} fill="currentColor" strokeWidth={0} />
+              <span className="ma-bento-circle ma-bento-circle--lg" aria-hidden="true">
+                {isVideo ? (
+                  <Play size={14} fill="currentColor" strokeWidth={0} />
+                ) : (
+                  <ArrowRight size={15} strokeWidth={1.9} />
+                )}
               </span>
             ) : area === 'skyline' ? (
               <span className="ma-bento-circle ma-bento-circle--lg" aria-hidden="true">
@@ -630,11 +634,17 @@ export default function MovingArchiveShowcase({
         <h1 className="ma-hero__headline">
           {lang === 'pt' ? (
             <>
-              Projetos reais, <em className="ma-hero__italic">impacto real.</em>
+              Projetos reais,{' '}
+              <span className="razlo-hero-bubble">
+                <em className="ma-hero__italic">impacto real.</em>
+              </span>
             </>
           ) : (
             <>
-              Real projects, <em className="ma-hero__italic">real impact.</em>
+              Real projects,{' '}
+              <span className="razlo-hero-bubble">
+                <em className="ma-hero__italic">real impact.</em>
+              </span>
             </>
           )}
         </h1>
@@ -701,12 +711,12 @@ export default function MovingArchiveShowcase({
           <div className="ma-bento-grid">
             {bentoProjects.slice(0, 4).map((proj, i) => renderBentoCard(proj, BENTO_AREAS[i]))}
 
-            {/* Col 3 Top: Signature Marble Amber Sphere + Beveled Razlo Monogram Card opening Showreel */}
+            {/* Col 3 Top: Signature Marble Amber Sphere + Beveled Razlo Monogram Card linking to /videos */}
             <button
               type="button"
               className="ma-bento-card ma-bento-card--razlo"
-              aria-label={t('Open Razlo Motion Showreel', 'Abrir Showreel Razlo')}
-              onClick={() => onSelectProject(razloReelProject)}
+              aria-label={t('Explore Videos & Reels', 'Explorar Vídeos e Reels')}
+              onClick={() => navigate(videosPath)}
             >
               <div className="ma-bento-monogram" aria-hidden="true">
                 <svg viewBox="0 0 180 180" className="ma-bento-marble-svg" xmlns="http://www.w3.org/2000/svg">
@@ -786,13 +796,13 @@ export default function MovingArchiveShowcase({
               </div>
               <div className="ma-bento-overlay">
                 <div className="ma-bento-meta">
-                  <h2>Razlo Studio</h2>
-                  <span>{t('Showreel', 'Showreel')}</span>
+                  <h2>{t('Films & Reels', 'Vídeos & Reels')}</h2>
+                  <span>{t('See videos →', 'Ver vídeos →')}</span>
                 </div>
               </div>
             </button>
 
-            {/* Col 3 Middle: Studio Badge Tile cycling through all 27 works batches */}
+            {/* Col 3 Middle: Studio Badge Tile cycling through both curated works batches */}
             <button
               type="button"
               className="ma-bento-card ma-bento-card--badge"

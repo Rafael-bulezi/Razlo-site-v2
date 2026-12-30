@@ -1,4 +1,4 @@
-import { Project, Category } from '../types/project';
+import { Project, Category, WorkCategory, VideoCategory } from '../types/project';
 
 export const PROJECTS: Project[] = [
   {
@@ -24,6 +24,7 @@ export const PROJECTS: Project[] = [
     id: '02',
     title: 'Reflecting the Glory of GOD',
     category: 'Videos',
+    videoSubcategory: 'Stories',
     image: 'https://res.cloudinary.com/dv9jpkgrs/image/upload/v1786928216/ChatGPT_Image_Aug_17_2026_01_56_33_AM_wrbekd.png',
     videoUrl: 'https://drive.google.com/file/d/1GBXTA452RRx1Q2m24-OWjicpqxTuxh0E/view?usp=drive_link',
     fullVideoUrl: 'https://drive.google.com/file/d/1GBXTA452RRx1Q2m24-OWjicpqxTuxh0E/view?usp=drive_link',
@@ -35,6 +36,7 @@ export const PROJECTS: Project[] = [
     id: '03',
     title: 'Dr Jimmy Trailer',
     category: 'Videos',
+    videoSubcategory: 'Commercial',
     image: '/projects/covers/dr-jimmy.webp',
     videoUrl: 'https://drive.google.com/file/d/1zemg28ieElR3nFGrYy6PjlDLAulxDDoY/view?usp=drive_link',
     fullVideoUrl: 'https://drive.google.com/file/d/1zemg28ieElR3nFGrYy6PjlDLAulxDDoY/view?usp=drive_link',
@@ -46,6 +48,7 @@ export const PROJECTS: Project[] = [
     id: '04',
     title: 'My Past Business',
     category: 'Videos',
+    videoSubcategory: 'Stories',
     image: 'https://res.cloudinary.com/dv9jpkgrs/image/upload/v1786786663/livestream_clip_about_my_bussiness._b9zd12.png',
     videoUrl: 'https://drive.google.com/file/d/1JMNr1kLTNzfnRnl65yEMDRTO-N2vJn6r/view?usp=drive_link',
     fullVideoUrl: 'https://drive.google.com/file/d/1JMNr1kLTNzfnRnl65yEMDRTO-N2vJn6r/view?usp=drive_link',
@@ -57,6 +60,7 @@ export const PROJECTS: Project[] = [
     id: '05',
     title: 'Will of Champions',
     category: 'Videos',
+    videoSubcategory: 'Commercial',
     image: '/projects/covers/am4less-endured.webp',
     videoUrl: '/videos/am4less-endured-preview.mp4',
     fullVideoUrl: '/videos/am4less-endured-preview.mp4',
@@ -68,6 +72,7 @@ export const PROJECTS: Project[] = [
     id: '06',
     title: 'Love Is Selfless',
     category: 'Videos',
+    videoSubcategory: 'Stories',
     image: 'https://res.cloudinary.com/dv9jpkgrs/image/upload/v1786787274/ChatGPT_Image_Aug_15_2026_10_47_35_AM_balt1e.png',
     videoUrl: 'https://drive.google.com/file/d/1VNslJv9AVY1jcVf0ZdJzO02Gk13hL2rW/view?usp=drive_link',
     fullVideoUrl: 'https://drive.google.com/file/d/1VNslJv9AVY1jcVf0ZdJzO02Gk13hL2rW/view?usp=drive_link',
@@ -79,6 +84,7 @@ export const PROJECTS: Project[] = [
     id: '13',
     title: 'Law and Order',
     category: 'Videos',
+    videoSubcategory: 'Cinema & AI',
     image: 'https://res.cloudinary.com/dv9jpkgrs/image/upload/v1773073079/Whisk_c451e4d9353ac399ab1438a486573712dr_d8hsrf.jpg',
     videoUrl: 'https://youtu.be/F8s7b0EvDPs?si=G9GgY_6LK17Vxkak',
     fullVideoUrl: 'https://youtu.be/F8s7b0EvDPs?si=G9GgY_6LK17Vxkak',
@@ -90,6 +96,7 @@ export const PROJECTS: Project[] = [
     id: '14',
     title: 'Kings and Empires',
     category: 'Videos',
+    videoSubcategory: 'Cinema & AI',
     image: 'https://res.cloudinary.com/dv9jpkgrs/image/upload/v1787027922/ChatGPT_Image_Aug_18_2026_05_38_12_AM_yfgcdr.png',
     videoUrl: 'https://res.cloudinary.com/dv9jpkgrs/video/upload/q_auto:good,f_auto,vc_auto/v1773074452/after_blink_start_kymhdc.mp4',
     fullVideoUrl: 'https://res.cloudinary.com/dv9jpkgrs/video/upload/q_auto:good,f_auto,vc_auto/v1773074452/after_blink_start_kymhdc.mp4',
@@ -101,6 +108,7 @@ export const PROJECTS: Project[] = [
     id: '08',
     title: 'Christ Is Love',
     category: 'Videos',
+    videoSubcategory: 'Stories',
     image: 'https://res.cloudinary.com/dv9jpkgrs/image/upload/v1786787790/ChatGPT_Image_Aug_15_2026_10_56_05_AM_kpwsvf.png',
     videoUrl: 'https://drive.google.com/file/d/19n7eH50gGbdwiAbd4yPi6TC_Ll8Enp_b/view?usp=drive_link',
     fullVideoUrl: 'https://drive.google.com/file/d/19n7eH50gGbdwiAbd4yPi6TC_Ll8Enp_b/view?usp=drive_link',
@@ -175,6 +183,7 @@ export const PROJECTS: Project[] = [
     id: '15',
     title: 'Alex Hormozi: Short-Form Edit',
     category: 'Videos',
+    videoSubcategory: 'Short-Form',
     image: '/projects/covers/hormozi-edit.webp',
     videoUrl: '/videos/razlo-before-after-reel.mp4',
     fullVideoUrl: '/videos/razlo-before-after-reel.mp4',
@@ -186,6 +195,7 @@ export const PROJECTS: Project[] = [
     id: '16',
     title: 'Condomínio Riviera',
     category: 'Videos',
+    videoSubcategory: 'Commercial',
     image: '/projects/condominio-riviera.webp',
     videoUrl: '/videos/talatona-riviera-cinema.mp4',
     fullVideoUrl: '/videos/talatona-riviera-cinema.mp4',
@@ -218,6 +228,7 @@ export const PROJECTS: Project[] = [
     id: '19',
     title: 'Razlo Motion Showreel',
     category: 'Videos',
+    videoSubcategory: 'Commercial',
     image: '/projects/covers/razlo-showreel.webp',
     videoUrl: '/videos/razlo-motion-showcase.mp4',
     fullVideoUrl: '/videos/razlo-motion-showcase.mp4',
@@ -229,6 +240,7 @@ export const PROJECTS: Project[] = [
     id: '22',
     title: 'Ali Abdaal: Precision Edit',
     category: 'Videos',
+    videoSubcategory: 'Short-Form',
     image: '/projects/covers/ali-abdaal.webp',
     videoUrl: '/videos/ali-abdaal-style.mp4',
     fullVideoUrl: '/videos/ali-abdaal-style.mp4',
@@ -279,6 +291,7 @@ export const PROJECTS: Project[] = [
     id: '25',
     title: 'Iman Gadzhi: Scaling Systems',
     category: 'Videos',
+    videoSubcategory: 'Short-Form',
     image: '/projects/covers/iman-gadzhi.webp',
     videoUrl: '/videos/iman-gadzhi-edit.mp4',
     fullVideoUrl: '/videos/iman-gadzhi-edit.mp4',
@@ -290,6 +303,7 @@ export const PROJECTS: Project[] = [
     id: '26',
     title: "Angola's Solar Bet",
     category: 'Videos',
+    videoSubcategory: 'Cinema & AI',
     image: '/projects/covers/angola-solar-bet.webp',
     videoUrl: '/videos/angola-solar-bet.mp4',
     fullVideoUrl: '/videos/angola-solar-bet.mp4',
@@ -301,6 +315,7 @@ export const PROJECTS: Project[] = [
     id: '27',
     title: 'Rule of Thumb: Emerald Edit',
     category: 'Videos',
+    videoSubcategory: 'Short-Form',
     image: '/projects/covers/three-things-sage.webp',
     videoUrl: '/videos/three-things-sage.mp4',
     fullVideoUrl: '/videos/three-things-sage.mp4',
@@ -312,6 +327,7 @@ export const PROJECTS: Project[] = [
     id: '28',
     title: 'What Screams Beginner: Gold Edit',
     category: 'Videos',
+    videoSubcategory: 'Short-Form',
     image: '/projects/covers/three-things-carlo.webp',
     videoUrl: '/videos/three-things-carlo.mp4',
     fullVideoUrl: '/videos/three-things-carlo.mp4',
@@ -319,9 +335,34 @@ export const PROJECTS: Project[] = [
     techStack: ['Short-Form Edit', 'Kinetic Typography', 'Color Grading'],
     year: '2026',
   },
+  {
+    id: '29',
+    title: 'Leila Hormozi: 10 to 30 Systems',
+    category: 'Videos',
+    videoSubcategory: 'Short-Form',
+    image: '/projects/covers/leila-hormozi.webp',
+    videoUrl: '/videos/leila-hormozi-systems.mp4',
+    fullVideoUrl: '/videos/leila-hormozi-systems.mp4',
+    description: 'Editorial cream-and-lime talking-head reel breaking down how operations scale from 10 to 30 people, cut for instant retention with crisp animated diagrams.',
+    techStack: ['Short-Form Edit', 'Editorial Motion', 'Sound Design'],
+    year: '2026',
+  },
 ];
 
 export const CATEGORIES: Category[] = ['All', 'Websites', 'Videos', 'Web Apps', 'Design'];
+export const WORK_CATEGORIES: WorkCategory[] = ['All', 'Websites', 'Web Apps', 'Design'];
+export const VIDEO_CATEGORIES: VideoCategory[] = ['All', 'Short-Form', 'Commercial', 'Cinema & AI', 'Stories'];
+
+export const WORKS_PROJECTS: Project[] = PROJECTS.filter((p) => p.category !== 'Videos');
+export const VIDEO_PROJECTS: Project[] = PROJECTS.filter((p) => p.category === 'Videos');
+
+export const MARQUEE_ROW_1_IDS = ['29', '25', '19', '05', '27', '16'] as const;
+export const MARQUEE_ROW_2_IDS = ['22', '26', '15', '28', '14'] as const;
+
+export function isDirectVideoUrl(url?: string): boolean {
+  if (!url) return false;
+  return !isYouTubeUrl(url) && !isGoogleDriveUrl(url);
+}
 
 export function convertToYouTubeEmbed(url: string): string {
   if (url.includes('youtu.be/')) {

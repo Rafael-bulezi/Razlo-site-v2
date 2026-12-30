@@ -136,7 +136,7 @@
   font-family: var(--font-serif, "Noto Serif", serif);
   font-weight: 400;
   font-size: clamp(3rem, 5.1vw, 4.85rem);
-  line-height: 1.03;
+  line-height: 1.06;
   letter-spacing: -0.025em;
   color: #14110F;
 }

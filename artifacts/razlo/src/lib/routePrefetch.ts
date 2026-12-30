@@ -1,6 +1,7 @@
 const routeLoaders: Record<string, () => Promise<unknown>> = {
   '/': () => Promise.resolve(),
   '/works': () => import('../pages/Works'),
+  '/videos': () => import('../pages/Videos'),
   '/about': () => import('../pages/About'),
   '/contact': () => import('../pages/Contact'),
   '/pricing': () => import('../pages/Pricing'),

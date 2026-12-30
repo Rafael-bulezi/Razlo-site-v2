@@ -391,15 +391,23 @@ export default function Contact() {
                   <>
                     Vamos começar
                     <br />
-                    algo
-                    <em>real.</em>
+                    <span className="ct-h1-line2">
+                      algo{' '}
+                      <span className="razlo-hero-bubble">
+                        <em>real.</em>
+                      </span>
+                    </span>
                   </>
                 ) : (
                   <>
                     Let&apos;s start
                     <br />
-                    something
-                    <em>real.</em>
+                    <span className="ct-h1-line2">
+                      something{' '}
+                      <span className="razlo-hero-bubble">
+                        <em>real.</em>
+                      </span>
+                    </span>
                   </>
                 )}
               </h1>

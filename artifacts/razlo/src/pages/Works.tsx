@@ -7,7 +7,7 @@ import ProjectDetail from '../components/Works/ProjectDetail';
 import MovingArchiveShowcase from '../components/Works/MovingArchiveShowcase';
 import StudioCoversFan from '../components/Works/StudioCoversFan';
 import SectionCompartment from '../components/SectionCompartment';
-import { PROJECTS } from '../data/projects';
+import { WORKS_PROJECTS } from '../data/projects';
 import { Project } from '../types/project';
 import { useDocumentMeta } from '../lib/useDocumentMeta';
 import { lockBodyScroll } from '../lib/scrollLock';
@@ -19,12 +19,12 @@ export default function Works() {
 
   useDocumentMeta(
     t(
-      'Our Work — Web Design & Branding Projects | Razlo.digital Luanda',
-      'Nosso Trabalho — Web Design & Branding | Razlo.digital Luanda'
+      'Our Work — Websites, Web Apps & Brand Design | Razlo.digital Luanda',
+      'Nosso Trabalho — Websites, Web Apps e Design | Razlo.digital Luanda'
     ),
     t(
-      "Browse Razlo.digital's portfolio of websites, brand identities, AI media, and video projects built for clients in Angola and across Africa.",
-      'Explore o portfólio da Razlo.digital com websites, identidades visuais, média com IA e filmes criados em Angola e para toda a África.'
+      "Browse Razlo.digital's portfolio of websites, interactive web apps, and brand design crafted for clients in Angola and worldwide.",
+      'Explore o portfólio da Razlo.digital com websites, aplicações web interativas e design de marca criados em Angola e para o mundo.'
     ),
     '/works'
   );
@@ -33,7 +33,7 @@ export default function Works() {
   const [vaultOpen, setVaultOpen] = useState(false);
 
   const selectedIndex = selectedProject
-    ? PROJECTS.findIndex((project) => project.id === selectedProject.id)
+    ? WORKS_PROJECTS.findIndex((project) => project.id === selectedProject.id)
     : -1;
 
   useEffect(() => {
@@ -75,13 +75,13 @@ export default function Works() {
           <ProjectDetail
             project={selectedProject}
             onClose={() => setSelectedProject(null)}
-            onPrev={() => selectedIndex > 0 && setSelectedProject(PROJECTS[selectedIndex - 1])}
+            onPrev={() => selectedIndex > 0 && setSelectedProject(WORKS_PROJECTS[selectedIndex - 1])}
             onNext={() =>
-              selectedIndex < PROJECTS.length - 1 &&
-              setSelectedProject(PROJECTS[selectedIndex + 1])
+              selectedIndex < WORKS_PROJECTS.length - 1 &&
+              setSelectedProject(WORKS_PROJECTS[selectedIndex + 1])
             }
             hasPrev={selectedIndex > 0}
-            hasNext={selectedIndex < PROJECTS.length - 1}
+            hasNext={selectedIndex < WORKS_PROJECTS.length - 1}
           />
         )}
       </AnimatePresence>

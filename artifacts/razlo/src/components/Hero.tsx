@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { useLocation } from 'react-router-dom';
 import { AnimatePresence } from 'motion/react';
 import { ArrowUpRight, Play } from 'lucide-react';
 import { PROJECTS } from '../data/projects';
@@ -15,6 +16,9 @@ const FEATURED_MODAL_IDS = ['25', '23', '18', '24', '19', '05', '17'];
 export default function Hero() {
   const { navigate } = useCurtain();
   const { lang, t } = useLanguage();
+  const location = useLocation();
+  const isPtRoute = location.pathname === '/pt' || location.pathname.startsWith('/pt/');
+  const videosPath = isPtRoute ? '/pt/videos' : '/videos';
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
   const heroSecRef = useRef<HTMLElement | null>(null);
   const leftVideoRef = useRef<HTMLVideoElement | null>(null);
@@ -148,7 +152,10 @@ export default function Hero() {
                     <span className="hero-title-line">Experiências</span>{' '}
                     <span className="hero-title-line">digitais</span>{' '}
                     <span className="hero-title-line">
-                      que <em className="hero-move-accent">movem</em>
+                      que{' '}
+                      <span className="razlo-hero-bubble">
+                        <em className="hero-move-accent">movem</em>
+                      </span>
                     </span>{' '}
                     <span className="hero-title-line">pessoas.</span>
                   </>
@@ -157,7 +164,10 @@ export default function Hero() {
                     <span className="hero-title-line">Digital</span>{' '}
                     <span className="hero-title-line">experiences</span>{' '}
                     <span className="hero-title-line">
-                      that <em className="hero-move-accent">move</em>
+                      that{' '}
+                      <span className="razlo-hero-bubble">
+                        <em className="hero-move-accent">move</em>
+                      </span>
                     </span>{' '}
                     <span className="hero-title-line">people.</span>
                   </>
@@ -177,12 +187,14 @@ export default function Hero() {
                 <button
                   type="button"
                   className="hero-reel-btn"
-                  onClick={() => openProjectById('19')}
+                  onPointerEnter={() => preloadRoute('/videos')}
+                  onFocus={() => preloadRoute('/videos')}
+                  onClick={() => navigate(videosPath)}
                 >
                   <span className="hero-reel-orb" aria-hidden="true">
                     <Play size={13} fill="#FFFFFF" strokeWidth={0} />
                   </span>
-                  <span>{t('Watch Showreel', 'Ver Showreel')}</span>
+                  <span>{t('See Videos', 'Ver Vídeos')}</span>
                 </button>
               </div>
             </div>

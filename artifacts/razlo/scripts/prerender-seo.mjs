@@ -9,7 +9,7 @@ const PROJECTS_TS_PATH = path.resolve(import.meta.dirname, '..', 'src', 'data', 
 const LANG_TS_PATH = path.resolve(import.meta.dirname, '..', 'src', 'i18n', 'LanguageContext.tsx');
 
 const PHONE_DISPLAY = '+244 974 446 093';
-const FEATURED_HOME_IDS = ['25', '23', '18', '24', '19', '05', '17', '15'];
+const FEATURED_HOME_IDS = ['23', '18', '24', '17', '29', '27', '05', '25'];
 
 function escapeHtml(str = '') {
   return String(str)
@@ -380,6 +380,7 @@ function sharedNavHtml(lang) {
     <nav aria-label="Navegação principal">
       <a href="/pt">Razlo Digital Studio</a> ·
       <a href="/pt/works">Trabalhos</a> ·
+      <a href="/pt/videos">Vídeos</a> ·
       <a href="/pt/about">Sobre</a> ·
       <a href="/pt/pricing">Preços</a> ·
       <a href="/pt/contact">Contacto</a>
@@ -392,6 +393,7 @@ function sharedNavHtml(lang) {
     <nav aria-label="Primary navigation">
       <a href="/">Razlo Digital Studio</a> ·
       <a href="/works">Works</a> ·
+      <a href="/videos">Videos</a> ·
       <a href="/about">About</a> ·
       <a href="/pricing">Pricing</a> ·
       <a href="/contact">Contact</a>
@@ -452,18 +454,36 @@ function main() {
     .filter(Boolean);
   const featuredPt = featuredEn.map(localizePt);
 
-  const worksListEnHtml = projects
+  const nonVideoProjects = projects.filter((p) => p.category !== 'Videos');
+  const videoProjects = projects.filter((p) => p.category === 'Videos');
+
+  const worksListEnHtml = nonVideoProjects
     .map(
       (p) =>
         `<article><h3>${escapeHtml(p.title)}</h3><p>${escapeHtml(p.category)} (${escapeHtml(p.year)}) — ${escapeHtml(p.description)}</p></article>`
     )
     .join('\n      ');
 
-  const worksListPtHtml = projects
+  const worksListPtHtml = nonVideoProjects
     .map(localizePt)
     .map(
       (p) =>
         `<article><h3>${escapeHtml(p.title)}</h3><p>${escapeHtml(p.category)} (${escapeHtml(p.year)}) — ${escapeHtml(p.description)}</p></article>`
+    )
+    .join('\n      ');
+
+  const videosListEnHtml = videoProjects
+    .map(
+      (p) =>
+        `<article><h3>${escapeHtml(p.title)}</h3><p>${escapeHtml(p.videoSubcategory || p.category)} (${escapeHtml(p.year)}) — ${escapeHtml(p.description)}</p></article>`
+    )
+    .join('\n      ');
+
+  const videosListPtHtml = videoProjects
+    .map(localizePt)
+    .map(
+      (p) =>
+        `<article><h3>${escapeHtml(p.title)}</h3><p>${escapeHtml(p.videoSubcategory || p.category)} (${escapeHtml(p.year)}) — ${escapeHtml(p.description)}</p></article>`
     )
     .join('\n      ');
 
@@ -570,20 +590,20 @@ function main() {
       enPath: '/works',
       ptPath: '/pt/works',
       outFile: path.join(DIST_DIR, 'works', 'index.html'),
-      title: 'Our Work — Web Design & Branding Projects | Razlo.digital Luanda',
+      title: 'Our Work — Websites, Web Apps & Brand Design | Razlo.digital Luanda',
       description:
-        "Browse Razlo.digital's portfolio of websites, brand identities, AI media, and video projects built for clients in Angola and across Africa.",
+        "Browse Razlo.digital's portfolio of websites, interactive web apps, and brand design crafted for clients in Angola and worldwide.",
       jsonLd: {
         '@context': 'https://schema.org',
         '@type': 'CollectionPage',
         url: `${BASE_ORIGIN}/works`,
-        name: 'Our Work — Razlo Digital Studio Portfolio',
+        name: 'Our Work — Websites, Web Apps & Brand Design',
         isPartOf: { '@id': `${BASE_ORIGIN}/#website` },
         inLanguage: 'en',
         mainEntity: {
           '@type': 'ItemList',
-          numberOfItems: projects.length,
-          itemListElement: projects.map((p, i) => ({
+          numberOfItems: nonVideoProjects.length,
+          itemListElement: nonVideoProjects.map((p, i) => ({
             '@type': 'ListItem',
             position: i + 1,
             name: p.title,
@@ -602,13 +622,13 @@ function main() {
         'en',
         `
         <h1>Real projects, real impact.</h1>
-        <p>Websites, interactive WebGL web apps, commercial video edits, and brand design crafted by Razlo Digital Studio in Luanda, Angola.</p>
+        <p>Websites, interactive WebGL web apps, and brand design crafted by Razlo Digital Studio in Luanda, Angola. Looking for films and edits? Visit <a href="/videos">Videos &amp; Reels</a>.</p>
         <section>
           <h2>Case studies</h2>
           ${caseStudiesHtml('en')}
         </section>
         <section>
-          <h2>All projects</h2>
+          <h2>All web &amp; design projects</h2>
           ${worksListEnHtml}
         </section>
       `
@@ -620,20 +640,20 @@ function main() {
       enPath: '/works',
       ptPath: '/pt/works',
       outFile: path.join(DIST_DIR, 'pt', 'works', 'index.html'),
-      title: 'Nosso Trabalho — Web Design & Branding | Razlo.digital Luanda',
+      title: 'Nosso Trabalho — Websites, Web Apps e Design | Razlo.digital Luanda',
       description:
-        'Explore o portfólio da Razlo.digital com websites, identidades visuais, média com IA e filmes criados em Angola e para toda a África.',
+        'Explore o portfólio da Razlo.digital com websites, aplicações web interativas e design de marca criados em Angola e para o mundo.',
       jsonLd: {
         '@context': 'https://schema.org',
         '@type': 'CollectionPage',
         url: `${BASE_ORIGIN}/pt/works`,
-        name: 'Nosso Trabalho — Portfólio da Agência Digital Razlo',
+        name: 'Nosso Trabalho — Websites, Web Apps e Design',
         isPartOf: { '@id': `${BASE_ORIGIN}/#website` },
         inLanguage: 'pt-AO',
         mainEntity: {
           '@type': 'ItemList',
-          numberOfItems: projects.length,
-          itemListElement: projects.map(localizePt).map((p, i) => ({
+          numberOfItems: nonVideoProjects.length,
+          itemListElement: nonVideoProjects.map(localizePt).map((p, i) => ({
             '@type': 'ListItem',
             position: i + 1,
             name: p.title,
@@ -652,14 +672,106 @@ function main() {
         'pt',
         `
         <h1>Projetos reais, impacto real.</h1>
-        <p>Portfólio da nossa agência digital em Luanda: criação de sites, aplicações interativas WebGL, produção de vídeo e design de marca em Angola.</p>
+        <p>Portfólio da nossa agência digital em Luanda: criação de sites, aplicações interativas WebGL e design de marca em Angola. Procura filmes e reels? Visite <a href="/pt/videos">Vídeos e Reels</a>.</p>
         <section>
           <h2>Estudos de caso</h2>
           ${caseStudiesHtml('pt')}
         </section>
         <section>
-          <h2>Todos os projetos</h2>
+          <h2>Todos os projetos web e design</h2>
           ${worksListPtHtml}
+        </section>
+      `
+      ),
+    },
+    {
+      lang: 'en',
+      routePath: '/videos',
+      enPath: '/videos',
+      ptPath: '/pt/videos',
+      outFile: path.join(DIST_DIR, 'videos', 'index.html'),
+      title: 'Videos & Reels — Motion Graphics, Edits & Films | Razlo.digital',
+      description:
+        'Watch Razlo Digital Studio vertical edits, motion graphics, commercial reels, and AI cinema produced in Luanda, Angola.',
+      jsonLd: {
+        '@context': 'https://schema.org',
+        '@type': 'CollectionPage',
+        url: `${BASE_ORIGIN}/videos`,
+        name: 'Videos & Reels — Razlo Digital Studio',
+        isPartOf: { '@id': `${BASE_ORIGIN}/#website` },
+        inLanguage: 'en',
+        mainEntity: {
+          '@type': 'ItemList',
+          numberOfItems: videoProjects.length,
+          itemListElement: videoProjects.map((p, i) => ({
+            '@type': 'ListItem',
+            position: i + 1,
+            name: p.title,
+            description: p.description,
+          })),
+        },
+        breadcrumb: {
+          '@type': 'BreadcrumbList',
+          itemListElement: [
+            { '@type': 'ListItem', position: 1, name: 'Home', item: `${BASE_ORIGIN}/` },
+            { '@type': 'ListItem', position: 2, name: 'Videos', item: `${BASE_ORIGIN}/videos` },
+          ],
+        },
+      },
+      bodyHtml: shellWrap(
+        'en',
+        `
+        <h1>Motion that holds attention.</h1>
+        <p>Vertical edits, commercial reels, and AI cinema — cut for rhythm, sound, and retention by Razlo Digital Studio in Luanda, Angola. Explore websites and apps on <a href="/works">Works</a>.</p>
+        <section>
+          <h2>All videos &amp; films</h2>
+          ${videosListEnHtml}
+        </section>
+      `
+      ),
+    },
+    {
+      lang: 'pt',
+      routePath: '/pt/videos',
+      enPath: '/videos',
+      ptPath: '/pt/videos',
+      outFile: path.join(DIST_DIR, 'pt', 'videos', 'index.html'),
+      title: 'Vídeos e Reels — Motion Graphics, Edições e Filmes | Razlo.digital',
+      description:
+        'Veja edições verticais, motion graphics, reels comerciais e cinema com IA produzidos pela Razlo Digital Studio em Luanda, Angola.',
+      jsonLd: {
+        '@context': 'https://schema.org',
+        '@type': 'CollectionPage',
+        url: `${BASE_ORIGIN}/pt/videos`,
+        name: 'Vídeos e Reels — Razlo Digital Studio',
+        isPartOf: { '@id': `${BASE_ORIGIN}/#website` },
+        inLanguage: 'pt-AO',
+        mainEntity: {
+          '@type': 'ItemList',
+          numberOfItems: videoProjects.length,
+          itemListElement: videoProjects.map(localizePt).map((p, i) => ({
+            '@type': 'ListItem',
+            position: i + 1,
+            name: p.title,
+            description: p.description,
+          })),
+        },
+        breadcrumb: {
+          '@type': 'BreadcrumbList',
+          itemListElement: [
+            { '@type': 'ListItem', position: 1, name: 'Início', item: `${BASE_ORIGIN}/pt` },
+            { '@type': 'ListItem', position: 2, name: 'Vídeos', item: `${BASE_ORIGIN}/pt/videos` },
+          ],
+        },
+      },
+      bodyHtml: shellWrap(
+        'pt',
+        `
+        <h1>Vídeo que prende a atenção.</h1>
+        <p>Edições verticais, reels comerciais e cinema com IA — ritmo, som e retenção pela Razlo Digital Studio em Luanda, Angola. Explore websites e apps em <a href="/pt/works">Trabalhos</a>.</p>
+        <section>
+          <h2>Todos os vídeos e filmes</h2>
+          ${videosListPtHtml}
         </section>
       `
       ),

@@ -1,4 +1,5 @@
 import { useId, useMemo, useRef, useState } from 'react';
+import { useLocation } from 'react-router-dom';
 import { AnimatePresence } from 'motion/react';
 import { ArrowLeft, ArrowRight, ArrowUpRight, ChevronDown } from 'lucide-react';
 import { useCurtain } from './Curtain';
@@ -10,13 +11,34 @@ import { PROJECTS } from '../data/projects';
 import { Project } from '../types/project';
 import './Projects.css';
 
-/* Featured flagship works shown 4-up in the Home showcase */
-const FEATURED_IDS = ['25', '23', '18', '24', '19', '05', '17', '15'] as const;
-const PAGE_SIZE = 4;
+/* Split into two unmixed 4-up flagship sets on Home: Web & Apps, then Films & Reels */
+const FEATURED_SETS = [
+  {
+    key: 'works',
+    ids: ['23', '18', '24', '17'] as const,
+    labelEn: 'Web & Apps',
+    labelPt: 'Web e Apps',
+    ctaEn: 'View all works',
+    ctaPt: 'Ver todos os trabalhos',
+    href: '/works',
+  },
+  {
+    key: 'videos',
+    ids: ['29', '27', '05', '25'] as const,
+    labelEn: 'Films & Reels',
+    labelPt: 'Vídeos e Reels',
+    ctaEn: 'View all videos',
+    ctaPt: 'Ver todos os vídeos',
+    href: '/videos',
+  },
+] as const;
 
 export default function Projects() {
   const { navigate } = useCurtain();
   const { t, shortCatLabel, localizeProject } = useLanguage();
+  const location = useLocation();
+  const isPtRoute = location.pathname === '/pt' || location.pathname.startsWith('/pt/');
+  const resolvePath = (p: string) => (isPtRoute ? `/pt${p}` : p);
   const uid = useId().replace(/:/g, '');
   const torusBandId = `sp-torus-band-${uid}`;
   const torusInnerId = `sp-torus-inner-${uid}`;
@@ -25,10 +47,7 @@ export default function Projects() {
   const orbHiId = `sp-orb-hi-${uid}`;
   const shoulderArcId = `sp-shoulder-${uid}`;
 
-  const items = useMemo<Project[]>(() => {
-    const byId = new Map(PROJECTS.map((p) => [p.id, p]));
-    return FEATURED_IDS.map((id) => byId.get(id)).filter((p): p is Project => Boolean(p));
-  }, []);
+  const byId = useMemo(() => new Map(PROJECTS.map((p) => [p.id, p])), []);
 
   const [pageIndex, setPageIndex] = useState(0);
   const [modalIndex, setModalIndex] = useState<number | null>(null);
@@ -36,13 +55,17 @@ export default function Projects() {
   const dragRef = useRef({ active: false, startX: 0, startY: 0, moved: false });
   const suppressClickRef = useRef(false);
 
-  const count = items.length;
-  const pageCount = Math.max(1, Math.ceil(count / PAGE_SIZE));
+  const pageCount = FEATURED_SETS.length;
+  const activeSet = FEATURED_SETS[pageIndex];
+  const visibleItems = useMemo<Project[]>(
+    () => activeSet.ids.map((id) => byId.get(id)).filter((p): p is Project => Boolean(p)),
+    [activeSet, byId]
+  );
+  const count = visibleItems.length;
   const step = (delta: number) => {
     if (pageCount <= 1) return;
     setPageIndex((prev) => (prev + delta + pageCount) % pageCount);
   };
-  const visibleItems = items.slice(pageIndex * PAGE_SIZE, pageIndex * PAGE_SIZE + PAGE_SIZE);
 
   const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     if (e.pointerType === 'mouse' && e.button !== 0) return;
@@ -92,7 +115,7 @@ export default function Projects() {
     next?.scrollIntoView({ behavior: 'smooth' });
   };
 
-  const activeModalProject = modalIndex !== null ? items[modalIndex] : null;
+  const activeModalProject = modalIndex !== null ? visibleItems[modalIndex] : null;
 
   return (
     <>
@@ -229,7 +252,6 @@ export default function Projects() {
             <div className="sp-deck">
               {visibleItems.map((rawProject, idx) => {
                 const project = localizeProject(rawProject);
-                const globalIndex = pageIndex * PAGE_SIZE + idx;
                 const catShort = shortCatLabel(rawProject.category);
 
                 return (
@@ -240,7 +262,7 @@ export default function Projects() {
                     aria-label={`Open ${project.title} details`}
                     onClick={() => {
                       if (suppressClickRef.current) return;
-                      setModalIndex(globalIndex);
+                      setModalIndex(idx);
                     }}
                   >
                     <div className="sp-card__core">
@@ -292,21 +314,24 @@ export default function Projects() {
           </div>
 
           <div className="sp-bottom">
-            {pageCount > 1 && (
-              <div className="sp-dots" role="tablist" aria-label="Featured project pages">
-                {Array.from({ length: pageCount }, (_, i) => (
-                  <button
-                    key={i}
-                    type="button"
-                    role="tab"
-                    aria-selected={i === pageIndex}
-                    aria-label={`Show project set ${i + 1}`}
-                    className={`sp-dot${i === pageIndex ? ' is-active' : ''}`}
-                    onClick={() => setPageIndex(i)}
-                  />
-                ))}
-              </div>
-            )}
+            <div className="sp-set-tabs" role="tablist" aria-label={t('Featured showcase collections', 'Coleções em destaque')}>
+              {FEATURED_SETS.map((set, i) => (
+                <button
+                  key={set.key}
+                  type="button"
+                  role="tab"
+                  aria-selected={i === pageIndex}
+                  className={`sp-set-tab${i === pageIndex ? ' is-active' : ''}`}
+                  onClick={() => {
+                    setModalIndex(null);
+                    setPageIndex(i);
+                  }}
+                >
+                  <span className="sp-set-tab__dot" aria-hidden="true" />
+                  <span>{t(set.labelEn, set.labelPt)}</span>
+                </button>
+              ))}
+            </div>
             <div className="sp-scroll-cue">
               <span className="sp-scroll-cue__rule sp-scroll-cue__rule--left" aria-hidden="true" />
               <button
@@ -323,14 +348,14 @@ export default function Projects() {
             </div>
 
             <a
-              href="/works"
+              href={resolvePath(activeSet.href)}
               className="sp-archive-link"
               onClick={(e) => {
                 e.preventDefault();
-                navigate('/works');
+                navigate(resolvePath(activeSet.href));
               }}
             >
-              <span>{t('View full archive', 'Ver arquivo completo')}</span>
+              <span>{t(activeSet.ctaEn, activeSet.ctaPt)}</span>
               <ArrowUpRight size={12} />
             </a>
           </div>
