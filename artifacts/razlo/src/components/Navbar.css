@@ -326,6 +326,29 @@
   }
 }
 
+@media (max-width: 640px) {
+  .nav-lang-hint {
+    top: calc(100% + 6px);
+    right: -6px;
+    padding: 4px 6px 4px 10px;
+    gap: 6px;
+  }
+
+  .nav-lang-hint::before {
+    right: 44px;
+  }
+
+  .nav-lang-hint-text {
+    font-size: 9.5px;
+    letter-spacing: 0.06em;
+  }
+
+  .nav-lang-hint-close {
+    width: 18px;
+    height: 18px;
+  }
+}
+
 .nav-toggle-icon {
   display: inline-flex;
   align-items: center;

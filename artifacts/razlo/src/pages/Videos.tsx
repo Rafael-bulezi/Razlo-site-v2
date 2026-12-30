@@ -283,7 +283,7 @@ export default function Videos() {
           centerInViewRef.current = entry.isIntersecting;
           syncCenterVideo();
         },
-        { threshold: 0.05 }
+        { threshold: 0.45 }
       );
       observer.observe(el);
     }

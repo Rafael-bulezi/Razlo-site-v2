@@ -776,12 +776,15 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-  filter: blur(10px) brightness(0.45);
-  transform: scale(1.1);
+  opacity: 0.28;
+  filter: brightness(0.6);
+  transform: scale(1.06);
 }
 
 .vd-arch-bg.is-preblurred {
+  opacity: 1;
   filter: brightness(0.45);
+  transform: scale(1.1);
 }
 
 .vd-arch-fg,

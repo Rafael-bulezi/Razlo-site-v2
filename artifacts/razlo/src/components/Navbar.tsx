@@ -44,10 +44,10 @@ export default function Navbar() {
     } catch {
       /* show once in memory if storage blocked */
     }
-    const showTimer = window.setTimeout(() => setShowLangHint(true), 1400);
+    const showTimer = window.setTimeout(() => setShowLangHint(true), 900);
     const hideTimer = window.setTimeout(() => {
       dismissLangHint();
-    }, 10400);
+    }, 9900);
     return () => {
       window.clearTimeout(showTimer);
       window.clearTimeout(hideTimer);
