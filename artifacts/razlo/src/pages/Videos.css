@@ -124,28 +124,31 @@
   color: var(--vd-cinema-muted);
 }
 
-.vd-slate-cta {
+.vd-trio-controls {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  min-height: 44px;
-  padding: 0 18px;
+  gap: 10px;
+  margin-top: 2px;
+}
+
+.vd-ctrl-btn {
+  width: 44px;
+  height: 44px;
   border-radius: 9999px;
+  display: grid;
+  place-items: center;
   border: 1px solid rgba(240, 161, 98, 0.36);
   background: rgba(240, 161, 98, 0.12);
   color: #ffddbd;
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
   cursor: pointer;
-  transition: background-color 200ms ease, border-color 200ms ease, transform 200ms var(--vd-ease);
+  transition: transform 200ms var(--vd-ease), background-color 200ms ease, border-color 200ms ease, color 200ms ease;
 }
 
-.vd-slate-cta:hover {
-  background: rgba(214, 95, 24, 0.28);
-  border-color: rgba(240, 161, 98, 0.72);
-  transform: translateY(-1px);
+.vd-ctrl-btn:hover {
+  background: #c45212;
+  border-color: rgba(255, 226, 198, 0.68);
+  color: #ffffff;
+  transform: translateY(-1px) scale(1.04);
 }
 
 /* Center Best-Three Hero Trio (Interactive Controls + Scrubber) */
@@ -161,7 +164,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 0 clamp(26px, 2.8vw, 44px);
+  padding: 0 clamp(0px, 2vw, 24px);
   outline: none;
   touch-action: pan-y;
 }
@@ -169,34 +172,6 @@
 .vd-trio:focus-visible {
   border-radius: 28px;
   box-shadow: 0 0 0 2px rgba(240, 161, 98, 0.52);
-}
-
-.vd-trio-nav {
-  position: absolute;
-  top: 50%;
-  transform: translateY(-50%);
-  z-index: 6;
-  width: 44px;
-  height: 44px;
-  border-radius: 9999px;
-  display: grid;
-  place-items: center;
-  border: 1px solid rgba(255, 226, 198, 0.28);
-  background: rgba(18, 13, 10, 0.86);
-  color: #fff6ec;
-  cursor: pointer;
-  box-shadow: 0 12px 26px -10px rgba(0, 0, 0, 0.72);
-  transition: transform 200ms var(--vd-ease), background-color 200ms ease, border-color 200ms ease, color 200ms ease;
-}
-
-.vd-trio-nav--prev { left: 0; }
-.vd-trio-nav--next { right: 0; }
-
-.vd-trio-nav:hover {
-  background: #c45212;
-  border-color: rgba(255, 226, 198, 0.65);
-  color: #ffffff;
-  transform: translateY(-50%) scale(1.06);
 }
 
 .vd-trio-dots {
@@ -1050,12 +1025,7 @@
 
   .vd-trio {
     width: 100%;
-    padding: 0 2px;
-  }
-
-  .vd-trio-nav {
-    width: 38px;
-    height: 38px;
+    padding: 0;
   }
 
   .vd-screen {

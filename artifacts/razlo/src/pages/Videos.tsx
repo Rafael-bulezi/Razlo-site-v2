@@ -380,14 +380,24 @@ export default function Videos() {
                 </span>
                 <h2 className="vd-slate-title">{heroCenterLoc.title}</h2>
                 <p className="vd-slate-copy">{heroCenterLoc.description}</p>
-                <button
-                  type="button"
-                  className="vd-slate-cta"
-                  onClick={() => openFromList(heroCenter, heroBestThree)}
-                >
-                  <Volume2 size={14} strokeWidth={2} aria-hidden="true" />
-                  <span>{t('Watch fullscreen', 'Ver em ecrã inteiro')}</span>
-                </button>
+                <div className="vd-trio-controls" role="group" aria-label={t('Switch featured video', 'Mudar vídeo em destaque')}>
+                  <button
+                    type="button"
+                    className="vd-ctrl-btn"
+                    aria-label={t('Previous hero video', 'Vídeo anterior')}
+                    onClick={() => stepHero(-1)}
+                  >
+                    <ChevronLeft size={18} strokeWidth={2} />
+                  </button>
+                  <button
+                    type="button"
+                    className="vd-ctrl-btn"
+                    aria-label={t('Next hero video', 'Próximo vídeo')}
+                    onClick={() => stepHero(1)}
+                  >
+                    <ChevronRight size={18} strokeWidth={2} />
+                  </button>
+                </div>
               </div>
 
               {/* Center Hero Trio — Interactive Controls + Scrubbing across best three edits */}
@@ -408,7 +418,7 @@ export default function Videos() {
                     }
                   }}
                   onPointerDown={(e) => {
-                    if ((e.target as HTMLElement).closest('.vd-player-bar, .vd-trio-nav')) return;
+                    if ((e.target as HTMLElement).closest('.vd-player-bar')) return;
                     trioDragRef.current = { active: true, startX: e.clientX, moved: false, suppressClick: false };
                   }}
                   onPointerMove={(e) => {
@@ -434,15 +444,6 @@ export default function Videos() {
                     trioDragRef.current.active = false;
                   }}
                 >
-                  <button
-                    type="button"
-                    className="vd-trio-nav vd-trio-nav--prev"
-                    aria-label={t('Previous hero video', 'Vídeo anterior')}
-                    onClick={() => stepHero(-1)}
-                  >
-                    <ChevronLeft size={18} strokeWidth={2} />
-                  </button>
-
                   <button
                     type="button"
                     className="vd-wing vd-wing--left"
@@ -560,15 +561,6 @@ export default function Videos() {
                       loading="eager"
                       decoding="async"
                     />
-                  </button>
-
-                  <button
-                    type="button"
-                    className="vd-trio-nav vd-trio-nav--next"
-                    aria-label={t('Next hero video', 'Próximo vídeo')}
-                    onClick={() => stepHero(1)}
-                  >
-                    <ChevronRight size={18} strokeWidth={2} />
                   </button>
                 </div>
 
