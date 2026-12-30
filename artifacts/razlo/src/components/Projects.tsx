@@ -272,8 +272,8 @@ export default function Projects() {
                           alt=""
                           aria-hidden="true"
                           className="sp-card__bg"
-                          loading="eager"
-                          decoding="sync"
+                          loading="lazy"
+                          decoding="async"
                         />
                         <img
                           src={optimizeCloudinaryUrl(project.image, 900)}
@@ -281,8 +281,8 @@ export default function Projects() {
                           className="sp-card__fg"
                           width={540}
                           height={720}
-                          loading="eager"
-                          decoding="sync"
+                          loading="lazy"
+                          decoding="async"
                         />
                       </div>
 

@@ -3,6 +3,7 @@ import { Play } from 'lucide-react';
 import { Project } from '../../types/project';
 import { useLanguage } from '../../i18n/LanguageContext';
 import { isScrollLocked } from '../../lib/scrollLock';
+import { optimizeCloudinaryUrl } from '../../lib/utils';
 
 /* Keep concurrent video decoders strictly bounded so non-GPU laptops stay silky smooth. */
 const MAX_ACTIVE_DECODERS = 4;
@@ -162,7 +163,7 @@ function MarqueeVideoCard({
       onClick={() => onSelect(project)}
     >
       <img
-        src={project.image}
+        src={optimizeCloudinaryUrl(project.image, 540)}
         alt={isClone ? '' : localized.title}
         className="vd-mq-poster"
         width={540}
@@ -173,7 +174,7 @@ function MarqueeVideoCard({
       {!prefersReducedMotion && project.videoUrl && (
         <video
           ref={videoRef}
-          poster={project.image}
+          poster={optimizeCloudinaryUrl(project.image, 540)}
           muted
           loop
           playsInline

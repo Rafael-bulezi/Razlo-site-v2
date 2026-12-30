@@ -250,7 +250,7 @@ export default function Hero() {
                   type="button"
                   className="ht-card ht-card--center ht-card--founder"
                   onPointerEnter={() => preloadRoute('/about')}
-                  onClick={() => navigate('/about')}
+                  onClick={() => navigate(isPtRoute ? '/pt/about' : '/about')}
                   aria-label="Rafael Bulezi — Razlo Digital Studio"
                 >
                   <div className="ht-card-inner">

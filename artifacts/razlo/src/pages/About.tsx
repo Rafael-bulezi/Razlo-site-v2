@@ -103,7 +103,7 @@ const DISCIPLINES: Record<DisciplineKey, DisciplineInfo> = {
       'Title Sequences & Reels',
       'Color Grading & Sound Design',
     ],
-    route: '/works',
+    route: '/videos',
     routeLabel: 'Watch featured films',
   },
   ai: {

@@ -46,8 +46,12 @@ function VideoArchiveCard({ project, prefersReducedMotion, onSelect }: ArchiveCa
         vid.load();
       }
       vid.play().catch(() => {});
-    } else if (!vid.paused) {
-      vid.pause();
+    } else {
+      if (!vid.paused) vid.pause();
+      if (vid.getAttribute('src')) {
+        vid.removeAttribute('src');
+        vid.load();
+      }
     }
   }, [hovered, isDirect, prefersReducedMotion, project.videoUrl]);
 
@@ -73,7 +77,7 @@ function VideoArchiveCard({ project, prefersReducedMotion, onSelect }: ArchiveCa
       <div className="vd-arch-media">
         {!isDirect && (
           <img
-            src={optimizeCloudinaryUrl(project.image, 420)}
+            src={optimizeCloudinaryUrl(project.image, 720)}
             alt=""
             aria-hidden="true"
             className="vd-arch-bg"
@@ -91,7 +95,7 @@ function VideoArchiveCard({ project, prefersReducedMotion, onSelect }: ArchiveCa
         {isDirect && !prefersReducedMotion && (
           <video
             ref={videoRef}
-            poster={project.image}
+            poster={optimizeCloudinaryUrl(project.image, 720)}
             muted
             loop
             playsInline

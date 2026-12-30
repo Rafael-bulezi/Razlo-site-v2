@@ -721,7 +721,7 @@ function main() {
       bodyHtml: shellWrap(
         'en',
         `
-        <h1>Motion that holds attention.</h1>
+        <h1>Here are all my edits — start by viewing my best three.</h1>
         <p>Vertical edits, commercial reels, and AI cinema — cut for rhythm, sound, and retention by Razlo Digital Studio in Luanda, Angola. Explore websites and apps on <a href="/works">Works</a>.</p>
         <section>
           <h2>All videos &amp; films</h2>
@@ -767,7 +767,7 @@ function main() {
       bodyHtml: shellWrap(
         'pt',
         `
-        <h1>Vídeo que prende a atenção.</h1>
+        <h1>Aqui estão todas as minhas edições — começa pelas minhas três melhores.</h1>
         <p>Edições verticais, reels comerciais e cinema com IA — ritmo, som e retenção pela Razlo Digital Studio em Luanda, Angola. Explore websites e apps em <a href="/pt/works">Trabalhos</a>.</p>
         <section>
           <h2>Todos os vídeos e filmes</h2>
