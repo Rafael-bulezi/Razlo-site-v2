@@ -13,7 +13,7 @@ import {
   X,
 } from 'lucide-react';
 import { Project } from '../../types/project';
-import { optimizeCloudinaryUrl } from '../../lib/utils';
+import { blurCloudinaryUrl, optimizeCloudinaryUrl } from '../../lib/utils';
 import CustomVideo from '../CustomVideo';
 import { YouTubeEmbed } from '../YouTubeEmbed';
 import { isYouTubeUrl, convertToGoogleDriveEmbed, isGoogleDriveUrl } from '../../data/projects';
@@ -133,8 +133,8 @@ const ProjectDetail: React.FC<ProjectDetailProps> = ({
         <div className="pd-media-pane">
           <div
             aria-hidden="true"
-            className="pd-media-ambient"
-            style={{ backgroundImage: `url(${optimizeCloudinaryUrl(project.image, 700)})` }}
+            className={`pd-media-ambient${project.image.includes('cloudinary.com') ? ' is-preblurred' : ''}`}
+            style={{ backgroundImage: `url(${blurCloudinaryUrl(project.image)})` }}
           />
 
           {hasVideo && hasGallery && (

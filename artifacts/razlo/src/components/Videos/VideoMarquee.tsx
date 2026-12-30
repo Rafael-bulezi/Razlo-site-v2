@@ -5,8 +5,13 @@ import { useLanguage } from '../../i18n/LanguageContext';
 import { isScrollLocked } from '../../lib/scrollLock';
 import { optimizeCloudinaryUrl } from '../../lib/utils';
 
-/* Keep concurrent video decoders strictly bounded so non-GPU laptops stay silky smooth. */
-const MAX_ACTIVE_DECODERS = 4;
+/* Keep concurrent video decoders strictly bounded (3 desktop / 2 mobile) so non-GPU laptops stay silky smooth. */
+function getMaxActiveDecoders(): number {
+  if (typeof window !== 'undefined' && typeof window.matchMedia === 'function') {
+    return window.matchMedia('(max-width: 640px)').matches ? 2 : 3;
+  }
+  return 3;
+}
 
 interface DecoderPool {
   active: Set<string>;
@@ -19,8 +24,9 @@ function createDecoderPool(): DecoderPool {
     active: new Set(),
     visible: new Map(),
     reconcile() {
+      const cap = getMaxActiveDecoders();
       const ranked = Array.from(pool.visible.entries()).sort((a, b) => b[1].score - a[1].score);
-      const nextActive = new Set(ranked.slice(0, MAX_ACTIVE_DECODERS).map(([id]) => id));
+      const nextActive = new Set(ranked.slice(0, cap).map(([id]) => id));
       for (const [id, entry] of pool.visible.entries()) {
         if (nextActive.has(id)) {
           if (!entry.el.getAttribute('src')) {
@@ -238,7 +244,7 @@ export default function VideoMarquee({
           isVisible = entry.isIntersecting;
           sync(isVisible);
         },
-        { threshold: 0.04, rootMargin: '120px 0px' }
+        { threshold: 0.28, rootMargin: '0px' }
       );
       observer.observe(el);
     } else {

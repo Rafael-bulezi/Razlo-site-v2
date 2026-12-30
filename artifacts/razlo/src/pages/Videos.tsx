@@ -16,7 +16,7 @@ import {
   isYouTubeUrl,
 } from '../data/projects';
 import { Project, VideoCategory } from '../types/project';
-import { optimizeCloudinaryUrl } from '../lib/utils';
+import { blurCloudinaryUrl, optimizeCloudinaryUrl } from '../lib/utils';
 import { useDocumentMeta } from '../lib/useDocumentMeta';
 import { isScrollLocked, lockBodyScroll } from '../lib/scrollLock';
 import { useLanguage } from '../i18n/LanguageContext';
@@ -77,10 +77,10 @@ function VideoArchiveCard({ project, prefersReducedMotion, onSelect }: ArchiveCa
       <div className="vd-arch-media">
         {!isDirect && (
           <img
-            src={optimizeCloudinaryUrl(project.image, 720)}
+            src={blurCloudinaryUrl(project.image)}
             alt=""
             aria-hidden="true"
-            className="vd-arch-bg"
+            className={`vd-arch-bg${project.image.includes('cloudinary.com') ? ' is-preblurred' : ''}`}
             loading="lazy"
             decoding="async"
           />
