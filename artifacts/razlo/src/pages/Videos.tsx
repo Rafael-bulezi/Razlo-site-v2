@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence } from 'motion/react';
-import { ArrowUpRight, Film, Play, Volume2 } from 'lucide-react';
+import { ArrowUpRight, ChevronLeft, ChevronRight, Film, Pause, Play, Volume2, VolumeX } from 'lucide-react';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
 import SectionCompartment from '../components/SectionCompartment';
@@ -147,6 +147,11 @@ export default function Videos() {
   );
 
   const [activeCategory, setActiveCategory] = useState<VideoCategory>('All');
+  const [heroIdx, setHeroIdx] = useState(1); /* 0 = Will of Champions · 1 = Leila Hormozi · 2 = Rule of Thumb */
+  const [heroPaused, setHeroPaused] = useState(false);
+  const [heroMuted, setHeroMuted] = useState(true);
+  const [heroTime, setHeroTime] = useState(0);
+  const [heroDuration, setHeroDuration] = useState(0);
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
   const [modalScope, setModalScope] = useState<Project[]>(VIDEO_PROJECTS);
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(() =>
@@ -158,6 +163,7 @@ export default function Videos() {
   const stageRef = useRef<HTMLDivElement | null>(null);
   const centerVideoRef = useRef<HTMLVideoElement | null>(null);
   const centerInViewRef = useRef(true);
+  const trioDragRef = useRef({ active: false, startX: 0, moved: false, suppressClick: false });
 
   useEffect(() => {
     if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return;
@@ -170,17 +176,45 @@ export default function Videos() {
 
   const byId = useMemo(() => new Map(VIDEO_PROJECTS.map((p) => [p.id, p])), []);
 
-  /* Fixed best-three hero trio: Will of Champions · Leila Hormozi · Joseph Green (Rule of Thumb) */
-  const heroLeft = useMemo(() => byId.get('05') ?? VIDEO_PROJECTS[0], [byId]);
-  const heroCenter = useMemo(() => byId.get('29') ?? VIDEO_PROJECTS[1], [byId]);
-  const heroRight = useMemo(() => byId.get('27') ?? VIDEO_PROJECTS[2], [byId]);
+  /* Interactive best-three hero trio: Will of Champions · Leila Hormozi · Joseph Green (Rule of Thumb) */
+  const heroBestThree = useMemo(
+    () =>
+      (['05', '29', '27'] as const)
+        .map((id) => byId.get(id))
+        .filter((p): p is Project => Boolean(p)),
+    [byId]
+  );
+  const trioLen = heroBestThree.length || 1;
+  const safeHeroIdx = ((heroIdx % trioLen) + trioLen) % trioLen;
+  const heroLeft = heroBestThree[(safeHeroIdx + trioLen - 1) % trioLen] ?? VIDEO_PROJECTS[0];
+  const heroCenter = heroBestThree[safeHeroIdx] ?? VIDEO_PROJECTS[1];
+  const heroRight = heroBestThree[(safeHeroIdx + 1) % trioLen] ?? VIDEO_PROJECTS[2];
   const heroCenterLoc = localizeProject(heroCenter);
   const heroLeftLoc = localizeProject(heroLeft);
   const heroRightLoc = localizeProject(heroRight);
-  const heroBestThree = useMemo(
-    () => [heroLeft, heroCenter, heroRight],
-    [heroLeft, heroCenter, heroRight]
-  );
+
+  const stepHero = (delta: number) => {
+    setHeroIdx((prev) => ((prev + delta) % trioLen + trioLen) % trioLen);
+    setHeroPaused(false);
+    setHeroTime(0);
+    setHeroDuration(0);
+  };
+
+  const selectHeroIdx = (idx: number) => {
+    if (idx === safeHeroIdx) return;
+    setHeroIdx(idx);
+    setHeroPaused(false);
+    setHeroTime(0);
+    setHeroDuration(0);
+  };
+
+  const formatTime = (sec: number) => {
+    if (!Number.isFinite(sec) || sec < 0) return '0:00';
+    const whole = Math.floor(sec);
+    const m = Math.floor(whole / 60);
+    const s = whole % 60;
+    return `${m}:${String(s).padStart(2, '0')}`;
+  };
 
   const marqueeRow1 = useMemo(
     () => MARQUEE_ROW_1_IDS.map((id) => byId.get(id)).filter((p): p is Project => Boolean(p)),
@@ -227,8 +261,10 @@ export default function Videos() {
     const syncCenterVideo = () => {
       const vid = centerVideoRef.current;
       if (!vid) return;
+      vid.muted = heroMuted;
       const shouldPlay =
         centerInViewRef.current &&
+        !heroPaused &&
         !selectedProject &&
         !isScrollLocked() &&
         document.visibilityState !== 'hidden';
@@ -261,7 +297,40 @@ export default function Videos() {
       window.removeEventListener('razlo:modal-lock', syncCenterVideo);
       document.removeEventListener('visibilitychange', syncCenterVideo);
     };
-  }, [prefersReducedMotion, selectedProject]);
+  }, [prefersReducedMotion, selectedProject, heroPaused, heroMuted, heroCenter.id]);
+
+  const toggleHeroPlay = () => {
+    const vid = centerVideoRef.current;
+    if (!vid) return;
+    if (vid.paused) {
+      setHeroPaused(false);
+      vid.play().catch(() => {});
+    } else {
+      setHeroPaused(true);
+      vid.pause();
+    }
+  };
+
+  const toggleHeroMute = () => {
+    const next = !heroMuted;
+    setHeroMuted(next);
+    const vid = centerVideoRef.current;
+    if (vid) {
+      vid.muted = next;
+      if (!next && vid.paused) {
+        setHeroPaused(false);
+        vid.play().catch(() => {});
+      }
+    }
+  };
+
+  const handleHeroSeek = (value: number) => {
+    setHeroTime(value);
+    const vid = centerVideoRef.current;
+    if (vid && Number.isFinite(value)) {
+      vid.currentTime = value;
+    }
+  };
 
   const openFromList = (project: Project, scope: Project[]) => {
     setModalScope(scope);
@@ -306,91 +375,220 @@ export default function Videos() {
             <div className="vd-stage-grid">
               {/* Left Director Slate */}
               <div className="vd-slate vd-slate--left">
-                <span className="vd-slate-kicker">{t('My Best Three', 'As Três Melhores')}</span>
+                <span className="vd-slate-kicker">
+                  {t('My Best Three', 'As Três Melhores')} · {String(safeHeroIdx + 1).padStart(2, '0')} / {String(trioLen).padStart(2, '0')}
+                </span>
                 <h2 className="vd-slate-title">{heroCenterLoc.title}</h2>
-                <p className="vd-slate-copy">
-                  {t(
-                    'Alongside Will of Champions and the Rule of Thumb green edit — click any card to watch with sound.',
-                    'Ao lado de Vontade de Campeões e da edição esmeralda Regra de Ouro — clica em qualquer uma para ver com som.'
-                  )}
-                </p>
+                <p className="vd-slate-copy">{heroCenterLoc.description}</p>
                 <button
                   type="button"
                   className="vd-slate-cta"
                   onClick={() => openFromList(heroCenter, heroBestThree)}
                 >
                   <Volume2 size={14} strokeWidth={2} aria-hidden="true" />
-                  <span>{t('Watch with sound', 'Ver com som')}</span>
+                  <span>{t('Watch fullscreen', 'Ver em ecrã inteiro')}</span>
                 </button>
               </div>
 
-              {/* Center Hero Trio — Fixed: Will of Champions · Leila Hormozi · Joseph Green */}
-              <div className="vd-trio">
-                <button
-                  type="button"
-                  className="vd-wing vd-wing--left"
-                  aria-label={t(`Open ${heroLeftLoc.title}`, `Abrir ${heroLeftLoc.title}`)}
-                  onClick={() => openFromList(heroLeft, heroBestThree)}
+              {/* Center Hero Trio — Interactive Controls + Scrubbing across best three edits */}
+              <div className="vd-trio-shell">
+                <div
+                  className="vd-trio"
+                  role="region"
+                  aria-roledescription="carousel"
+                  aria-label={t('Best three video edits', 'As três melhores edições de vídeo')}
+                  tabIndex={0}
+                  onKeyDown={(e) => {
+                    if (e.key === 'ArrowLeft') {
+                      e.preventDefault();
+                      stepHero(-1);
+                    } else if (e.key === 'ArrowRight') {
+                      e.preventDefault();
+                      stepHero(1);
+                    }
+                  }}
+                  onPointerDown={(e) => {
+                    if ((e.target as HTMLElement).closest('.vd-player-bar, .vd-trio-nav')) return;
+                    trioDragRef.current = { active: true, startX: e.clientX, moved: false, suppressClick: false };
+                  }}
+                  onPointerMove={(e) => {
+                    if (!trioDragRef.current.active) return;
+                    if (Math.abs(e.clientX - trioDragRef.current.startX) > 20) {
+                      trioDragRef.current.moved = true;
+                    }
+                  }}
+                  onPointerUp={(e) => {
+                    if (!trioDragRef.current.active) return;
+                    const dx = e.clientX - trioDragRef.current.startX;
+                    const moved = trioDragRef.current.moved;
+                    trioDragRef.current.active = false;
+                    if (moved && Math.abs(dx) >= 42) {
+                      trioDragRef.current.suppressClick = true;
+                      window.setTimeout(() => {
+                        trioDragRef.current.suppressClick = false;
+                      }, 80);
+                      stepHero(dx < 0 ? 1 : -1);
+                    }
+                  }}
+                  onPointerCancel={() => {
+                    trioDragRef.current.active = false;
+                  }}
                 >
-                  <img
-                    src={heroLeft.image}
-                    alt={heroLeftLoc.title}
-                    loading="eager"
-                    decoding="async"
-                  />
-                </button>
+                  <button
+                    type="button"
+                    className="vd-trio-nav vd-trio-nav--prev"
+                    aria-label={t('Previous hero video', 'Vídeo anterior')}
+                    onClick={() => stepHero(-1)}
+                  >
+                    <ChevronLeft size={18} strokeWidth={2} />
+                  </button>
 
-                <button
-                  type="button"
-                  className="vd-screen"
-                  aria-label={t(`Play ${heroCenterLoc.title} with sound`, `Ver ${heroCenterLoc.title} com som`)}
-                  onClick={() => openFromList(heroCenter, heroBestThree)}
-                >
-                  <div className="vd-screen-inner">
+                  <button
+                    type="button"
+                    className="vd-wing vd-wing--left"
+                    aria-label={t(`Preview ${heroLeftLoc.title}`, `Ver prévia de ${heroLeftLoc.title}`)}
+                    onClick={() => stepHero(-1)}
+                  >
                     <img
-                      src={heroCenter.image}
-                      alt={heroCenterLoc.title}
-                      className="vd-screen-poster"
-                      width={540}
-                      height={960}
+                      src={heroLeft.image}
+                      alt={heroLeftLoc.title}
                       loading="eager"
-                      decoding="sync"
+                      decoding="async"
                     />
-                    {!prefersReducedMotion && heroCenter.videoUrl && (
-                      <video
-                        ref={centerVideoRef}
-                        src={heroCenter.videoUrl}
-                        poster={heroCenter.image}
-                        autoPlay
-                        muted
-                        loop
-                        playsInline
-                        preload="metadata"
-                        className="vd-screen-video"
-                        aria-hidden="true"
-                      />
-                    )}
-                    <div className="vd-screen-scrim" aria-hidden="true" />
-                    <span className="vd-screen-pill">
-                      <Play size={11} fill="currentColor" strokeWidth={0} aria-hidden="true" />
-                      <span>{t('Tap for sound', 'Ativar som')}</span>
-                    </span>
-                  </div>
-                </button>
+                  </button>
 
-                <button
-                  type="button"
-                  className="vd-wing vd-wing--right"
-                  aria-label={t(`Open ${heroRightLoc.title}`, `Abrir ${heroRightLoc.title}`)}
-                  onClick={() => openFromList(heroRight, heroBestThree)}
-                >
-                  <img
-                    src={heroRight.image}
-                    alt={heroRightLoc.title}
-                    loading="eager"
-                    decoding="async"
-                  />
-                </button>
+                  <div className="vd-screen">
+                    <div className="vd-screen-inner">
+                      <img
+                        src={heroCenter.image}
+                        alt={heroCenterLoc.title}
+                        className="vd-screen-poster"
+                        width={540}
+                        height={960}
+                        loading="eager"
+                        decoding="sync"
+                      />
+                      {!prefersReducedMotion && heroCenter.videoUrl && (
+                        <video
+                          key={heroCenter.id}
+                          ref={centerVideoRef}
+                          src={heroCenter.videoUrl}
+                          poster={heroCenter.image}
+                          autoPlay={!heroPaused}
+                          muted={heroMuted}
+                          loop
+                          playsInline
+                          preload="metadata"
+                          onLoadedMetadata={(e) => setHeroDuration(e.currentTarget.duration || 0)}
+                          onTimeUpdate={(e) => setHeroTime(e.currentTarget.currentTime || 0)}
+                          onPlay={() => setHeroPaused(false)}
+                          onPause={() => {
+                            if (centerInViewRef.current && !selectedProject && !isScrollLocked() && document.visibilityState !== 'hidden') {
+                              setHeroPaused(true);
+                            }
+                          }}
+                          className="vd-screen-video"
+                          aria-hidden="true"
+                        />
+                      )}
+                      <div className="vd-screen-scrim" aria-hidden="true" />
+                      <button
+                        type="button"
+                        className="vd-screen-hit"
+                        aria-label={t(`Open ${heroCenterLoc.title} fullscreen`, `Abrir ${heroCenterLoc.title} em ecrã inteiro`)}
+                        onClick={() => {
+                          if (trioDragRef.current.suppressClick) return;
+                          openFromList(heroCenter, heroBestThree);
+                        }}
+                      />
+
+                      {!prefersReducedMotion && heroCenter.videoUrl && (
+                        <div className="vd-player-bar" role="group" aria-label={t('Hero video controls', 'Controlos do vídeo')}>
+                          <button
+                            type="button"
+                            className="vd-pb-btn"
+                            aria-label={heroPaused ? t('Play video', 'Reproduzir vídeo') : t('Pause video', 'Pausar vídeo')}
+                            onClick={toggleHeroPlay}
+                          >
+                            {heroPaused ? (
+                              <Play size={12} fill="currentColor" strokeWidth={0} />
+                            ) : (
+                              <Pause size={12} fill="currentColor" strokeWidth={0} />
+                            )}
+                          </button>
+
+                          <input
+                            type="range"
+                            min={0}
+                            max={heroDuration > 0 ? heroDuration : 1}
+                            step={0.1}
+                            value={Math.min(heroTime, heroDuration > 0 ? heroDuration : 1)}
+                            aria-label={t('Seek video timeline', 'Avançar ou recuar no vídeo')}
+                            className="vd-pb-scrub"
+                            style={{
+                              ['--vd-progress' as string]: `${heroDuration > 0 ? (heroTime / heroDuration) * 100 : 0}%`,
+                            }}
+                            onChange={(e) => handleHeroSeek(parseFloat(e.target.value))}
+                          />
+
+                          <span className="vd-pb-time" aria-hidden="true">
+                            {formatTime(heroTime)}
+                          </span>
+
+                          <button
+                            type="button"
+                            className="vd-pb-btn"
+                            aria-label={heroMuted ? t('Unmute video', 'Ativar som') : t('Mute video', 'Silenciar vídeo')}
+                            onClick={toggleHeroMute}
+                          >
+                            {heroMuted ? <VolumeX size={13} strokeWidth={2} /> : <Volume2 size={13} strokeWidth={2} />}
+                          </button>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+
+                  <button
+                    type="button"
+                    className="vd-wing vd-wing--right"
+                    aria-label={t(`Preview ${heroRightLoc.title}`, `Ver prévia de ${heroRightLoc.title}`)}
+                    onClick={() => stepHero(1)}
+                  >
+                    <img
+                      src={heroRight.image}
+                      alt={heroRightLoc.title}
+                      loading="eager"
+                      decoding="async"
+                    />
+                  </button>
+
+                  <button
+                    type="button"
+                    className="vd-trio-nav vd-trio-nav--next"
+                    aria-label={t('Next hero video', 'Próximo vídeo')}
+                    onClick={() => stepHero(1)}
+                  >
+                    <ChevronRight size={18} strokeWidth={2} />
+                  </button>
+                </div>
+
+                <div className="vd-trio-dots" role="tablist" aria-label={t('Select featured video', 'Escolher vídeo em destaque')}>
+                  {heroBestThree.map((item, idx) => {
+                    const active = idx === safeHeroIdx;
+                    const itemLoc = localizeProject(item);
+                    return (
+                      <button
+                        key={item.id}
+                        type="button"
+                        role="tab"
+                        aria-selected={active}
+                        aria-label={itemLoc.title}
+                        className={`vd-trio-dot${active ? ' is-active' : ''}`}
+                        onClick={() => selectHeroIdx(idx)}
+                      />
+                    );
+                  })}
+                </div>
               </div>
 
               {/* Right Truthful Stats Column */}
@@ -488,6 +686,20 @@ export default function Videos() {
                 <ArrowUpRight size={15} strokeWidth={2} aria-hidden="true" />
               </a>
             </div>
+          </div>
+
+          {/* Sculpted warm porcelain arch transition into the Footer */}
+          <div className="vd-footer-curve" aria-hidden="true">
+            <svg viewBox="0 0 1440 96" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M 0,96 L 0,68 Q 720,-24 1440,68 L 1440,96 Z" fill="#faf1e8" />
+              <path
+                d="M 0,68 Q 720,-24 1440,68"
+                fill="none"
+                stroke="rgba(214, 126, 68, 0.48)"
+                strokeWidth="1.5"
+                vectorEffect="non-scaling-stroke"
+              />
+            </svg>
           </div>
         </section>
       </SectionCompartment>

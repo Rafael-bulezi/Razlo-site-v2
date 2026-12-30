@@ -1,4 +1,4 @@
-import { useId, useMemo, useRef, useState } from 'react';
+import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { AnimatePresence } from 'motion/react';
 import { ArrowLeft, ArrowRight, ArrowUpRight, ChevronDown } from 'lucide-react';
@@ -11,17 +11,8 @@ import { PROJECTS } from '../data/projects';
 import { Project } from '../types/project';
 import './Projects.css';
 
-/* Split into two unmixed 4-up flagship sets on Home: Web & Apps, then Films & Reels */
+/* Split into two unmixed 4-up flagship sets on Home: Films & Reels (left), Web & Apps (right) */
 const FEATURED_SETS = [
-  {
-    key: 'works',
-    ids: ['23', '18', '24', '17'] as const,
-    labelEn: 'Web & Apps',
-    labelPt: 'Web e Apps',
-    ctaEn: 'View all works',
-    ctaPt: 'Ver todos os trabalhos',
-    href: '/works',
-  },
   {
     key: 'videos',
     ids: ['29', '27', '05', '25'] as const,
@@ -30,6 +21,15 @@ const FEATURED_SETS = [
     ctaEn: 'View all videos',
     ctaPt: 'Ver todos os vídeos',
     href: '/videos',
+  },
+  {
+    key: 'works',
+    ids: ['23', '18', '24', '17'] as const,
+    labelEn: 'Web & Apps',
+    labelPt: 'Web e Apps',
+    ctaEn: 'View all works',
+    ctaPt: 'Ver todos os trabalhos',
+    href: '/works',
   },
 ] as const;
 
@@ -49,13 +49,46 @@ export default function Projects() {
 
   const byId = useMemo(() => new Map(PROJECTS.map((p) => [p.id, p])), []);
 
+  const sectionRef = useRef<HTMLElement | null>(null);
   const [pageIndex, setPageIndex] = useState(0);
   const [modalIndex, setModalIndex] = useState<number | null>(null);
+  const [sectionInView, setSectionInView] = useState(false);
+  const [userInteracted, setUserInteracted] = useState(false);
 
   const dragRef = useRef({ active: false, startX: 0, startY: 0, moved: false });
   const suppressClickRef = useRef(false);
 
   const pageCount = FEATURED_SETS.length;
+
+  useEffect(() => {
+    const el = sectionRef.current;
+    if (!el || typeof IntersectionObserver === 'undefined') return;
+    const obs = new IntersectionObserver(
+      ([entry]) => setSectionInView(entry.isIntersecting),
+      { threshold: 0.25 }
+    );
+    obs.observe(el);
+    return () => obs.disconnect();
+  }, []);
+
+  /* Gentle 10-second demo toggle while visible so visitors notice both sets; stops once they interact */
+  useEffect(() => {
+    if (!sectionInView || modalIndex !== null || userInteracted || pageCount <= 1) return;
+    if (
+      typeof window !== 'undefined' &&
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    ) {
+      return;
+    }
+    const id = window.setInterval(() => {
+      if (document.visibilityState !== 'hidden') {
+        setPageIndex((prev) => (prev + 1) % pageCount);
+      }
+    }, 10000);
+    return () => window.clearInterval(id);
+  }, [sectionInView, modalIndex, userInteracted, pageCount]);
+
   const activeSet = FEATURED_SETS[pageIndex];
   const visibleItems = useMemo<Project[]>(
     () => activeSet.ids.map((id) => byId.get(id)).filter((p): p is Project => Boolean(p)),
@@ -64,6 +97,7 @@ export default function Projects() {
   const count = visibleItems.length;
   const step = (delta: number) => {
     if (pageCount <= 1) return;
+    setUserInteracted(true);
     setPageIndex((prev) => (prev + delta + pageCount) % pageCount);
   };
 
@@ -120,6 +154,7 @@ export default function Projects() {
   return (
     <>
       <section
+        ref={sectionRef}
         className="sp-showcase"
         role="region"
         aria-roledescription="carousel"
@@ -262,6 +297,7 @@ export default function Projects() {
                     aria-label={`Open ${project.title} details`}
                     onClick={() => {
                       if (suppressClickRef.current) return;
+                      setUserInteracted(true);
                       setModalIndex(idx);
                     }}
                   >
@@ -323,6 +359,7 @@ export default function Projects() {
                   aria-selected={i === pageIndex}
                   className={`sp-set-tab${i === pageIndex ? ' is-active' : ''}`}
                   onClick={() => {
+                    setUserInteracted(true);
                     setModalIndex(null);
                     setPageIndex(i);
                   }}

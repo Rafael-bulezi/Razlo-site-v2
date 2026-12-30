@@ -194,7 +194,7 @@ export default function Hero() {
                   <span className="hero-reel-orb" aria-hidden="true">
                     <Play size={13} fill="#FFFFFF" strokeWidth={0} />
                   </span>
-                  <span>{t('See Videos', 'Ver Vídeos')}</span>
+                  <span>{t('See All Videos', 'Ver todos os vídeos')}</span>
                 </button>
               </div>
             </div>

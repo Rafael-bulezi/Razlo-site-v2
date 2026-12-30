@@ -9,7 +9,7 @@ const PROJECTS_TS_PATH = path.resolve(import.meta.dirname, '..', 'src', 'data', 
 const LANG_TS_PATH = path.resolve(import.meta.dirname, '..', 'src', 'i18n', 'LanguageContext.tsx');
 
 const PHONE_DISPLAY = '+244 974 446 093';
-const FEATURED_HOME_IDS = ['23', '18', '24', '17', '29', '27', '05', '25'];
+const FEATURED_HOME_IDS = ['29', '27', '05', '25', '23', '18', '24', '17'];
 
 function escapeHtml(str = '') {
   return String(str)

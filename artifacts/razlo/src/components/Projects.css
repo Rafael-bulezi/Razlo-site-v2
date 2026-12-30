@@ -611,63 +611,68 @@
     border-color 200ms ease;
 }
 
-/* Set switcher pill tabs (Web & Apps | Films & Reels) */
+/* Set switcher pill tabs (Films & Reels | Web & Apps) */
 .sp-set-tabs {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
-  padding: 4px;
-  margin-bottom: 6px;
+  gap: 5px;
+  padding: 5px;
+  margin-bottom: 8px;
   border-radius: 9999px;
-  border: 1px solid rgba(255, 255, 255, 0.86);
-  background: rgba(255, 252, 248, 0.56);
+  border: 1px solid rgba(196, 90, 26, 0.28);
+  background: rgba(255, 250, 245, 0.86);
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.94),
-    0 6px 18px -8px rgba(72, 42, 20, 0.14);
+    inset 0 1px 0 rgba(255, 255, 255, 0.96),
+    0 8px 22px -10px rgba(72, 42, 20, 0.2);
 }
 
 .sp-set-tab {
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  min-height: 36px;
-  padding: 0 14px;
+  min-height: 40px;
+  padding: 0 18px;
   border-radius: 9999px;
   border: 1px solid transparent;
   background: transparent;
-  color: var(--sp-ink-subtitle);
+  color: #4a3f38;
   font-family: var(--font-sans);
-  font-size: 10.5px;
+  font-size: 11px;
   font-weight: 700;
-  letter-spacing: 0.16em;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
   white-space: nowrap;
   cursor: pointer;
-  transition: color 180ms ease, background-color 200ms ease, border-color 200ms ease, box-shadow 200ms ease;
+  transition: color 200ms ease, background 220ms ease, border-color 200ms ease, box-shadow 220ms ease, transform 200ms var(--sp-ease-spring);
 }
 
-.sp-set-tab:hover {
-  color: var(--sp-ink-primary);
+.sp-set-tab:hover:not(.is-active) {
+  color: var(--sp-copper);
+  background: rgba(214, 95, 24, 0.08);
 }
 
 .sp-set-tab.is-active {
-  color: var(--sp-ink-primary);
-  border-color: rgba(255, 255, 255, 0.95);
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.96) 0%, rgba(254, 243, 232, 0.84) 100%);
-  box-shadow: 0 4px 12px -4px rgba(177, 93, 46, 0.22);
+  color: #ffffff;
+  border-color: rgba(255, 214, 182, 0.55);
+  background: linear-gradient(135deg, #e0651a 0%, #c45212 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 232, 210, 0.42),
+    0 8px 20px -6px rgba(196, 82, 18, 0.56);
 }
 
 .sp-set-tab__dot {
-  width: 5px;
-  height: 5px;
+  width: 6px;
+  height: 6px;
   border-radius: 50%;
-  background: rgba(130, 86, 56, 0.28);
+  background: rgba(196, 82, 18, 0.34);
+  transition: background-color 200ms ease, box-shadow 200ms ease;
 }
 
 .sp-set-tab.is-active .sp-set-tab__dot {
-  background: var(--sp-copper);
+  background: #fff3e6;
+  box-shadow: 0 0 8px rgba(255, 240, 224, 0.85);
 }
 
 /* Pagination dots row (>=44x44 touch target wrapping sleek pill visual) */

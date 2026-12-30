@@ -26,6 +26,33 @@ export default function Navbar() {
   const [expanded, setExpanded] = useState(false);
   const [overDark, setOverDark] = useState(false);
   const [hoveredIdx, setHoveredIdx] = useState<number | null>(null);
+  const [showLangHint, setShowLangHint] = useState(false);
+
+  const dismissLangHint = () => {
+    setShowLangHint(false);
+    try {
+      window.localStorage.setItem('razlo_lang_hint_seen', '1');
+    } catch {
+      /* ignore storage errors */
+    }
+  };
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    try {
+      if (window.localStorage.getItem('razlo_lang_hint_seen') === '1') return;
+    } catch {
+      /* show once in memory if storage blocked */
+    }
+    const showTimer = window.setTimeout(() => setShowLangHint(true), 1400);
+    const hideTimer = window.setTimeout(() => {
+      dismissLangHint();
+    }, 10400);
+    return () => {
+      window.clearTimeout(showTimer);
+      window.clearTimeout(hideTimer);
+    };
+  }, []);
 
   useEffect(() => {
     let raf = 0;
@@ -167,21 +194,50 @@ export default function Navbar() {
 
       {/* Language switcher + menu trigger — top-right, nudged cleanly inward */}
       <div className="fixed top-4 right-5 z-[1000] flex items-center gap-2.5 transition-all duration-500 md:top-6 md:right-12 translate-y-0 opacity-100">
-        <button
-          type="button"
-          onClick={toggleLang}
-          className={cn('nav-lang-pill', isDarkSurface && 'nav-lang-pill--dark')}
-          aria-label={lang === 'en' ? 'Mudar idioma para Português' : 'Switch language to English'}
-          title={lang === 'en' ? 'Traduzir para Português' : 'Translate to English'}
-        >
-          <span className={cn('nav-lang-opt', lang === 'en' && 'is-active')}>EN</span>
-          <span className="nav-lang-sep" aria-hidden="true" />
-          <span className={cn('nav-lang-opt', lang === 'pt' && 'is-active')}>PT</span>
-        </button>
+        <div className="nav-lang-anchor">
+          <button
+            type="button"
+            onClick={() => {
+              dismissLangHint();
+              toggleLang();
+            }}
+            className={cn('nav-lang-pill', isDarkSurface && 'nav-lang-pill--dark')}
+            aria-label={lang === 'en' ? 'Mudar idioma para Português' : 'Switch language to English'}
+            title={lang === 'en' ? 'Traduzir para Português' : 'Translate to English'}
+          >
+            <span className={cn('nav-lang-opt', lang === 'en' && 'is-active')}>EN</span>
+            <span className="nav-lang-sep" aria-hidden="true" />
+            <span className={cn('nav-lang-opt', lang === 'pt' && 'is-active')}>PT</span>
+          </button>
+
+          {showLangHint && !expanded && (
+            <div
+              className={cn('nav-lang-hint', isDarkSurface && 'nav-lang-hint--dark')}
+              role="status"
+              aria-live="polite"
+            >
+              <span className="nav-lang-hint-dot" aria-hidden="true" />
+              <span className="nav-lang-hint-text">
+                {t('Switch EN / PT here', 'Mude PT / EN aqui')}
+              </span>
+              <button
+                type="button"
+                className="nav-lang-hint-close"
+                aria-label={t('Dismiss language tip', 'Fechar aviso de idioma')}
+                onClick={dismissLangHint}
+              >
+                <X size={12} strokeWidth={2.2} />
+              </button>
+            </div>
+          )}
+        </div>
 
         <button
           type="button"
-          onClick={() => setExpanded((v) => !v)}
+          onClick={() => {
+            if (showLangHint) dismissLangHint();
+            setExpanded((v) => !v);
+          }}
           className={cn(
             'razlo-glass-control flex h-11 w-11 items-center justify-center rounded-full transition-colors shadow-xl',
             isDarkSurface
