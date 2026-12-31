@@ -1,1 +1,2 @@
 - [GitHub public repository discovery](github-public-repo-discovery.md) — use GitHub search to resolve public repo names before requiring authorization.
+- [Vercel manual deploy for razlo.digital](vercel-manual-deploy.md) — pushing to V3 does not deploy; run `npx vercel@latest --prod --yes` and verify live HTML.
