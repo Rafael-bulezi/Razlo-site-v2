@@ -148,6 +148,7 @@ export default function Videos() {
 
   const [activeCategory, setActiveCategory] = useState<VideoCategory>('All');
   const [heroIdx, setHeroIdx] = useState(1); /* 0 = Will of Champions · 1 = Leila Hormozi · 2 = Rule of Thumb */
+  const [heroDir, setHeroDir] = useState<1 | -1>(1);
   const [heroPaused, setHeroPaused] = useState(false);
   const [heroMuted, setHeroMuted] = useState(true);
   const [heroTime, setHeroTime] = useState(0);
@@ -194,6 +195,8 @@ export default function Videos() {
   const heroRightLoc = localizeProject(heroRight);
 
   const stepHero = (delta: number) => {
+    if (delta === 0) return;
+    setHeroDir(delta > 0 ? 1 : -1);
     setHeroIdx((prev) => ((prev + delta) % trioLen + trioLen) % trioLen);
     setHeroPaused(false);
     setHeroTime(0);
@@ -201,7 +204,9 @@ export default function Videos() {
   };
 
   const selectHeroIdx = (idx: number) => {
-    if (idx === safeHeroIdx) return;
+    if (idx === safeHeroIdx || idx < 0 || idx >= trioLen) return;
+    const forward = (idx - safeHeroIdx + trioLen) % trioLen;
+    setHeroDir(forward <= trioLen - forward ? 1 : -1);
     setHeroIdx(idx);
     setHeroPaused(false);
     setHeroTime(0);
@@ -231,7 +236,6 @@ export default function Videos() {
       'Short-Form': 0,
       Commercial: 0,
       'Cinema & AI': 0,
-      Stories: 0,
     };
     VIDEO_PROJECTS.forEach((p) => {
       if (p.videoSubcategory) {
@@ -241,15 +245,18 @@ export default function Videos() {
     return counts;
   }, []);
 
+  /* Curated order: flagship edits first, low-res Iman Gadzhi edit tucked at the very bottom */
+  const orderedVideos = useMemo(() => {
+    const leadIds = ['29', '27', '05', '19', '22', '26', '15', '28', '16', '14', '13', '25'];
+    const lead = leadIds.map((id) => byId.get(id)).filter((p): p is Project => Boolean(p));
+    const seen = new Set(lead.map((p) => p.id));
+    return [...lead, ...VIDEO_PROJECTS.filter((p) => !seen.has(p.id))];
+  }, [byId]);
+
   const filteredVideos = useMemo(() => {
-    if (activeCategory === 'All') {
-      const leadIds = ['29', '27', '05', '25', '19', '22', '26', '15', '28', '16', '14'];
-      const lead = leadIds.map((id) => byId.get(id)).filter((p): p is Project => Boolean(p));
-      const seen = new Set(lead.map((p) => p.id));
-      return [...lead, ...VIDEO_PROJECTS.filter((p) => !seen.has(p.id))];
-    }
-    return VIDEO_PROJECTS.filter((p) => p.videoSubcategory === activeCategory);
-  }, [activeCategory, byId]);
+    if (activeCategory === 'All') return orderedVideos;
+    return orderedVideos.filter((p) => p.videoSubcategory === activeCategory);
+  }, [activeCategory, orderedVideos]);
 
   useEffect(() => {
     if (!selectedProject) return;
@@ -372,14 +379,16 @@ export default function Videos() {
               </h1>
             </header>
 
-            <div className="vd-stage-grid">
+            <div className="vd-stage-grid" data-dir={heroDir > 0 ? 'next' : 'prev'}>
               {/* Left Director Slate */}
               <div className="vd-slate vd-slate--left">
-                <span className="vd-slate-kicker">
-                  {t('My Best Three', 'As Três Melhores')} · {String(safeHeroIdx + 1).padStart(2, '0')} / {String(trioLen).padStart(2, '0')}
-                </span>
-                <h2 className="vd-slate-title">{heroCenterLoc.title}</h2>
-                <p className="vd-slate-copy">{heroCenterLoc.description}</p>
+                <div key={heroCenter.id} className="vd-slate-swap">
+                  <span className="vd-slate-kicker">
+                    {t('My Best Three', 'As Três Melhores')} · {String(safeHeroIdx + 1).padStart(2, '0')} / {String(trioLen).padStart(2, '0')}
+                  </span>
+                  <h2 className="vd-slate-title">{heroCenterLoc.title}</h2>
+                  <p className="vd-slate-copy">{heroCenterLoc.description}</p>
+                </div>
                 <div className="vd-trio-controls" role="group" aria-label={t('Switch featured video', 'Mudar vídeo em destaque')}>
                   <button
                     type="button"
@@ -451,6 +460,7 @@ export default function Videos() {
                     onClick={() => stepHero(-1)}
                   >
                     <img
+                      key={heroLeft.id}
                       src={heroLeft.image}
                       alt={heroLeftLoc.title}
                       loading="eager"
@@ -459,7 +469,7 @@ export default function Videos() {
                   </button>
 
                   <div className="vd-screen">
-                    <div className="vd-screen-inner">
+                    <div key={heroCenter.id} className="vd-screen-inner vd-screen-swap">
                       <img
                         src={heroCenter.image}
                         alt={heroCenterLoc.title}
@@ -556,6 +566,7 @@ export default function Videos() {
                     onClick={() => stepHero(1)}
                   >
                     <img
+                      key={heroRight.id}
                       src={heroRight.image}
                       alt={heroRightLoc.title}
                       loading="eager"
@@ -612,7 +623,7 @@ export default function Videos() {
             onSelect={(project) => openFromList(project, VIDEO_PROJECTS)}
           />
 
-          {/* Curated Full Archive of All 17 Videos */}
+          {/* Curated Full Archive of All Videos */}
           <div className="vd-archive" id="video-archive">
             <header className="vd-archive-head">
               <p className="vd-archive-kicker">{t('Full Collection', 'Coleção Completa')}</p>

@@ -37,7 +37,7 @@ const PRIVACY_EN: LegalSection[] = [
   {
     title: '4. Embedded Media & External Links',
     body: [
-      'Portfolio case studies may display media hosted on Cloudinary, YouTube, Google Drive, or external live client demos. Interacting with external links (including WhatsApp, Instagram, Facebook, or live demo URLs) is governed by those platforms’ respective privacy policies.',
+      'Portfolio case studies may display media hosted on Cloudinary, YouTube, or external live client demos. Interacting with external links (including WhatsApp, Instagram, Facebook, or live demo URLs) is governed by those platforms’ respective privacy policies.',
     ],
   },
   {
@@ -71,7 +71,7 @@ const PRIVACY_PT: LegalSection[] = [
   {
     title: '4. Conteúdos Incorporados e Ligações Externas',
     body: [
-      'Os estudos de caso do portfólio podem apresentar vídeos ou imagens alojados no Cloudinary, YouTube, Google Drive ou demonstrações ao vivo. Ao aceder a ligações externas (como WhatsApp, Instagram, Facebook ou sites de clientes), aplicam-se as políticas de privacidade dessas plataformas.',
+      'Os estudos de caso do portfólio podem apresentar vídeos ou imagens alojados no Cloudinary, YouTube ou demonstrações ao vivo. Ao aceder a ligações externas (como WhatsApp, Instagram, Facebook ou sites de clientes), aplicam-se as políticas de privacidade dessas plataformas.',
     ],
   },
   {

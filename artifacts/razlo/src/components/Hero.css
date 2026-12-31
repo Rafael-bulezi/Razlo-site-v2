@@ -409,7 +409,7 @@
   pointer-events: none;
 }
 
-.ht-card--showreel .ht-reel-video {
+.ht-card--shortform .ht-reel-video {
   transform: scale(0.875);
 }
 

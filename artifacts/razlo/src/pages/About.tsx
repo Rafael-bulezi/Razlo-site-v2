@@ -1538,6 +1538,7 @@ export default function About() {
       <aside
         className={cn('ab-drawer', drawerView && 'is-open')}
         aria-hidden={!drawerView}
+        inert={!drawerView}
         role="dialog"
         aria-modal="true"
         aria-labelledby="abDrawerHeading"

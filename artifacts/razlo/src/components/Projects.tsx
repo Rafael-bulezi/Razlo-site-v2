@@ -15,7 +15,7 @@ import './Projects.css';
 const FEATURED_SETS = [
   {
     key: 'videos',
-    ids: ['29', '27', '05', '25'] as const,
+    ids: ['29', '27', '05', '19'] as const,
     labelEn: 'Films & Reels',
     labelPt: 'Vídeos e Reels',
     ctaEn: 'View all videos',

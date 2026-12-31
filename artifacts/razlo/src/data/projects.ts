@@ -21,42 +21,6 @@ export const PROJECTS: Project[] = [
     ],
   },
   {
-    id: '02',
-    title: 'Reflecting the Glory of GOD',
-    category: 'Videos',
-    videoSubcategory: 'Stories',
-    image: 'https://res.cloudinary.com/dv9jpkgrs/image/upload/v1786928216/ChatGPT_Image_Aug_17_2026_01_56_33_AM_wrbekd.png',
-    videoUrl: 'https://drive.google.com/file/d/1GBXTA452RRx1Q2m24-OWjicpqxTuxh0E/view?usp=drive_link',
-    fullVideoUrl: 'https://drive.google.com/file/d/1GBXTA452RRx1Q2m24-OWjicpqxTuxh0E/view?usp=drive_link',
-    description: 'A quiet, reflective film piece about awe and light. Kept the pacing unhurried and gave the sound mix room to breathe.',
-    techStack: ['Premiere Pro', 'DaVinci Resolve', 'Sound Design'],
-    year: '2026',
-  },
-  {
-    id: '03',
-    title: 'Dr Jimmy Trailer',
-    category: 'Videos',
-    videoSubcategory: 'Commercial',
-    image: '/projects/covers/dr-jimmy.webp',
-    videoUrl: 'https://drive.google.com/file/d/1zemg28ieElR3nFGrYy6PjlDLAulxDDoY/view?usp=drive_link',
-    fullVideoUrl: 'https://drive.google.com/file/d/1zemg28ieElR3nFGrYy6PjlDLAulxDDoY/view?usp=drive_link',
-    description: "Cut this trailer around high-contrast frames and punchy sound transitions to pull you into Dr. Jimmy's world before anyone even speaks.",
-    techStack: ['Cinematography', 'Color Grading', 'After Effects'],
-    year: '2026',
-  },
-  {
-    id: '04',
-    title: 'My Past Business',
-    category: 'Videos',
-    videoSubcategory: 'Stories',
-    image: 'https://res.cloudinary.com/dv9jpkgrs/image/upload/v1786786663/livestream_clip_about_my_bussiness._b9zd12.png',
-    videoUrl: 'https://drive.google.com/file/d/1JMNr1kLTNzfnRnl65yEMDRTO-N2vJn6r/view?usp=drive_link',
-    fullVideoUrl: 'https://drive.google.com/file/d/1JMNr1kLTNzfnRnl65yEMDRTO-N2vJn6r/view?usp=drive_link',
-    description: 'An honest look back at what worked, what broke, and the lessons I actually kept from building my earlier business.',
-    techStack: ['Directing', 'Storytelling', 'Editing'],
-    year: '2026',
-  },
-  {
     id: '05',
     title: 'Will of Champions',
     category: 'Videos',
@@ -67,18 +31,6 @@ export const PROJECTS: Project[] = [
     description: 'Fast, gritty, and loud where it matters. Layered 27 custom sound effects and tightened every single cut so the momentum never dips.',
     techStack: ['Commercial Production', 'Sound Design', 'After Effects'],
     year: '2026',
-  },
-  {
-    id: '06',
-    title: 'Love Is Selfless',
-    category: 'Videos',
-    videoSubcategory: 'Stories',
-    image: 'https://res.cloudinary.com/dv9jpkgrs/image/upload/v1786787274/ChatGPT_Image_Aug_15_2026_10_47_35_AM_balt1e.png',
-    videoUrl: 'https://drive.google.com/file/d/1VNslJv9AVY1jcVf0ZdJzO02Gk13hL2rW/view?usp=drive_link',
-    fullVideoUrl: 'https://drive.google.com/file/d/1VNslJv9AVY1jcVf0ZdJzO02Gk13hL2rW/view?usp=drive_link',
-    description: 'A soft, intimate film about showing up without expecting anything back — warm light, gentle cuts, no extra noise.',
-    techStack: ['Directing', 'Cinematography', 'Atmospheric Score'],
-    year: '2025',
   },
   {
     id: '13',
@@ -103,18 +55,6 @@ export const PROJECTS: Project[] = [
     description: 'Had fun pushing epic scale here — blending clean VFX shots with dramatic orchestral rhythm and tight pacing.',
     techStack: ['VFX', 'Cinematography', 'Editing'],
     year: '2026',
-  },
-  {
-    id: '08',
-    title: 'Christ Is Love',
-    category: 'Videos',
-    videoSubcategory: 'Stories',
-    image: 'https://res.cloudinary.com/dv9jpkgrs/image/upload/v1786787790/ChatGPT_Image_Aug_15_2026_10_56_05_AM_kpwsvf.png',
-    videoUrl: 'https://drive.google.com/file/d/19n7eH50gGbdwiAbd4yPi6TC_Ll8Enp_b/view?usp=drive_link',
-    fullVideoUrl: 'https://drive.google.com/file/d/19n7eH50gGbdwiAbd4yPi6TC_Ll8Enp_b/view?usp=drive_link',
-    description: 'A visual hymn blending warm cinema grain with modern pacing and clean color grading.',
-    techStack: ['Color Grading', 'Visual Effects', 'Editing'],
-    year: '2025',
   },
   {
     id: '09',
@@ -351,17 +291,17 @@ export const PROJECTS: Project[] = [
 
 export const CATEGORIES: Category[] = ['All', 'Websites', 'Videos', 'Web Apps', 'Design'];
 export const WORK_CATEGORIES: WorkCategory[] = ['All', 'Websites', 'Web Apps', 'Design'];
-export const VIDEO_CATEGORIES: VideoCategory[] = ['All', 'Short-Form', 'Commercial', 'Cinema & AI', 'Stories'];
+export const VIDEO_CATEGORIES: VideoCategory[] = ['All', 'Short-Form', 'Commercial', 'Cinema & AI'];
 
 export const WORKS_PROJECTS: Project[] = PROJECTS.filter((p) => p.category !== 'Videos');
 export const VIDEO_PROJECTS: Project[] = PROJECTS.filter((p) => p.category === 'Videos');
 
-export const MARQUEE_ROW_1_IDS = ['29', '25', '19', '05', '27', '16'] as const;
-export const MARQUEE_ROW_2_IDS = ['22', '26', '15', '28', '14'] as const;
+export const MARQUEE_ROW_1_IDS = ['29', '19', '05', '27', '16', '22'] as const;
+export const MARQUEE_ROW_2_IDS = ['26', '15', '28', '14', '25'] as const;
 
 export function isDirectVideoUrl(url?: string): boolean {
   if (!url) return false;
-  return !isYouTubeUrl(url) && !isGoogleDriveUrl(url);
+  return !isYouTubeUrl(url);
 }
 
 export function convertToYouTubeEmbed(url: string): string {
@@ -376,16 +316,4 @@ export function convertToYouTubeEmbed(url: string): string {
 
 export function isYouTubeUrl(url: string): boolean {
   return url.includes('youtube.com') || url.includes('youtu.be');
-}
-
-export function convertToGoogleDriveEmbed(url: string): string {
-  const match = url.match(/\/file\/d\/([a-zA-Z0-9_-]+)/);
-  if (match && match[1]) {
-    return `https://drive.google.com/file/d/${match[1]}/preview`;
-  }
-  return url;
-}
-
-export function isGoogleDriveUrl(url: string): boolean {
-  return url.includes('drive.google.com');
 }

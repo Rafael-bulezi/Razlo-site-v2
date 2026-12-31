@@ -159,6 +159,100 @@
   gap: 14px;
 }
 
+/* Direction-aware entrance animations when cycling the best-three hero */
+.vd-slate-swap {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  animation: vd-slate-in-next 420ms var(--vd-ease) both;
+}
+
+.vd-stage-grid[data-dir="prev"] .vd-slate-swap {
+  animation-name: vd-slate-in-prev;
+}
+
+.vd-screen-swap {
+  animation: vd-screen-in-next 520ms var(--vd-ease) both;
+}
+
+.vd-stage-grid[data-dir="prev"] .vd-screen-swap {
+  animation-name: vd-screen-in-prev;
+}
+
+.vd-wing img {
+  animation: vd-wing-in-next 480ms var(--vd-ease) both;
+}
+
+.vd-stage-grid[data-dir="prev"] .vd-wing img {
+  animation-name: vd-wing-in-prev;
+}
+
+@keyframes vd-screen-in-next {
+  from {
+    opacity: 0;
+    transform: translate3d(28px, 0, 0) scale(0.955);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes vd-screen-in-prev {
+  from {
+    opacity: 0;
+    transform: translate3d(-28px, 0, 0) scale(0.955);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes vd-slate-in-next {
+  from {
+    opacity: 0;
+    transform: translate3d(18px, 0, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes vd-slate-in-prev {
+  from {
+    opacity: 0;
+    transform: translate3d(-18px, 0, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes vd-wing-in-next {
+  from {
+    opacity: 0.35;
+    transform: translate3d(16px, 0, 0) scale(1.05);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes vd-wing-in-prev {
+  from {
+    opacity: 0.35;
+    transform: translate3d(-16px, 0, 0) scale(1.05);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
 .vd-trio {
   position: relative;
   display: flex;
@@ -628,7 +722,7 @@
   background: #d65f18;
 }
 
-/* ============ CURATED FULL VIDEO ARCHIVE (ALL 17) ============ */
+/* ============ CURATED FULL VIDEO ARCHIVE ============ */
 .vd-archive {
   position: relative;
   max-width: 1320px;
@@ -1074,5 +1168,13 @@
   .vd-filter-bar {
     max-width: 100%;
     justify-content: flex-start;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vd-slate-swap,
+  .vd-screen-swap,
+  .vd-wing img {
+    animation: none;
   }
 }

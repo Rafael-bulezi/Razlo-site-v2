@@ -11,7 +11,7 @@ import { isScrollLocked } from '../lib/scrollLock';
 import ProjectDetail from './Works/ProjectDetail';
 import './Hero.css';
 
-const FEATURED_MODAL_IDS = ['25', '23', '18', '24', '19', '05', '17'];
+const FEATURED_MODAL_IDS = ['27', '29', '23', '18', '24', '05', '19', '17'];
 
 export default function Hero() {
   const { navigate } = useCurtain();
@@ -200,23 +200,23 @@ export default function Hero() {
             </div>
           </div>
 
-          {/* Right Slanted 3-Panel Triptych: Motion Edit · Founder Center · Showreel */}
+          {/* Right Slanted 3-Panel Triptych: Rule of Thumb · Founder Center · Leila Hormozi */}
           <div className="hero-triptych-stage">
             <div className="hero-floating-orb" aria-hidden="true" />
 
             <div className="hero-triptych">
-              {/* Panel 1 — Iman Gadzhi Motion Edit Showcase (Live Autoplay Video) */}
+              {/* Panel 1 — Joseph Green / Rule of Thumb: Emerald Edit (Live Autoplay Video) */}
               <div className="ht-wrap ht-wrap--left">
                 <button
                   type="button"
                   className="ht-card ht-card--left ht-card--video"
-                  onClick={() => openProjectById('25')}
-                  aria-label="Motion Edit — Iman Gadzhi: Scaling Systems"
+                  onClick={() => openProjectById('27')}
+                  aria-label="Rule of Thumb — Joseph Green: Emerald Edit"
                 >
                   <div className="ht-card-inner">
                     <img
-                      src="/projects/covers/iman-gadzhi.webp"
-                      alt="Iman Gadzhi scaling systems motion edit showcase"
+                      src="/projects/covers/three-things-sage.webp"
+                      alt="Rule of Thumb emerald short-form edit by Joseph Green"
                       width={540}
                       height={720}
                       loading="eager"
@@ -225,8 +225,8 @@ export default function Hero() {
                     {!prefersReducedMotion && (
                       <video
                         ref={leftVideoRef}
-                        src="/videos/iman-gadzhi-edit.mp4"
-                        poster="/projects/covers/iman-gadzhi.webp"
+                        src="/videos/three-things-sage.mp4"
+                        poster="/projects/covers/three-things-sage.webp"
                         autoPlay
                         muted
                         loop
@@ -238,7 +238,7 @@ export default function Hero() {
                     )}
                   </div>
                   <div className="ht-hover-pill">
-                    <span>{t('Motion Edit', 'Edição')}</span>
+                    <span>{t('Rule of Thumb', 'Regra de Ouro')}</span>
                     <ArrowUpRight size={12} strokeWidth={2.2} aria-hidden="true" />
                   </div>
                 </button>
@@ -270,18 +270,18 @@ export default function Hero() {
                 </button>
               </div>
 
-              {/* Panel 3 — Motion Showreel (Live Autoplay Video · Click Plays Full Showreel) */}
+              {/* Panel 3 — Leila Hormozi: 10 to 30 Systems (Live Autoplay Video) */}
               <div className="ht-wrap ht-wrap--right">
                 <button
                   type="button"
-                  className="ht-card ht-card--right ht-card--showreel ht-card--video"
-                  onClick={() => openProjectById('19')}
-                  aria-label="Motion Showreel — Click to watch Razlo Showreel"
+                  className="ht-card ht-card--right ht-card--shortform ht-card--video"
+                  onClick={() => openProjectById('29')}
+                  aria-label="Leila Hormozi: 10 to 30 Systems — short-form edit"
                 >
                   <div className="ht-card-inner">
                     <img
-                      src="/projects/covers/razlo-showreel.webp"
-                      alt="Razlo Digital Studio Cinema Showreel cover"
+                      src="/projects/covers/leila-hormozi.webp"
+                      alt="Leila Hormozi 10 to 30 systems editorial short-form edit"
                       width={540}
                       height={720}
                       loading="eager"
@@ -290,8 +290,8 @@ export default function Hero() {
                     {!prefersReducedMotion && (
                       <video
                         ref={rightVideoRef}
-                        src="/videos/razlo-motion-showcase.mp4"
-                        poster="/projects/covers/razlo-showreel.webp"
+                        src="/videos/leila-hormozi-systems.mp4"
+                        poster="/projects/covers/leila-hormozi.webp"
                         autoPlay
                         muted
                         loop
@@ -304,7 +304,7 @@ export default function Hero() {
                   </div>
                   <div className="ht-hover-pill">
                     <Play size={10} fill="currentColor" strokeWidth={0} aria-hidden="true" />
-                    <span>Showreel</span>
+                    <span>Leila Hormozi</span>
                   </div>
                 </button>
               </div>

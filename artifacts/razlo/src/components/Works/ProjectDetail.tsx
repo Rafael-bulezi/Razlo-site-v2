@@ -16,7 +16,7 @@ import { Project } from '../../types/project';
 import { blurCloudinaryUrl, optimizeCloudinaryUrl } from '../../lib/utils';
 import CustomVideo from '../CustomVideo';
 import { YouTubeEmbed } from '../YouTubeEmbed';
-import { isYouTubeUrl, convertToGoogleDriveEmbed, isGoogleDriveUrl } from '../../data/projects';
+import { isYouTubeUrl } from '../../data/projects';
 import { useLanguage } from '../../i18n/LanguageContext';
 import { lockBodyScroll } from '../../lib/scrollLock';
 import './ProjectDetail.css';
@@ -53,7 +53,6 @@ const ProjectDetail: React.FC<ProjectDetailProps> = ({
 
   const hasVideo = !!project.videoUrl;
   const isYT = hasVideo && isYouTubeUrl(project.videoUrl!);
-  const isGDrive = hasVideo && isGoogleDriveUrl(project.videoUrl!);
   const hasGallery = !!project.gallery?.length;
 
   const slides = useMemo(() => {
@@ -167,14 +166,6 @@ const ProjectDetail: React.FC<ProjectDetailProps> = ({
                   url={project.videoUrl!}
                   title={project.title}
                   className="w-full h-full rounded-xl"
-                />
-              ) : isGDrive ? (
-                <iframe
-                  src={convertToGoogleDriveEmbed(project.videoUrl!)}
-                  title={project.title}
-                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                  allowFullScreen
-                  className="w-full h-full border-0 rounded-xl"
                 />
               ) : (
                 <CustomVideo

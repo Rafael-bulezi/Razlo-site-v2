@@ -1,6 +1,6 @@
 export type Category = 'All' | 'Websites' | 'Videos' | 'Web Apps' | 'Design';
 export type WorkCategory = 'All' | 'Websites' | 'Web Apps' | 'Design';
-export type VideoCategory = 'All' | 'Short-Form' | 'Commercial' | 'Cinema & AI' | 'Stories';
+export type VideoCategory = 'All' | 'Short-Form' | 'Commercial' | 'Cinema & AI';
 
 export interface Project {
   id: string;

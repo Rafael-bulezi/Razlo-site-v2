@@ -14,31 +14,11 @@ const PROJECT_PT: Record<string, ProjectTranslation> = {
     description:
       'Criámos este site para um restaurante à beira-mar em Luanda — queríamos que a luz dourada do Atlântico batesse logo ao abrir a página, com um menu limpo e sem ruído.',
   },
-  '02': {
-    title: 'Refletindo a Glória de DEUS',
-    description:
-      'Um filme calmo e visual sobre admiração e luz. Deixámos o ritmo respirar sem pressa e o som conduzir cada plano.',
-  },
-  '03': {
-    title: 'Trailer Dr. Jimmy',
-    description:
-      'Montámos este trailer com planos de alto contraste e transições rápidas para o puxar para a história do Dr. Jimmy logo nos primeiros segundos.',
-  },
-  '04': {
-    title: 'O Meu Negócio Anterior',
-    description:
-      'Um vídeo honesto sobre o que funcionou, o que falhou e o que realmente aprendi ao construir o meu negócio anterior.',
-  },
   '05': {
     title: 'Vontade de Campeões',
     description:
       'Rápido, intenso e forte nos momentos certos. Juntámos 27 efeitos sonoros feitos à medida e cortámos cada pausa a mais para manter a energia no topo.',
     techStack: ['Produção Comercial', 'Desenho Sonoro', 'After Effects'],
-  },
-  '06': {
-    title: 'O Amor é Altruísta',
-    description:
-      'Um filme íntimo e simples sobre cuidar sem pedir nada em troca — luz quente, cortes suaves e zero exagero.',
   },
   '13': {
     title: 'Lei e Ordem',
@@ -47,11 +27,6 @@ const PROJECT_PT: Record<string, ProjectTranslation> = {
   '14': {
     title: 'Reis e Impérios',
     description: 'Divertimo-nos a levar a escala épica ao limite — juntando VFX limpos a uma banda sonora dramática e ritmo certo.',
-  },
-  '08': {
-    title: 'Cristo é Amor',
-    description:
-      'Um hino visual com textura de cinema quente, cor cuidada e edição moderna.',
   },
   '09': {
     description:
@@ -160,7 +135,6 @@ const VIDEO_CATEGORY_PT: Record<VideoCategory, string> = {
   'Short-Form': 'Curtos',
   Commercial: 'Comercial',
   'Cinema & AI': 'Cinema & IA',
-  Stories: 'Histórias',
 };
 
 const SHORT_CATEGORY_PT: Record<string, string> = {
