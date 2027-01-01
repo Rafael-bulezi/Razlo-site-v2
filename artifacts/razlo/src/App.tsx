@@ -57,6 +57,17 @@ function NotFoundPage() {
   );
 }
 
+function BootDismiss() {
+  useEffect(() => {
+    const boot = document.getElementById('rz-boot');
+    if (!boot) return;
+    boot.classList.add('is-done');
+    const timer = window.setTimeout(() => boot.remove(), 360);
+    return () => window.clearTimeout(timer);
+  }, []);
+  return null;
+}
+
 function AppContent() {
   return (
     <main className="relative w-full transition-colors duration-500">
@@ -64,6 +75,7 @@ function AppContent() {
       {/* CurtainProvider lives here so it has access to useNavigate */}
       <CurtainProvider>
         <Suspense fallback={null}>
+          <BootDismiss />
           <Routes>
             <Route path="/" element={<Home />} />
             <Route path="/works" element={<Works />} />

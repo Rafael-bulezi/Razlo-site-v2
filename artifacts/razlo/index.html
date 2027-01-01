@@ -6,6 +6,57 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="business-profile-verification" content="5zmy845gw5aOoucQSGJxYgJHE1VUa0Biv0z_qDy41nk">
 
+  <!-- Critical boot screen: hides the prerendered SEO shell until React mounts -->
+  <style>
+    html { background: #FAF0E6; }
+    #root > .razlo-ssr-shell { visibility: hidden; }
+    .rz-ssr-fallback #root > .razlo-ssr-shell { visibility: visible; }
+    .rz-boot {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      display: grid;
+      place-items: center;
+      background: radial-gradient(circle at 50% 42%, #FFF8F0 0%, #FAF0E6 58%, #F2E4D5 100%);
+    }
+    .rz-boot-inner {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      opacity: 0;
+      animation: rz-boot-in 380ms cubic-bezier(0.22, 1, 0.36, 1) 120ms forwards;
+    }
+    .rz-boot-inner img {
+      display: block;
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+    }
+    .rz-boot-word {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 20px;
+      letter-spacing: 0.01em;
+      color: #241D18;
+    }
+    .rz-boot-word em { color: #C45212; font-style: italic; }
+    .rz-boot.is-done {
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 280ms ease;
+    }
+    @keyframes rz-boot-in { to { opacity: 1; } }
+    @media (prefers-reduced-motion: reduce) {
+      .rz-boot-inner { animation: none; opacity: 1; }
+      .rz-boot.is-done { transition: none; }
+    }
+  </style>
+  <noscript>
+    <style>
+      #root > .razlo-ssr-shell { visibility: visible !important; }
+      .rz-boot { display: none !important; }
+    </style>
+  </noscript>
+
   <title>Web Development &amp; SEO Agency in Luanda, Angola | Razlo Digital Studio</title>
 
   <link rel="icon" type="image/x-icon" href="/favicon.ico" />
@@ -173,6 +224,20 @@
 
 <body>
   <div id="root"></div>
+  <div id="rz-boot" class="rz-boot" aria-hidden="true">
+    <div class="rz-boot-inner">
+      <img src="/favicon.svg" width="44" height="44" alt="" />
+      <span class="rz-boot-word">Razlo <em>Studio</em></span>
+    </div>
+  </div>
+  <script>
+    window.setTimeout(function () {
+      var boot = document.getElementById('rz-boot');
+      if (!boot) return;
+      boot.remove();
+      document.documentElement.classList.add('rz-ssr-fallback');
+    }, 9000);
+  </script>
   <script type="module" src="/src/main.tsx"></script>
 </body>
 
