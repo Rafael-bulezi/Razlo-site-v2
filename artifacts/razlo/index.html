@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="business-profile-verification" content="5zmy845gw5aOoucQSGJxYgJHE1VUa0Biv0z_qDy41nk">
 
-  <!-- Critical boot screen: hides the prerendered SEO shell until React mounts -->
+  <!-- Critical boot curtain: hides the prerendered SEO shell until React mounts -->
   <style>
     html { background: #FAF0E6; }
     #root > .razlo-ssr-shell { visibility: hidden; }
@@ -15,30 +15,62 @@
       position: fixed;
       inset: 0;
       z-index: 9999;
-      display: grid;
-      place-items: center;
-      background: radial-gradient(circle at 50% 42%, #FFF8F0 0%, #FAF0E6 58%, #F2E4D5 100%);
-    }
-    .rz-boot-inner {
       display: flex;
       align-items: center;
-      gap: 14px;
+      justify-content: center;
+      overflow: hidden;
+      background: #0a0908;
+    }
+    .rz-boot-edge {
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 1px;
+      background: linear-gradient(
+        90deg,
+        transparent 0%,
+        rgba(196, 92, 46, 0.65) 22%,
+        rgba(250, 240, 230, 0.85) 50%,
+        rgba(196, 92, 46, 0.65) 78%,
+        transparent 100%
+      );
+      pointer-events: none;
+    }
+    .rz-boot-edge--top { top: 0; }
+    .rz-boot-edge--bottom { bottom: 0; }
+    .rz-boot-crest {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+      padding: 24px;
       opacity: 0;
-      animation: rz-boot-in 380ms cubic-bezier(0.22, 1, 0.36, 1) 120ms forwards;
+      animation: rz-boot-in 380ms cubic-bezier(0.22, 1, 0.36, 1) 100ms forwards;
     }
-    .rz-boot-inner img {
+    .rz-boot-logo {
       display: block;
-      width: 44px;
-      height: 44px;
-      border-radius: 12px;
+      width: clamp(200px, 64vmin, 680px);
+      height: clamp(200px, 64vmin, 680px);
+      flex-shrink: 0;
     }
-    .rz-boot-word {
-      font-family: Georgia, "Times New Roman", serif;
-      font-size: 20px;
-      letter-spacing: 0.01em;
-      color: #241D18;
+    .rz-boot-wordmark {
+      font-family: "Noto Serif", Georgia, "Times New Roman", serif;
+      font-weight: 500;
+      font-size: clamp(2rem, 4.2vw, 3rem);
+      letter-spacing: -0.02em;
+      line-height: 1;
+      color: #faf0e6;
     }
-    .rz-boot-word em { color: #C45212; font-style: italic; }
+    .rz-boot-dot { color: #C45A1A; }
+    .rz-boot-sub {
+      font-family: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.34em;
+      text-transform: uppercase;
+      color: rgba(250, 240, 230, 0.64);
+    }
     .rz-boot.is-done {
       opacity: 0;
       pointer-events: none;
@@ -46,7 +78,7 @@
     }
     @keyframes rz-boot-in { to { opacity: 1; } }
     @media (prefers-reduced-motion: reduce) {
-      .rz-boot-inner { animation: none; opacity: 1; }
+      .rz-boot-crest { animation: none; opacity: 1; }
       .rz-boot.is-done { transition: none; }
     }
   </style>
@@ -225,9 +257,47 @@
 <body>
   <div id="root"></div>
   <div id="rz-boot" class="rz-boot" aria-hidden="true">
-    <div class="rz-boot-inner">
-      <img src="/favicon.svg" width="44" height="44" alt="" />
-      <span class="rz-boot-word">Razlo <em>Studio</em></span>
+    <span class="rz-boot-edge rz-boot-edge--top"></span>
+    <span class="rz-boot-edge rz-boot-edge--bottom"></span>
+    <div class="rz-boot-crest">
+      <svg class="rz-boot-logo" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <defs>
+          <linearGradient id="rz-boot-stem" x1="28" y1="20" x2="92" y2="100" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#F6B892" />
+            <stop offset="38%" stop-color="#C86D3B" />
+            <stop offset="72%" stop-color="#8A3E18" />
+            <stop offset="100%" stop-color="#EAA176" />
+          </linearGradient>
+          <linearGradient id="rz-boot-bowl" x1="28" y1="22" x2="80" y2="68" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#FFD9C0" />
+            <stop offset="50%" stop-color="#D47B49" />
+            <stop offset="100%" stop-color="#9A481E" />
+          </linearGradient>
+          <linearGradient id="rz-boot-blade" x1="0" y1="0" x2="14" y2="16" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#F5B48D" />
+            <stop offset="55%" stop-color="#C26434" />
+            <stop offset="100%" stop-color="#8C3E18" />
+          </linearGradient>
+          <clipPath id="rz-boot-clip">
+            <circle cx="63" cy="45" r="16.2" />
+          </clipPath>
+        </defs>
+        <path d="M28 24 L42 38 L42 74 L28 88 Z" fill="url(#rz-boot-stem)" />
+        <path d="M28 91.5 L42 77.5 L42 99 L28 99 Z" fill="url(#rz-boot-bowl)" />
+        <path d="M31 20.5 L63 20.5 C79.5 20.5 91.5 31.2 91.5 45 C91.5 55.4 85 64 75.5 67.6 L70 59.5 C76.8 56.8 81.5 51.4 81.5 45 C81.5 35.8 73.2 29.2 63 29.2 L44.5 29.2 L31 20.5 Z" fill="url(#rz-boot-bowl)" />
+        <path d="M44.5 31.5 C46.8 29.8 54 27 63 27 C73.2 27 81.5 34.8 81.5 45 C81.5 55.2 73.2 63 63 63 C55.6 63 49.4 58.6 46.6 52.4 L51 50.2 C53.1 54.8 57.7 57.8 63 57.8 C70.3 57.8 76.2 52.1 76.2 45 C76.2 37.9 70.3 32.2 63 32.2 C57.2 32.2 52.3 35.8 50.6 41 Z" fill="url(#rz-boot-stem)" opacity="0.92" />
+        <path d="M45 64.5 L59 64.5 L92 99 L73.5 99 L45 70 Z" fill="url(#rz-boot-stem)" />
+        <g clip-path="url(#rz-boot-clip)">
+          <path d="M6.18 0.54 L3.99 4.75 L-0.55 15.79 A15.8 15.8 0 0 0 10.78 11.56 Z" fill="url(#rz-boot-bowl)" transform="translate(63 45) rotate(0)" />
+          <path d="M6.18 0.54 L3.99 4.75 L-0.55 15.79 A15.8 15.8 0 0 0 10.78 11.56 Z" fill="url(#rz-boot-blade)" transform="translate(63 45) rotate(60)" />
+          <path d="M6.18 0.54 L3.99 4.75 L-0.55 15.79 A15.8 15.8 0 0 0 10.78 11.56 Z" fill="url(#rz-boot-bowl)" transform="translate(63 45) rotate(120)" />
+          <path d="M6.18 0.54 L3.99 4.75 L-0.55 15.79 A15.8 15.8 0 0 0 10.78 11.56 Z" fill="url(#rz-boot-bowl)" transform="translate(63 45) rotate(180)" />
+          <path d="M6.18 0.54 L3.99 4.75 L-0.55 15.79 A15.8 15.8 0 0 0 10.78 11.56 Z" fill="url(#rz-boot-blade)" transform="translate(63 45) rotate(240)" />
+          <path d="M6.18 0.54 L3.99 4.75 L-0.55 15.79 A15.8 15.8 0 0 0 10.78 11.56 Z" fill="url(#rz-boot-blade)" transform="translate(63 45) rotate(300)" />
+        </g>
+      </svg>
+      <span class="rz-boot-wordmark">RAZLO<span class="rz-boot-dot">.</span></span>
+      <span class="rz-boot-sub">DIGITAL STUDIO</span>
     </div>
   </div>
   <script>

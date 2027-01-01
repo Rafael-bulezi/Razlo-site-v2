@@ -61,6 +61,10 @@ function BootDismiss() {
   useEffect(() => {
     const boot = document.getElementById('rz-boot');
     if (!boot) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      boot.remove();
+      return;
+    }
     boot.classList.add('is-done');
     const timer = window.setTimeout(() => boot.remove(), 360);
     return () => window.clearTimeout(timer);
