@@ -3,39 +3,72 @@
 
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="business-profile-verification" content="5zmy845gw5aOoucQSGJxYgJHE1VUa0Biv0z_qDy41nk">
 
   <script>
     window.__RAZLO_T0 = performance.now();
+    window.__RAZLO_PAINT_T0 = null;
+    document.documentElement.classList.add('rz-boot-active');
+    requestAnimationFrame(function () {
+      requestAnimationFrame(function () {
+        window.__RAZLO_PAINT_T0 = performance.now();
+      });
+    });
   </script>
 
-  <!-- Critical boot curtain: exact first-visit replica of the animated navigation curtain -->
+  <!-- Critical boot curtain: opaque, animated first-visit curtain -->
   <style>
     html { background: #FAF0E6; }
+    html.rz-boot-active {
+      background: #0a0908 !important;
+      overflow: hidden !important;
+      overscroll-behavior: none;
+    }
+    html.rz-boot-active body {
+      overflow: hidden !important;
+      overscroll-behavior: none;
+    }
     .rz-boot {
       position: fixed;
-      inset: 0;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      width: 100%;
+      height: 100vh;
+      height: 100lvh;
+      min-height: 100dvh;
       z-index: 9999;
       overflow: hidden;
       pointer-events: auto;
+      overscroll-behavior: none;
+      touch-action: none;
     }
+    /* Extend 120px past the bottom edge so mobile dynamic toolbars/safe areas never expose cream */
     .rz-boot-veil {
       position: absolute;
-      inset: 0;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: -120px;
       background: #100d0b;
-      will-change: transform, opacity;
+      will-change: transform;
       transform: translate3d(0, 0, 0);
     }
     .rz-boot-sheet {
       position: absolute;
-      inset: 0;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: -120px;
+      padding-bottom: 120px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
       background: #0a0908;
       box-shadow: 0 -20px 52px rgba(0, 0, 0, 0.45);
-      will-change: transform, opacity;
+      will-change: transform;
       transform: translate3d(0, 0, 0);
     }
     .rz-boot-edge {
@@ -52,6 +85,14 @@
       );
       pointer-events: none;
     }
+    /* Hide the bottom hairline at rest so it never reads as a cream seam */
+    .rz-boot-sheet .rz-boot-edge:last-child {
+      opacity: 0;
+      transition: opacity 140ms ease;
+    }
+    .rz-boot.is-lifting .rz-boot-sheet .rz-boot-edge:last-child {
+      opacity: 1;
+    }
     .rz-boot-crest {
       position: absolute;
       inset: 0;
@@ -64,7 +105,7 @@
       pointer-events: none;
       will-change: transform, opacity;
       opacity: 0;
-      animation: rc-crest-in 220ms cubic-bezier(0.22, 1, 0.36, 1) 70ms both;
+      animation: rz-boot-crest-in 420ms cubic-bezier(0.22, 1, 0.36, 1) 80ms both;
     }
     .rz-boot-logo {
       display: inline-flex;
@@ -82,10 +123,13 @@
       width: 100%;
       height: 100%;
     }
+    /* Delay spin until the crest is visible, widen the arc, then gently breathe during the hold */
     .rz-boot-iris {
       transform-box: view-box;
       transform-origin: 63px 45px;
-      animation: razlo-shutter-spin 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
+      animation:
+        rz-boot-iris-spin 950ms cubic-bezier(0.22, 1, 0.36, 1) 180ms both,
+        rz-boot-iris-breathe 2200ms ease-in-out 1130ms infinite;
     }
     .rz-boot-wordmark {
       font-family: "Noto Serif", Georgia, "Times New Roman", serif;
@@ -94,6 +138,8 @@
       letter-spacing: -0.02em;
       line-height: 1;
       color: #faf0e6;
+      opacity: 0;
+      animation: rz-boot-text-in 480ms cubic-bezier(0.22, 1, 0.36, 1) 240ms both;
     }
     .rz-boot-dot { color: #C45A1A; }
     .rz-boot-sub {
@@ -103,63 +149,133 @@
       letter-spacing: 0.34em;
       text-transform: uppercase;
       color: rgba(250, 240, 230, 0.64);
+      opacity: 0;
+      animation: rz-boot-sub-in 520ms cubic-bezier(0.22, 1, 0.36, 1) 360ms both;
+    }
+    .rz-boot-bar {
+      width: 112px;
+      height: 1.5px;
+      margin-top: 8px;
+      background: rgba(250, 240, 230, 0.14);
+      overflow: hidden;
+      position: relative;
+    }
+    .rz-boot-bar::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, #C45A1A, #FAF0E6);
+      transform-origin: left center;
+      transform: scaleX(0);
+      animation: rz-boot-bar-fill 1550ms cubic-bezier(0.22, 1, 0.36, 1) 160ms forwards;
     }
     .rz-boot.is-lifting {
       pointer-events: none;
     }
     .rz-boot.is-lifting .rz-boot-crest {
-      animation: rc-crest-out 180ms cubic-bezier(0.22, 1, 0.36, 1) both;
+      animation: rz-boot-crest-out 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
     }
     .rz-boot.is-lifting .rz-boot-sheet {
-      animation: rc-up-out 360ms cubic-bezier(0.76, 0, 0.24, 1) 20ms both;
+      animation: rz-boot-up-out 520ms cubic-bezier(0.76, 0, 0.24, 1) 40ms both;
     }
     .rz-boot.is-lifting .rz-boot-veil {
-      animation: rc-up-out 360ms cubic-bezier(0.76, 0, 0.24, 1) 60ms both;
+      animation: rz-boot-up-out 540ms cubic-bezier(0.76, 0, 0.24, 1) 90ms both;
     }
-    @keyframes rc-up-out {
+    .rz-boot.is-fading {
+      pointer-events: none;
+      transition: opacity 220ms ease;
+      opacity: 0;
+    }
+    @keyframes rz-boot-up-out {
       from {
         transform: translate3d(0, 0%, 0);
-        opacity: 1;
       }
       to {
         transform: translate3d(0, -100%, 0);
-        opacity: 0.96;
       }
     }
-    @keyframes rc-crest-in {
+    @keyframes rz-boot-crest-in {
       from {
         opacity: 0;
-        transform: translate3d(0, 12px, 0);
+        transform: translate3d(0, 16px, 0) scale(0.96);
+      }
+      to {
+        opacity: 1;
+        transform: translate3d(0, 0, 0) scale(1);
+      }
+    }
+    @keyframes rz-boot-crest-out {
+      from {
+        opacity: 1;
+        transform: translate3d(0, 0, 0);
+      }
+      to {
+        opacity: 0;
+        transform: translate3d(0, -14px, 0);
+      }
+    }
+    @keyframes rz-boot-text-in {
+      from {
+        opacity: 0;
+        transform: translate3d(0, 10px, 0);
       }
       to {
         opacity: 1;
         transform: translate3d(0, 0, 0);
       }
     }
-    @keyframes rc-crest-out {
+    @keyframes rz-boot-sub-in {
       from {
-        opacity: 1;
-        transform: translate3d(0, 0, 0);
+        opacity: 0;
+        letter-spacing: 0.46em;
       }
       to {
-        opacity: 0;
-        transform: translate3d(0, -10px, 0);
+        opacity: 1;
+        letter-spacing: 0.34em;
       }
     }
-    @keyframes razlo-shutter-spin {
+    @keyframes rz-boot-iris-spin {
       0% {
-        transform: rotate(-50deg) scale(0.92);
+        transform: rotate(-120deg) scale(0.86);
       }
       100% {
         transform: rotate(0deg) scale(1);
       }
     }
+    @keyframes rz-boot-iris-breathe {
+      0%, 100% {
+        transform: rotate(0deg) scale(1);
+      }
+      50% {
+        transform: rotate(12deg) scale(1.04);
+      }
+    }
+    @keyframes rz-boot-bar-fill {
+      from {
+        transform: scaleX(0);
+      }
+      to {
+        transform: scaleX(1);
+      }
+    }
     @media (prefers-reduced-motion: reduce) {
-      .rz-boot-crest { animation: none; opacity: 1; transform: none; }
-      .rz-boot-iris { animation: none; }
+      .rz-boot-crest,
+      .rz-boot-iris,
+      .rz-boot-wordmark,
+      .rz-boot-sub,
+      .rz-boot-bar::after {
+        animation: none;
+        opacity: 1;
+        transform: none;
+      }
+      .rz-boot-bar {
+        display: none;
+      }
       .rz-boot.is-lifting .rz-boot-crest,
       .rz-boot.is-lifting .rz-boot-sheet,
-      .rz-boot.is-lifting .rz-boot-veil { animation: none; }
+      .rz-boot.is-lifting .rz-boot-veil {
+        animation: none;
+      }
     }
   </style>
   <noscript>
@@ -384,10 +500,12 @@
       </span>
       <span class="rz-boot-wordmark">RAZLO<span class="rz-boot-dot">.</span></span>
       <span class="rz-boot-sub">DIGITAL STUDIO</span>
+      <span class="rz-boot-bar" aria-hidden="true"></span>
     </div>
   </div>
   <script>
     window.setTimeout(function () {
+      document.documentElement.classList.remove('rz-boot-active');
       var boot = document.getElementById('rz-boot');
       if (boot) boot.remove();
     }, 9000);

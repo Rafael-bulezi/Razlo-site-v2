@@ -28,8 +28,9 @@ export function useCurtain() {
   return useContext(CurtainContext);
 }
 
-const BOOT_BEAT_MS = 550;
-const BOOT_LIFT_FALLBACK_MS = 480;
+const BOOT_HOLD_MS = 1750;
+const BOOT_LIFT_FALLBACK_MS = 1400;
+const BOOT_REDUCED_FADE_MS = 260;
 const COVER_MS = 260;
 const POST_MOUNT_HOLD_MS = 90;
 const REVEAL_MS = 380;
@@ -224,60 +225,92 @@ const CURTAIN_STYLES = `
 
 /**
  * Lifts the inline first-visit boot curtain once the route is committed.
- * The boot curtain in index.html starts animating at first paint, so JS
- * download/hydration time is absorbed into the entrance instead of added on top.
+ * The curtain in index.html starts animating at first paint and holds for
+ * ~1.75s from that paint before lifting, so JS download/hydration time is
+ * absorbed into the hold instead of skipping the animation.
  */
 export function BootLift() {
   useEffect(() => {
     const boot = document.getElementById('rz-boot');
-    if (!boot) return;
-    const bootEl = boot;
-
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      bootEl.remove();
+    if (!boot) {
+      document.documentElement.classList.remove('rz-boot-active');
+      window.dispatchEvent(new Event('razlo:boot-done'));
       return;
     }
-
-    const t0 = (window as Window & { __RAZLO_T0?: number }).__RAZLO_T0 ?? performance.now();
-    const remaining = Math.max(0, BOOT_BEAT_MS - (performance.now() - t0));
+    const bootEl = boot;
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const veil = bootEl.querySelector<HTMLElement>('.rz-boot-veil');
 
     let holdTimer = 0;
-    let liftFrame = 0;
+    let raf1 = 0;
+    let raf2 = 0;
     let fallbackTimer = 0;
     let finished = false;
 
-    const sheet = bootEl.querySelector<HTMLElement>('.rz-boot-sheet');
-
-    function finish() {
+    const cleanup = () => {
       if (finished) return;
       finished = true;
       window.clearTimeout(fallbackTimer);
-      sheet?.removeEventListener('animationend', onSheetEnd);
+      veil?.removeEventListener('animationend', onVeilEnd);
+      document.documentElement.classList.remove('rz-boot-active');
       bootEl.remove();
-    }
+      window.dispatchEvent(new Event('razlo:boot-done'));
+    };
 
-    function onSheetEnd(event: AnimationEvent) {
-      if (event.target === sheet && event.animationName === 'rc-up-out') finish();
+    function onVeilEnd(event: AnimationEvent) {
+      if (event.target === veil && event.animationName === 'rz-boot-up-out') cleanup();
     }
 
     const startLift = () => {
       if (finished) return;
-      liftFrame = window.requestAnimationFrame(() => {
+
+      if (reducedMotion) {
+        document.documentElement.classList.remove('rz-boot-active');
+        bootEl.classList.add('is-fading');
+        fallbackTimer = window.setTimeout(cleanup, BOOT_REDUCED_FADE_MS);
+        return;
+      }
+
+      // Double-rAF lets React hydration/paint yield before starting the compositor lift.
+      raf1 = window.requestAnimationFrame(() => {
         if (finished) return;
-        bootEl.classList.add('is-lifting');
-        sheet?.addEventListener('animationend', onSheetEnd);
-        fallbackTimer = window.setTimeout(finish, BOOT_LIFT_FALLBACK_MS);
+        raf2 = window.requestAnimationFrame(() => {
+          if (finished) return;
+          // Release scroll lock and page background in the same frame the curtain starts lifting.
+          document.documentElement.classList.remove('rz-boot-active');
+          veil?.addEventListener('animationend', onVeilEnd);
+          bootEl.classList.add('is-lifting');
+          fallbackTimer = window.setTimeout(cleanup, BOOT_LIFT_FALLBACK_MS);
+        });
       });
     };
 
-    holdTimer = window.setTimeout(startLift, remaining);
+    const scheduleFromPaint = () => {
+      const paintT0 = (window as Window & { __RAZLO_PAINT_T0?: number | null }).__RAZLO_PAINT_T0;
+      if (typeof paintT0 === 'number') {
+        const remaining = Math.max(0, BOOT_HOLD_MS - (performance.now() - paintT0));
+        holdTimer = window.setTimeout(startLift, remaining);
+      } else {
+        // First paint has not completed yet; anchor the hold to the next painted frame.
+        raf1 = window.requestAnimationFrame(() => {
+          raf2 = window.requestAnimationFrame(() => {
+            if (!finished) {
+              holdTimer = window.setTimeout(startLift, BOOT_HOLD_MS);
+            }
+          });
+        });
+      }
+    };
+
+    scheduleFromPaint();
 
     return () => {
       finished = true;
       window.clearTimeout(holdTimer);
       window.clearTimeout(fallbackTimer);
-      window.cancelAnimationFrame(liftFrame);
-      sheet?.removeEventListener('animationend', onSheetEnd);
+      window.cancelAnimationFrame(raf1);
+      window.cancelAnimationFrame(raf2);
+      veil?.removeEventListener('animationend', onVeilEnd);
     };
   }, []);
 

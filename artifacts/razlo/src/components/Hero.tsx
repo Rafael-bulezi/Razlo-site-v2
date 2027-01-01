@@ -42,10 +42,14 @@ export default function Hero() {
   useEffect(() => {
     if (prefersReducedMotion) return;
     const syncPlayback = () => {
+      const bootActive =
+        document.documentElement.classList.contains('rz-boot-active') ||
+        document.getElementById('rz-boot') !== null;
       const shouldPlay =
         inViewRef.current &&
         !isScrollLocked() &&
         !selectedProject &&
+        !bootActive &&
         document.visibilityState !== 'hidden';
       [leftVideoRef.current, rightVideoRef.current].forEach((vid) => {
         if (!vid) return;
@@ -71,12 +75,14 @@ export default function Hero() {
     }
 
     window.addEventListener('razlo:modal-lock', syncPlayback);
+    window.addEventListener('razlo:boot-done', syncPlayback);
     document.addEventListener('visibilitychange', syncPlayback);
     syncPlayback();
 
     return () => {
       observer?.disconnect();
       window.removeEventListener('razlo:modal-lock', syncPlayback);
+      window.removeEventListener('razlo:boot-done', syncPlayback);
       document.removeEventListener('visibilitychange', syncPlayback);
     };
   }, [prefersReducedMotion, selectedProject]);
@@ -227,11 +233,10 @@ export default function Hero() {
                         ref={leftVideoRef}
                         src="/videos/three-things-sage.mp4"
                         poster="/projects/covers/three-things-sage.webp"
-                        autoPlay
                         muted
                         loop
                         playsInline
-                        preload="metadata"
+                        preload="none"
                         className="ht-reel-video"
                         aria-hidden="true"
                       />
@@ -292,11 +297,10 @@ export default function Hero() {
                         ref={rightVideoRef}
                         src="/videos/leila-hormozi-systems.mp4"
                         poster="/projects/covers/leila-hormozi.webp"
-                        autoPlay
                         muted
                         loop
                         playsInline
-                        preload="metadata"
+                        preload="none"
                         className="ht-reel-video"
                         aria-hidden="true"
                       />
