@@ -18,7 +18,7 @@ interface CurtainContextType {
   navigate: (path: string) => void;
 }
 
-type CurtainPhase = 'idle' | 'intro' | 'covering' | 'holding' | 'revealing';
+type CurtainPhase = 'idle' | 'covering' | 'holding' | 'revealing';
 
 const CurtainContext = createContext<CurtainContextType>({
   navigate: () => {},
@@ -28,7 +28,8 @@ export function useCurtain() {
   return useContext(CurtainContext);
 }
 
-const INTRO_HOLD_MS = 950;
+const BOOT_BEAT_MS = 550;
+const BOOT_LIFT_FALLBACK_MS = 480;
 const COVER_MS = 260;
 const POST_MOUNT_HOLD_MS = 90;
 const REVEAL_MS = 380;
@@ -44,7 +45,6 @@ const CURTAIN_STYLES = `
   pointer-events: none;
 }
 
-.razlo-curtain-porcelain[data-phase="intro"],
 .razlo-curtain-porcelain[data-phase="covering"],
 .razlo-curtain-porcelain[data-phase="holding"] {
   pointer-events: auto;
@@ -108,22 +108,6 @@ const CURTAIN_STYLES = `
   max-height: 48vw;
 }
 
-/* Site-entry intro: giant Razlo crest filling the curtain, matching the boot screen */
-.razlo-curtain-porcelain--intro .razlo-curtain-crest {
-  gap: 18px;
-}
-
-.razlo-curtain-porcelain--intro .razlo-curtain-crest .razlo-logo {
-  width: clamp(200px, 64vmin, 680px) !important;
-  height: clamp(200px, 64vmin, 680px) !important;
-  max-width: none;
-  max-height: none;
-}
-
-.razlo-curtain-porcelain--intro .razlo-curtain-wordmark {
-  font-size: clamp(2rem, 4.2vw, 3rem);
-}
-
 .razlo-curtain-wordmark {
   font-family: var(--font-serif);
   font-weight: 500;
@@ -159,15 +143,12 @@ const CURTAIN_STYLES = `
   animation: rc-crest-in 220ms cubic-bezier(0.22, 1, 0.36, 1) 70ms both;
 }
 
-/* Intro + Hold: solid curtain sits fully covering the viewport with the crest shown */
-.razlo-curtain-porcelain[data-phase="intro"] .razlo-curtain-veil,
-.razlo-curtain-porcelain[data-phase="intro"] .razlo-curtain-sheet,
+/* Hold: solid curtain sits fully covering the viewport with the crest shown */
 .razlo-curtain-porcelain[data-phase="holding"] .razlo-curtain-veil,
 .razlo-curtain-porcelain[data-phase="holding"] .razlo-curtain-sheet {
   transform: translate3d(0, 0%, 0);
 }
 
-.razlo-curtain-porcelain[data-phase="intro"] .razlo-curtain-crest,
 .razlo-curtain-porcelain[data-phase="holding"] .razlo-curtain-crest {
   opacity: 1;
   transform: translate3d(0, 0, 0);
@@ -241,18 +222,74 @@ const CURTAIN_STYLES = `
 }
 `;
 
+/**
+ * Lifts the inline first-visit boot curtain once the route is committed.
+ * The boot curtain in index.html starts animating at first paint, so JS
+ * download/hydration time is absorbed into the entrance instead of added on top.
+ */
+export function BootLift() {
+  useEffect(() => {
+    const boot = document.getElementById('rz-boot');
+    if (!boot) return;
+    const bootEl = boot;
+
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      bootEl.remove();
+      return;
+    }
+
+    const t0 = (window as Window & { __RAZLO_T0?: number }).__RAZLO_T0 ?? performance.now();
+    const remaining = Math.max(0, BOOT_BEAT_MS - (performance.now() - t0));
+
+    let holdTimer = 0;
+    let liftFrame = 0;
+    let fallbackTimer = 0;
+    let finished = false;
+
+    const sheet = bootEl.querySelector<HTMLElement>('.rz-boot-sheet');
+
+    function finish() {
+      if (finished) return;
+      finished = true;
+      window.clearTimeout(fallbackTimer);
+      sheet?.removeEventListener('animationend', onSheetEnd);
+      bootEl.remove();
+    }
+
+    function onSheetEnd(event: AnimationEvent) {
+      if (event.target === sheet && event.animationName === 'rc-up-out') finish();
+    }
+
+    const startLift = () => {
+      if (finished) return;
+      liftFrame = window.requestAnimationFrame(() => {
+        if (finished) return;
+        bootEl.classList.add('is-lifting');
+        sheet?.addEventListener('animationend', onSheetEnd);
+        fallbackTimer = window.setTimeout(finish, BOOT_LIFT_FALLBACK_MS);
+      });
+    };
+
+    holdTimer = window.setTimeout(startLift, remaining);
+
+    return () => {
+      finished = true;
+      window.clearTimeout(holdTimer);
+      window.clearTimeout(fallbackTimer);
+      window.cancelAnimationFrame(liftFrame);
+      sheet?.removeEventListener('animationend', onSheetEnd);
+    };
+  }, []);
+
+  return null;
+}
+
 export function CurtainProvider({ children }: { children: ReactNode }) {
   const routerNavigate = useNavigate();
   const location = useLocation();
-  const [introEnabled] = useState(
-    () =>
-      typeof window !== 'undefined' &&
-      !window.matchMedia('(prefers-reduced-motion: reduce)').matches
-  );
-  const [phase, setPhase] = useState<CurtainPhase>(() => (introEnabled ? 'intro' : 'idle'));
-  const [introCycle, setIntroCycle] = useState(introEnabled);
+  const [phase, setPhase] = useState<CurtainPhase>('idle');
   const [navCycle, setNavCycle] = useState(0);
-  const phaseRef = useRef<CurtainPhase>(phase);
+  const phaseRef = useRef<CurtainPhase>('idle');
   const seqRef = useRef(0);
   const timersRef = useRef<number[]>([]);
   const failsafeRef = useRef<number | null>(null);
@@ -277,7 +314,6 @@ export function CurtainProvider({ children }: { children: ReactNode }) {
     clearFailsafe();
     internalNavRef.current = false;
     clearAllScrollLocks();
-    setIntroCycle(false);
     setPhase('idle');
   }, [clearScheduled, clearFailsafe]);
 
@@ -287,26 +323,6 @@ export function CurtainProvider({ children }: { children: ReactNode }) {
       clearFailsafe();
     };
   }, [clearScheduled, clearFailsafe]);
-
-  /* First page load: hold the giant Razlo crest on the curtain, then lift into the site */
-  useEffect(() => {
-    if (phaseRef.current !== 'intro') return;
-    const seq = seqRef.current;
-    const holdTimer = window.setTimeout(() => {
-      if (seq !== seqRef.current) return;
-      setPhase('revealing');
-      const revealTimer = window.setTimeout(() => {
-        if (seq !== seqRef.current) return;
-        setIntroCycle(false);
-        setPhase('idle');
-      }, REVEAL_MS);
-      timersRef.current.push(revealTimer);
-    }, INTRO_HOLD_MS);
-    timersRef.current.push(holdTimer);
-    return () => {
-      window.clearTimeout(holdTimer);
-    };
-  }, []);
 
   /* Cancel stale curtain transitions if browser Back/Forward changes the route externally */
   useEffect(() => {
@@ -341,7 +357,7 @@ export function CurtainProvider({ children }: { children: ReactNode }) {
       }
 
       const seq = ++seqRef.current;
-      const alreadyCovered = phaseRef.current === 'holding' || phaseRef.current === 'intro';
+      const alreadyCovered = phaseRef.current === 'holding';
       clearScheduled();
       clearFailsafe();
 
@@ -416,7 +432,7 @@ export function CurtainProvider({ children }: { children: ReactNode }) {
           <style>{CURTAIN_STYLES}</style>
           <div
             key={navCycle}
-            className={`razlo-curtain-porcelain${introCycle ? ' razlo-curtain-porcelain--intro' : ''}`}
+            className="razlo-curtain-porcelain"
             data-phase={phase}
             aria-hidden="true"
           >
@@ -426,7 +442,7 @@ export function CurtainProvider({ children }: { children: ReactNode }) {
               <span className="razlo-curtain-edge" />
             </div>
             <div className="razlo-curtain-crest">
-              <RazloLogo size={228} mode={introCycle ? 'static' : 'shutter'} />
+              <RazloLogo size={228} mode="shutter" />
               <span className="razlo-curtain-wordmark">
                 RAZLO<span className="razlo-curtain-dot">.</span>
               </span>

@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect } from 'react';
 import { BrowserRouter as Router, Routes, Route, useLocation } from 'react-router-dom';
-import { CurtainProvider, useCurtain } from './components/Curtain';
+import { BootLift, CurtainProvider, useCurtain } from './components/Curtain';
 import { LanguageProvider, isPtPathname, useLanguage } from './i18n/LanguageContext';
 import RazloLogo from './components/RazloLogo';
 import Home from './pages/Home';
@@ -57,21 +57,6 @@ function NotFoundPage() {
   );
 }
 
-function BootDismiss() {
-  useEffect(() => {
-    const boot = document.getElementById('rz-boot');
-    if (!boot) return;
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      boot.remove();
-      return;
-    }
-    boot.classList.add('is-done');
-    const timer = window.setTimeout(() => boot.remove(), 360);
-    return () => window.clearTimeout(timer);
-  }, []);
-  return null;
-}
-
 function AppContent() {
   return (
     <main className="relative w-full transition-colors duration-500">
@@ -79,7 +64,7 @@ function AppContent() {
       {/* CurtainProvider lives here so it has access to useNavigate */}
       <CurtainProvider>
         <Suspense fallback={null}>
-          <BootDismiss />
+          <BootLift />
           <Routes>
             <Route path="/" element={<Home />} />
             <Route path="/works" element={<Works />} />
