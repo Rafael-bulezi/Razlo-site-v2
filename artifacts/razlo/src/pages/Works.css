@@ -11,7 +11,7 @@
   font-family: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
   min-height: 100vh;
-  transition: background 0.5s, color 0.5s;
+  transition: background-color 0.5s, color 0.5s;
 }
 
 .wk * {
@@ -38,8 +38,8 @@
   justify-content: center;
   padding: clamp(12px, 2.5vw, 32px);
   background: rgba(24, 16, 11, 0.56);
-  backdrop-filter: blur(14px) saturate(140%);
-  -webkit-backdrop-filter: blur(14px) saturate(140%);
+  backdrop-filter: blur(12px) saturate(140%);
+  -webkit-backdrop-filter: blur(12px) saturate(140%);
 }
 
 .wk-vault-modal {
@@ -157,6 +157,7 @@
   gap: 1.5rem;
   padding-top: clamp(2rem, 4vw, 3rem);
   border-top: 1px solid var(--rule);
+  contain: layout style;
 }
 
 .wk-case:first-child {
@@ -166,6 +167,7 @@
 
 .wk-case-media {
   overflow: hidden;
+  contain: layout style paint;
   border-radius: 20px;
   background: rgba(177, 93, 46, 0.08);
   aspect-ratio: 4 / 3;

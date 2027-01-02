@@ -1,15 +1,117 @@
-import { useEffect, useId, useMemo, useRef, useState } from 'react';
+import { lazy, memo, Suspense, useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { useLocation } from 'react-router-dom';
-import { AnimatePresence } from 'motion/react';
 import { ArrowLeft, ArrowRight, ArrowUpRight, ChevronDown } from 'lucide-react';
 import { useCurtain } from './Curtain';
 import { useLanguage } from '../i18n/LanguageContext';
 import CrystalBubble from './CrystalBubble';
-import ProjectDetail from './Works/ProjectDetail';
 import { optimizeCloudinaryUrl } from '../lib/utils';
+import { isScrollLocked } from '../lib/scrollLock';
 import { PROJECTS } from '../data/projects';
 import { Project } from '../types/project';
 import './Projects.css';
+
+const loadProjectDetail = () => import('./Works/ProjectDetail');
+const LazyProjectDetail = lazy(loadProjectDetail);
+
+const ProjectsBackdrop = memo(function ProjectsBackdrop({ uid }: { uid: string }) {
+  const torusBandId = `sp-torus-band-${uid}`;
+  const torusInnerId = `sp-torus-inner-${uid}`;
+  const leftArcId = `sp-left-arc-${uid}`;
+  const orbFillId = `sp-orb-fill-${uid}`;
+  const orbHiId = `sp-orb-hi-${uid}`;
+  const shoulderArcId = `sp-shoulder-${uid}`;
+
+  return (
+    <>
+      <div className="sp-backdrop" aria-hidden="true">
+        <svg
+          className="sp-decor sp-decor--top-right-ring"
+          viewBox="0 0 520 520"
+          fill="none"
+          xmlns="http://www.w3.org/2000/svg"
+        >
+          <defs>
+            <linearGradient id={torusBandId} x1="90" y1="0" x2="490" y2="460" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stopColor="#E8C6AC" stopOpacity="0.46" />
+              <stop offset="48%" stopColor="#E8C6AC" stopOpacity="0.42" />
+              <stop offset="100%" stopColor="#E8C6AC" stopOpacity="0.16" />
+            </linearGradient>
+            <radialGradient id={torusInnerId} cx="520" cy="10" r="260" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stopColor="#F8F0E8" />
+              <stop offset="100%" stopColor="#F6ECE3" />
+            </radialGradient>
+          </defs>
+          <circle cx="565" cy="-35" r="480" fill={`url(#${torusBandId})`} />
+          <circle cx="565" cy="-35" r="240" fill={`url(#${torusInnerId})`} />
+        </svg>
+
+        <svg
+          className="sp-decor sp-decor--left-arc"
+          viewBox="0 0 420 520"
+          fill="none"
+          xmlns="http://www.w3.org/2000/svg"
+        >
+          <defs>
+            <linearGradient id={leftArcId} x1="0" y1="96" x2="340" y2="316" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stopColor="#C66122" stopOpacity="0.58" />
+              <stop offset="45%" stopColor="#E28A4C" stopOpacity="0.42" />
+              <stop offset="85%" stopColor="#E28A4C" stopOpacity="0.12" />
+              <stop offset="100%" stopColor="#E28A4C" stopOpacity="0" />
+            </linearGradient>
+          </defs>
+          <path
+            d="M -2 96 C 122 132, 236 204, 345 318"
+            stroke={`url(#${leftArcId})`}
+            strokeWidth="1.2"
+            strokeLinecap="round"
+            vectorEffect="non-scaling-stroke"
+          />
+        </svg>
+
+        <svg
+          className="sp-decor sp-decor--bottom-left-orb"
+          viewBox="0 0 700 260"
+          fill="none"
+          xmlns="http://www.w3.org/2000/svg"
+        >
+          <defs>
+            <radialGradient id={orbFillId} cx="265" cy="140" r="355" fx="285" fy="132" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stopColor="#E28A4C" />
+              <stop offset="44%" stopColor="#C66122" />
+              <stop offset="82%" stopColor="#9A3D0E" />
+              <stop offset="100%" stopColor="#843109" />
+            </radialGradient>
+            <radialGradient id={orbHiId} cx="282" cy="152" r="175" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stopColor="#F7C299" stopOpacity="0.34" />
+              <stop offset="55%" stopColor="#E28A4C" stopOpacity="0.08" />
+              <stop offset="100%" stopColor="#E28A4C" stopOpacity="0" />
+            </radialGradient>
+            <linearGradient id={shoulderArcId} x1="230" y1="158" x2="625" y2="260" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stopColor="#E28A4C" stopOpacity="0" />
+              <stop offset="28%" stopColor="#E28A4C" stopOpacity="0.28" />
+              <stop offset="72%" stopColor="#C66122" stopOpacity="0.46" />
+              <stop offset="100%" stopColor="#C66122" stopOpacity="0.38" />
+            </linearGradient>
+          </defs>
+          <path
+            d="M 220 158 C 375 168, 515 202, 625 260"
+            stroke={`url(#${shoulderArcId})`}
+            strokeWidth="1.15"
+            strokeLinecap="round"
+            vectorEffect="non-scaling-stroke"
+          />
+          <circle cx="0" cy="610" r="502" fill={`url(#${orbFillId})`} />
+          <circle cx="0" cy="610" r="502" fill={`url(#${orbHiId})`} />
+        </svg>
+      </div>
+
+      <div className="sp-bubbles-layer" aria-hidden="true">
+        <CrystalBubble variant="light" highlightSide="left" className="sp-bubble sp-bubble--top" />
+        <CrystalBubble variant="light" highlightSide="right" className="sp-bubble sp-bubble--mid" />
+      </div>
+    </>
+  );
+});
 
 /* Split into two unmixed 4-up flagship sets on Home: Films & Reels (left), Web & Apps (right) */
 const FEATURED_SETS = [
@@ -40,25 +142,40 @@ export default function Projects() {
   const isPtRoute = location.pathname === '/pt' || location.pathname.startsWith('/pt/');
   const resolvePath = (p: string) => (isPtRoute ? `/pt${p}` : p);
   const uid = useId().replace(/:/g, '');
-  const torusBandId = `sp-torus-band-${uid}`;
-  const torusInnerId = `sp-torus-inner-${uid}`;
-  const leftArcId = `sp-left-arc-${uid}`;
-  const orbFillId = `sp-orb-fill-${uid}`;
-  const orbHiId = `sp-orb-hi-${uid}`;
-  const shoulderArcId = `sp-shoulder-${uid}`;
 
   const byId = useMemo(() => new Map(PROJECTS.map((p) => [p.id, p])), []);
 
   const sectionRef = useRef<HTMLElement | null>(null);
   const [pageIndex, setPageIndex] = useState(0);
   const [modalIndex, setModalIndex] = useState<number | null>(null);
+  const [modalMounted, setModalMounted] = useState(false);
   const [sectionInView, setSectionInView] = useState(false);
   const [userInteracted, setUserInteracted] = useState(false);
+  const [prefersReducedMotion, setPrefersReducedMotion] = useState(() =>
+    typeof window !== 'undefined' &&
+    typeof window.matchMedia === 'function' &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  );
 
   const dragRef = useRef({ active: false, startX: 0, startY: 0, moved: false });
   const suppressClickRef = useRef(false);
+  const clickTimerRef = useRef<number>(0);
 
   const pageCount = FEATURED_SETS.length;
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return;
+    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const onChange = () => setPrefersReducedMotion(mq.matches);
+    mq.addEventListener?.('change', onChange);
+    return () => mq.removeEventListener?.('change', onChange);
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      if (clickTimerRef.current) window.clearTimeout(clickTimerRef.current);
+    };
+  }, []);
 
   useEffect(() => {
     const el = sectionRef.current;
@@ -73,21 +190,16 @@ export default function Projects() {
 
   /* Gentle 10-second demo toggle while visible so visitors notice both sets; stops once they interact */
   useEffect(() => {
-    if (!sectionInView || modalIndex !== null || userInteracted || pageCount <= 1) return;
-    if (
-      typeof window !== 'undefined' &&
-      typeof window.matchMedia === 'function' &&
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    ) {
+    if (!sectionInView || modalIndex !== null || userInteracted || pageCount <= 1 || prefersReducedMotion) {
       return;
     }
     const id = window.setInterval(() => {
-      if (document.visibilityState !== 'hidden') {
+      if (document.visibilityState !== 'hidden' && !isScrollLocked()) {
         setPageIndex((prev) => (prev + 1) % pageCount);
       }
     }, 10000);
     return () => window.clearInterval(id);
-  }, [sectionInView, modalIndex, userInteracted, pageCount]);
+  }, [sectionInView, modalIndex, userInteracted, pageCount, prefersReducedMotion]);
 
   const activeSet = FEATURED_SETS[pageIndex];
   const visibleItems = useMemo<Project[]>(
@@ -127,8 +239,10 @@ export default function Projects() {
     if (wasMoved && Math.abs(dx) >= 42) {
       suppressClickRef.current = true;
       step(dx < 0 ? 1 : -1);
-      window.setTimeout(() => {
+      if (clickTimerRef.current) window.clearTimeout(clickTimerRef.current);
+      clickTimerRef.current = window.setTimeout(() => {
         suppressClickRef.current = false;
+        clickTimerRef.current = 0;
       }, 80);
     }
   };
@@ -150,6 +264,9 @@ export default function Projects() {
   };
 
   const activeModalProject = modalIndex !== null ? visibleItems[modalIndex] : null;
+  const warmModal = useCallback(() => {
+    void loadProjectDetail();
+  }, []);
 
   return (
     <>
@@ -161,92 +278,7 @@ export default function Projects() {
         aria-labelledby="sp-heading"
         onKeyDown={handleKeyDown}
       >
-        <div className="sp-backdrop" aria-hidden="true">
-          <svg
-            className="sp-decor sp-decor--top-right-ring"
-            viewBox="0 0 520 520"
-            fill="none"
-            xmlns="http://www.w3.org/2000/svg"
-          >
-            <defs>
-              <linearGradient id={torusBandId} x1="90" y1="0" x2="490" y2="460" gradientUnits="userSpaceOnUse">
-                <stop offset="0%" stopColor="#E8C6AC" stopOpacity="0.46" />
-                <stop offset="48%" stopColor="#E8C6AC" stopOpacity="0.42" />
-                <stop offset="100%" stopColor="#E8C6AC" stopOpacity="0.16" />
-              </linearGradient>
-              <radialGradient id={torusInnerId} cx="520" cy="10" r="260" gradientUnits="userSpaceOnUse">
-                <stop offset="0%" stopColor="#F8F0E8" />
-                <stop offset="100%" stopColor="#F6ECE3" />
-              </radialGradient>
-            </defs>
-            <circle cx="565" cy="-35" r="480" fill={`url(#${torusBandId})`} />
-            <circle cx="565" cy="-35" r="240" fill={`url(#${torusInnerId})`} />
-          </svg>
-
-          <svg
-            className="sp-decor sp-decor--left-arc"
-            viewBox="0 0 420 520"
-            fill="none"
-            xmlns="http://www.w3.org/2000/svg"
-          >
-            <defs>
-              <linearGradient id={leftArcId} x1="0" y1="96" x2="340" y2="316" gradientUnits="userSpaceOnUse">
-                <stop offset="0%" stopColor="#C66122" stopOpacity="0.58" />
-                <stop offset="45%" stopColor="#E28A4C" stopOpacity="0.42" />
-                <stop offset="85%" stopColor="#E28A4C" stopOpacity="0.12" />
-                <stop offset="100%" stopColor="#E28A4C" stopOpacity="0" />
-              </linearGradient>
-            </defs>
-            <path
-              d="M -2 96 C 122 132, 236 204, 345 318"
-              stroke={`url(#${leftArcId})`}
-              strokeWidth="1.2"
-              strokeLinecap="round"
-              vectorEffect="non-scaling-stroke"
-            />
-          </svg>
-
-          <svg
-            className="sp-decor sp-decor--bottom-left-orb"
-            viewBox="0 0 700 260"
-            fill="none"
-            xmlns="http://www.w3.org/2000/svg"
-          >
-            <defs>
-              <radialGradient id={orbFillId} cx="265" cy="140" r="355" fx="285" fy="132" gradientUnits="userSpaceOnUse">
-                <stop offset="0%" stopColor="#E28A4C" />
-                <stop offset="44%" stopColor="#C66122" />
-                <stop offset="82%" stopColor="#9A3D0E" />
-                <stop offset="100%" stopColor="#843109" />
-              </radialGradient>
-              <radialGradient id={orbHiId} cx="282" cy="152" r="175" gradientUnits="userSpaceOnUse">
-                <stop offset="0%" stopColor="#F7C299" stopOpacity="0.34" />
-                <stop offset="55%" stopColor="#E28A4C" stopOpacity="0.08" />
-                <stop offset="100%" stopColor="#E28A4C" stopOpacity="0" />
-              </radialGradient>
-              <linearGradient id={shoulderArcId} x1="230" y1="158" x2="625" y2="260" gradientUnits="userSpaceOnUse">
-                <stop offset="0%" stopColor="#E28A4C" stopOpacity="0" />
-                <stop offset="28%" stopColor="#E28A4C" stopOpacity="0.28" />
-                <stop offset="72%" stopColor="#C66122" stopOpacity="0.46" />
-                <stop offset="100%" stopColor="#C66122" stopOpacity="0.38" />
-              </linearGradient>
-            </defs>
-            <path
-              d="M 220 158 C 375 168, 515 202, 625 260"
-              stroke={`url(#${shoulderArcId})`}
-              strokeWidth="1.15"
-              strokeLinecap="round"
-              vectorEffect="non-scaling-stroke"
-            />
-            <circle cx="0" cy="610" r="502" fill={`url(#${orbFillId})`} />
-            <circle cx="0" cy="610" r="502" fill={`url(#${orbHiId})`} />
-          </svg>
-        </div>
-
-        <div className="sp-bubbles-layer" aria-hidden="true">
-          <CrystalBubble variant="light" highlightSide="left" className="sp-bubble sp-bubble--top" />
-          <CrystalBubble variant="light" highlightSide="right" className="sp-bubble sp-bubble--mid" />
-        </div>
+        <ProjectsBackdrop uid={uid} />
 
         <div className="sp-content">
           <header className="sp-header">
@@ -295,9 +327,12 @@ export default function Projects() {
                     type="button"
                     className="sp-card"
                     aria-label={`Open ${project.title} details`}
+                    onPointerEnter={warmModal}
+                    onFocus={warmModal}
                     onClick={() => {
                       if (suppressClickRef.current) return;
                       setUserInteracted(true);
+                      setModalMounted(true);
                       setModalIndex(idx);
                     }}
                   >
@@ -399,18 +434,22 @@ export default function Projects() {
         </div>
       </section>
 
-      <AnimatePresence>
-        {activeModalProject && modalIndex !== null && (
-          <ProjectDetail
-            project={localizeProject(activeModalProject)}
+      {modalMounted && (
+        <Suspense fallback={null}>
+          <LazyProjectDetail
+            project={activeModalProject ? localizeProject(activeModalProject) : null}
             onClose={() => setModalIndex(null)}
-            onPrev={() => setModalIndex((modalIndex - 1 + count) % count)}
-            onNext={() => setModalIndex((modalIndex + 1) % count)}
+            onPrev={() =>
+              setModalIndex((prev) => (prev !== null ? (prev - 1 + count) % count : prev))
+            }
+            onNext={() =>
+              setModalIndex((prev) => (prev !== null ? (prev + 1) % count : prev))
+            }
             hasPrev={count > 1}
             hasNext={count > 1}
           />
-        )}
-      </AnimatePresence>
+        </Suspense>
+      )}
     </>
   );
 }

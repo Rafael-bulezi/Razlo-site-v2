@@ -29,7 +29,10 @@ export default function SectionCompartment({
     }
     const observer = new IntersectionObserver(
       ([entry]) => {
-        el.dataset.inView = entry.isIntersecting ? 'true' : 'false';
+        const next = entry.isIntersecting ? 'true' : 'false';
+        if (el.dataset.inView !== next) {
+          el.dataset.inView = next;
+        }
       },
       { rootMargin, threshold: 0.01 }
     );

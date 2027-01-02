@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useId, useState, type CSSProperties } from 'react';
+import { Fragment, memo, useEffect, useId, useState, type CSSProperties } from 'react';
 import { ArrowLeft, ArrowRight, X } from 'lucide-react';
 import { useLanguage } from '../i18n/LanguageContext';
 import './ProcessShowcase.css';
@@ -95,7 +95,10 @@ const PHASES: ProtocolPhase[] = [
   },
 ];
 
-function StepIcon({ id }: { id: string }) {
+const BRIDGE_PATH =
+  'M 0 3 C 2.5 7.5, 5.2 9, 9.5 9 L 36.5 9 C 40.8 9, 43.5 7.5, 46 3 L 46 21 C 43.5 16.5, 40.8 15, 36.5 15 L 9.5 15 C 5.2 15, 2.5 16.5, 0 21 Z';
+
+const StepIcon = memo(function StepIcon({ id }: { id: string }) {
   if (id === '01') {
     return (
       <svg className="pm-pill__icon" viewBox="0 0 40 40" fill="none" stroke="currentColor" strokeWidth="1.85" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -143,7 +146,257 @@ function StepIcon({ id }: { id: string }) {
       <path d="M12 25.4L9.8 30.2L14.6 28" />
     </svg>
   );
-}
+});
+
+const ProcessSvgDefs = memo(function ProcessSvgDefs({ uid }: { uid: string }) {
+  const idOrbLg = `pm-olg-${uid}`;
+  const idOrbBd = `pm-obd-${uid}`;
+  const idRimTl = `pm-rtl-${uid}`;
+  const idRimBr = `pm-rbr-${uid}`;
+  const idBridgeV = `pm-brv-${uid}`;
+  const idBridgeFlow = `pm-brf-${uid}`;
+  const idBridgeS = `pm-brs-${uid}`;
+  const idBridgeClip = `pm-brc-${uid}`;
+  const idGlassWall = `pm-gw-${uid}`;
+  const idGlassBev = `pm-gb-${uid}`;
+  const idDomeCres = `pm-dc-${uid}`;
+  const idLowerCaust = `pm-lc-${uid}`;
+  const idPillInact = `pm-pi-${uid}`;
+  const idPillRim = `pm-pr-${uid}`;
+  const idPillMen = `pm-pm-${uid}`;
+  const idPillSpec = `pm-ps-${uid}`;
+  const idPillAmb = `pm-pa-${uid}`;
+  const idPillAct = `pm-pact-${uid}`;
+
+  return (
+    <svg className="pm-svg-defs" aria-hidden="true">
+      <defs>
+        <radialGradient id={idOrbLg} cx="35%" cy="30%" r="72%">
+          <stop offset="0%" stopColor="#FFFBF7" stopOpacity="0.60" />
+          <stop offset="56%" stopColor="#F6DBC4" stopOpacity="0.34" />
+          <stop offset="86%" stopColor="#ECA978" stopOpacity="0.44" />
+          <stop offset="100%" stopColor="#D87D3C" stopOpacity="0.58" />
+        </radialGradient>
+
+        <radialGradient id={idOrbBd} cx="32%" cy="28%" r="74%">
+          <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.92" />
+          <stop offset="30%" stopColor="#FCECE0" stopOpacity="0.48" />
+          <stop offset="70%" stopColor="#EFA976" stopOpacity="0.54" />
+          <stop offset="92%" stopColor="#DA7E3E" stopOpacity="0.70" />
+          <stop offset="100%" stopColor="#FFF2E2" stopOpacity="0.88" />
+        </radialGradient>
+
+        <linearGradient id={idRimTl} x1="15%" y1="15%" x2="88%" y2="88%">
+          <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.35" />
+          <stop offset="55%" stopColor="#F0A874" stopOpacity="0.72" />
+          <stop offset="100%" stopColor="#CE6A28" stopOpacity="0.88" />
+        </linearGradient>
+
+        <linearGradient id={idRimBr} x1="12%" y1="12%" x2="85%" y2="85%">
+          <stop offset="0%" stopColor="#CE6A28" stopOpacity="0.88" />
+          <stop offset="45%" stopColor="#F0A874" stopOpacity="0.72" />
+          <stop offset="100%" stopColor="#FFFFFF" stopOpacity="0.35" />
+        </linearGradient>
+
+        <linearGradient id={idBridgeV} x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stopColor="#FFF4E8" stopOpacity="0.62" />
+          <stop offset="28%" stopColor="#F4A564" stopOpacity="0.72" />
+          <stop offset="68%" stopColor="#D86520" stopOpacity="0.82" />
+          <stop offset="100%" stopColor="#FFEAD4" stopOpacity="0.54" />
+        </linearGradient>
+
+        <linearGradient id={idBridgeFlow} x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%" stopColor="#FFE8D0" stopOpacity="0.14" />
+          <stop offset="15%" stopColor="#F59442" stopOpacity="0.76" />
+          <stop offset="25%" stopColor="#FFF8EE" stopOpacity="0.96" />
+          <stop offset="35%" stopColor="#DB5D16" stopOpacity="0.72" />
+          <stop offset="50%" stopColor="#FFE8D0" stopOpacity="0.14" />
+          <stop offset="65%" stopColor="#F59442" stopOpacity="0.76" />
+          <stop offset="75%" stopColor="#FFF8EE" stopOpacity="0.96" />
+          <stop offset="85%" stopColor="#DB5D16" stopOpacity="0.72" />
+          <stop offset="100%" stopColor="#FFE8D0" stopOpacity="0.14" />
+        </linearGradient>
+
+        <linearGradient id={idBridgeS} x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.24" />
+          <stop offset="18%" stopColor="#FFFFFF" stopOpacity="0.88" />
+          <stop offset="82%" stopColor="#FFFFFF" stopOpacity="0.88" />
+          <stop offset="100%" stopColor="#FFFFFF" stopOpacity="0.24" />
+        </linearGradient>
+
+        <clipPath id={idBridgeClip} clipPathUnits="userSpaceOnUse">
+          <path d={BRIDGE_PATH} />
+        </clipPath>
+
+        <linearGradient id={idGlassWall} x1="15%" y1="0%" x2="82%" y2="100%">
+          <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.96" />
+          <stop offset="28%" stopColor="#D9C4B6" stopOpacity="0.54" />
+          <stop offset="68%" stopColor="#C8B0A0" stopOpacity="0.46" />
+          <stop offset="100%" stopColor="#9A7E6D" stopOpacity="0.60" />
+        </linearGradient>
+
+        <linearGradient id={idGlassBev} x1="12%" y1="4%" x2="88%" y2="96%">
+          <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.98" />
+          <stop offset="24%" stopColor="#FFFFFF" stopOpacity="0.58" />
+          <stop offset="52%" stopColor="#E7D8CC" stopOpacity="0.18" />
+          <stop offset="82%" stopColor="#FFFFFF" stopOpacity="0.72" />
+          <stop offset="100%" stopColor="#FFFFFF" stopOpacity="0.92" />
+        </linearGradient>
+
+        <linearGradient id={idDomeCres} x1="10%" y1="0%" x2="80%" y2="100%">
+          <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.96" />
+          <stop offset="55%" stopColor="#FFFFFF" stopOpacity="0.62" />
+          <stop offset="100%" stopColor="#FFFFFF" stopOpacity="0" />
+        </linearGradient>
+
+        <linearGradient id={idLowerCaust} x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0" />
+          <stop offset="28%" stopColor="#FFFFFF" stopOpacity="0.72" />
+          <stop offset="58%" stopColor="#FFFFFF" stopOpacity="0.92" />
+          <stop offset="86%" stopColor="#FFFFFF" stopOpacity="0.55" />
+          <stop offset="100%" stopColor="#FFFFFF" stopOpacity="0" />
+        </linearGradient>
+
+        <symbol id={idPillInact} viewBox="0 0 204 146">
+          <rect x="0.75" y="0.75" width="202.5" height="144.5" rx="72.25" fill="none" stroke={`url(#${idGlassWall})`} strokeWidth="1.2" />
+          <rect x="2.6" y="2.6" width="198.8" height="140.8" rx="70.4" fill="none" stroke={`url(#${idGlassBev})`} strokeWidth="1.5" />
+          <path d="M 16 64 C 16 26, 46 6.5, 86 6.5 L 118 6.5 C 131 6.5, 134 11.5, 121 13 C 92 15.5, 62 18.5, 43 32 C 28 43, 21 57, 17.5 67 C 16.4 69.8, 16 67.5, 16 64 Z" fill={`url(#${idDomeCres})`} opacity="0.88" />
+          <path d="M 22 48 C 31 24, 54 11, 86 9.5" fill="none" stroke="#FFFFFF" strokeWidth="2" strokeLinecap="round" opacity="0.95" />
+          <path d="M 42 139.6 C 78 143.2, 132 143.2, 166 135.5" fill="none" stroke={`url(#${idLowerCaust})`} strokeWidth="1.8" strokeLinecap="round" />
+        </symbol>
+
+        <linearGradient id={idPillRim} x1="18%" y1="0%" x2="82%" y2="100%">
+          <stop offset="0%" stopColor="#F6B98A" stopOpacity="0.90" />
+          <stop offset="52%" stopColor="#E58344" stopOpacity="0.84" />
+          <stop offset="100%" stopColor="#C85E1E" stopOpacity="0.92" />
+        </linearGradient>
+
+        <linearGradient id={idPillMen} x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.92" />
+          <stop offset="45%" stopColor="#F6B98A" stopOpacity="0.32" />
+          <stop offset="85%" stopColor="#FAD0A4" stopOpacity="0.64" />
+          <stop offset="100%" stopColor="#FFF2DF" stopOpacity="0.94" />
+        </linearGradient>
+
+        <linearGradient id={idPillSpec} x1="0%" y1="100%" x2="85%" y2="0%">
+          <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0" />
+          <stop offset="28%" stopColor="#FFFFFF" stopOpacity="0.98" />
+          <stop offset="68%" stopColor="#FFFFFF" stopOpacity="0.74" />
+          <stop offset="100%" stopColor="#FFFFFF" stopOpacity="0" />
+        </linearGradient>
+
+        <linearGradient id={idPillAmb} x1="0%" y1="50%" x2="100%" y2="50%">
+          <stop offset="0%" stopColor="#E58344" stopOpacity="0" />
+          <stop offset="22%" stopColor="#F6B98A" stopOpacity="0.86" />
+          <stop offset="50%" stopColor="#FFF2DF" stopOpacity="0.98" />
+          <stop offset="78%" stopColor="#F6B98A" stopOpacity="0.86" />
+          <stop offset="100%" stopColor="#E58344" stopOpacity="0" />
+        </linearGradient>
+
+        <symbol id={idPillAct} viewBox="0 0 248 178">
+          <rect x="1.25" y="1.25" width="245.5" height="175.5" rx="87.75" fill="none" stroke={`url(#${idPillRim})`} strokeWidth="2.1" />
+          <rect x="4.5" y="4.5" width="239" height="169" rx="84.5" fill="none" stroke={`url(#${idPillMen})`} strokeWidth="1.8" />
+          <path d="M 18 52 A 80 80 0 0 1 89 9 L 132 9" fill="none" stroke={`url(#${idPillSpec})`} strokeWidth="7" strokeLinecap="round" opacity="0.52" />
+          <path d="M 21 41 A 83.5 83.5 0 0 1 89 5.5 L 122 5.5" fill="none" stroke={`url(#${idPillSpec})`} strokeWidth="2.6" strokeLinecap="round" />
+          <path d="M 168 5.5 A 83.5 83.5 0 0 1 218 30" fill="none" stroke="#FFFFFF" strokeOpacity="0.58" strokeWidth="2" strokeLinecap="round" />
+          <path d="M 42 158 A 82 82 0 0 0 89 172 L 159 172 A 82 82 0 0 0 206 158" fill="none" stroke={`url(#${idPillAmb})`} strokeWidth="5.5" strokeLinecap="round" opacity="0.62" />
+          <path d="M 55 167.5 A 85.5 85.5 0 0 0 89 174.5 L 159 174.5 A 85.5 85.5 0 0 0 193 167.5" fill="none" stroke={`url(#${idPillAmb})`} strokeWidth="2.2" strokeLinecap="round" />
+        </symbol>
+      </defs>
+    </svg>
+  );
+});
+
+const ProcessOrbs = memo(function ProcessOrbs({ uid }: { uid: string }) {
+  const idOrbLg = `pm-olg-${uid}`;
+  const idOrbBd = `pm-obd-${uid}`;
+  const idRimTl = `pm-rtl-${uid}`;
+  const idRimBr = `pm-rbr-${uid}`;
+
+  return (
+    <div className="pm-orbs" aria-hidden="true">
+      <div className="pm-orb pm-orb--tl">
+        <svg viewBox="0 0 400 400">
+          <circle cx="200" cy="200" r="196" fill={`url(#${idOrbLg})`} stroke={`url(#${idRimTl})`} strokeWidth="1.9" />
+          <path d="M 215 384 A 184 184 0 0 0 384 215" fill="none" stroke="#FFFFFF" strokeWidth="5" strokeLinecap="round" opacity="0.58" />
+          <path d="M 245 376 A 178 178 0 0 0 376 245" fill="none" stroke="#FFFFFF" strokeWidth="2.2" strokeLinecap="round" opacity="0.94" />
+        </svg>
+      </div>
+      <div className="pm-orb pm-orb--tr">
+        <svg viewBox="0 0 100 100">
+          <circle cx="50" cy="50" r="47" fill={`url(#${idOrbBd})`} stroke={`url(#${idRimTl})`} strokeWidth="1.4" />
+          <ellipse cx="33" cy="27" rx="14" ry="8" transform="rotate(-32 33 27)" fill="#FFFFFF" opacity="0.92" />
+          <path d="M 38 88 A 40 40 0 0 0 86 58" fill="none" stroke="#FFF4E6" strokeWidth="3.2" strokeLinecap="round" opacity="0.82" />
+        </svg>
+      </div>
+      <div className="pm-orb pm-orb--bl">
+        <svg viewBox="0 0 100 100">
+          <circle cx="50" cy="50" r="47" fill={`url(#${idOrbBd})`} stroke={`url(#${idRimTl})`} strokeWidth="1.4" />
+          <ellipse cx="33" cy="27" rx="13" ry="7.5" transform="rotate(-32 33 27)" fill="#FFFFFF" opacity="0.92" />
+          <path d="M 38 88 A 40 40 0 0 0 86 58" fill="none" stroke="#FFF4E6" strokeWidth="3.2" strokeLinecap="round" opacity="0.82" />
+        </svg>
+      </div>
+      <div className="pm-orb pm-orb--br">
+        <svg viewBox="0 0 400 400">
+          <circle cx="200" cy="200" r="196" fill={`url(#${idOrbLg})`} stroke={`url(#${idRimBr})`} strokeWidth="1.9" />
+          <path d="M 16 185 A 184 184 0 0 1 185 16" fill="none" stroke="#FFFFFF" strokeWidth="5.5" strokeLinecap="round" opacity="0.62" />
+          <path d="M 24 155 A 178 178 0 0 1 155 24" fill="none" stroke="#FFFFFF" strokeWidth="2.2" strokeLinecap="round" opacity="0.95" />
+        </svg>
+      </div>
+    </div>
+  );
+});
+
+const ProcessBridge = memo(function ProcessBridge({ uid, idx }: { uid: string; idx: number }) {
+  return (
+    <svg
+      className="pm-bridge"
+      viewBox="0 0 46 24"
+      preserveAspectRatio="none"
+      style={{ '--bridge-idx': idx } as CSSProperties}
+      aria-hidden="true"
+    >
+      <path d={BRIDGE_PATH} fill={`url(#pm-brv-${uid})`} />
+      <g clipPath={`url(#pm-brc-${uid})`}>
+        <rect
+          className="pm-bridge__flow"
+          x="-46"
+          y="0"
+          width="92"
+          height="24"
+          fill={`url(#pm-brf-${uid})`}
+        />
+      </g>
+      <path
+        d="M 1.4 5.2 C 3.4 8.2, 5.8 9.3, 9.5 9.3 L 36.5 9.3 C 40.2 9.3, 42.6 8.2, 44.6 5.2"
+        fill="none"
+        stroke={`url(#pm-brs-${uid})`}
+        strokeWidth="0.9"
+        strokeLinecap="round"
+      />
+      <path
+        d="M 1.4 18.8 C 3.4 15.8, 5.8 14.7, 9.5 14.7 L 36.5 14.7 C 40.2 14.7, 42.6 15.8, 44.6 18.8"
+        fill="none"
+        stroke="rgba(255, 226, 194, 0.55)"
+        strokeWidth="0.75"
+        strokeLinecap="round"
+      />
+    </svg>
+  );
+});
+
+const ProcessPillOptics = memo(function ProcessPillOptics({ uid }: { uid: string }) {
+  return (
+    <>
+      <svg className="pm-pill__optics pm-pill__optics--inactive" viewBox="0 0 204 146" preserveAspectRatio="none" aria-hidden="true">
+        <use href={`#pm-pi-${uid}`} />
+      </svg>
+      <svg className="pm-pill__optics pm-pill__optics--active" viewBox="0 0 248 178" preserveAspectRatio="none" aria-hidden="true">
+        <use href={`#pm-pact-${uid}`} />
+      </svg>
+    </>
+  );
+});
 
 export default function ProcessShowcase() {
   const { lang, t } = useLanguage();
@@ -172,198 +425,14 @@ export default function ProcessShowcase() {
 
   const activePhase = PHASES[activeIndex];
 
-  const idOrbLg = `pm-olg-${uid}`;
-  const idOrbBd = `pm-obd-${uid}`;
-  const idRimTl = `pm-rtl-${uid}`;
-  const idRimBr = `pm-rbr-${uid}`;
-  const idBridgeV = `pm-brv-${uid}`;
-  const idBridgeFlow = `pm-brf-${uid}`;
-  const idBridgeS = `pm-brs-${uid}`;
-  const idBridgeClip = `pm-brc-${uid}`;
-  const bridgePath =
-    'M 0 3 C 2.5 7.5, 5.2 9, 9.5 9 L 36.5 9 C 40.8 9, 43.5 7.5, 46 3 L 46 21 C 43.5 16.5, 40.8 15, 36.5 15 L 9.5 15 C 5.2 15, 2.5 16.5, 0 21 Z';
-  const idGlassWall = `pm-gw-${uid}`;
-  const idGlassBev = `pm-gb-${uid}`;
-  const idDomeCres = `pm-dc-${uid}`;
-  const idLowerCaust = `pm-lc-${uid}`;
-  const idPillInact = `pm-pi-${uid}`;
-  const idPillRim = `pm-pr-${uid}`;
-  const idPillMen = `pm-pm-${uid}`;
-  const idPillSpec = `pm-ps-${uid}`;
-  const idPillAmb = `pm-pa-${uid}`;
-  const idPillAct = `pm-pact-${uid}`;
-
   return (
     <>
       <section className="pm-section" aria-labelledby="pm-heading">
         {/* Shared Inline SVG Optical Definitions (zero heavy blur filters) */}
-        <svg className="pm-svg-defs" aria-hidden="true">
-          <defs>
-            <radialGradient id={idOrbLg} cx="35%" cy="30%" r="72%">
-              <stop offset="0%" stopColor="#FFFBF7" stopOpacity="0.60" />
-              <stop offset="56%" stopColor="#F6DBC4" stopOpacity="0.34" />
-              <stop offset="86%" stopColor="#ECA978" stopOpacity="0.44" />
-              <stop offset="100%" stopColor="#D87D3C" stopOpacity="0.58" />
-            </radialGradient>
-
-            <radialGradient id={idOrbBd} cx="32%" cy="28%" r="74%">
-              <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.92" />
-              <stop offset="30%" stopColor="#FCECE0" stopOpacity="0.48" />
-              <stop offset="70%" stopColor="#EFA976" stopOpacity="0.54" />
-              <stop offset="92%" stopColor="#DA7E3E" stopOpacity="0.70" />
-              <stop offset="100%" stopColor="#FFF2E2" stopOpacity="0.88" />
-            </radialGradient>
-
-            <linearGradient id={idRimTl} x1="15%" y1="15%" x2="88%" y2="88%">
-              <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.35" />
-              <stop offset="55%" stopColor="#F0A874" stopOpacity="0.72" />
-              <stop offset="100%" stopColor="#CE6A28" stopOpacity="0.88" />
-            </linearGradient>
-
-            <linearGradient id={idRimBr} x1="12%" y1="12%" x2="85%" y2="85%">
-              <stop offset="0%" stopColor="#CE6A28" stopOpacity="0.88" />
-              <stop offset="45%" stopColor="#F0A874" stopOpacity="0.72" />
-              <stop offset="100%" stopColor="#FFFFFF" stopOpacity="0.35" />
-            </linearGradient>
-
-            <linearGradient id={idBridgeV} x1="0%" y1="0%" x2="0%" y2="100%">
-              <stop offset="0%" stopColor="#FFF4E8" stopOpacity="0.62" />
-              <stop offset="28%" stopColor="#F4A564" stopOpacity="0.72" />
-              <stop offset="68%" stopColor="#D86520" stopOpacity="0.82" />
-              <stop offset="100%" stopColor="#FFEAD4" stopOpacity="0.54" />
-            </linearGradient>
-
-            <linearGradient id={idBridgeFlow} x1="0%" y1="0%" x2="100%" y2="0%">
-              <stop offset="0%" stopColor="#FFE8D0" stopOpacity="0.14" />
-              <stop offset="15%" stopColor="#F59442" stopOpacity="0.76" />
-              <stop offset="25%" stopColor="#FFF8EE" stopOpacity="0.96" />
-              <stop offset="35%" stopColor="#DB5D16" stopOpacity="0.72" />
-              <stop offset="50%" stopColor="#FFE8D0" stopOpacity="0.14" />
-              <stop offset="65%" stopColor="#F59442" stopOpacity="0.76" />
-              <stop offset="75%" stopColor="#FFF8EE" stopOpacity="0.96" />
-              <stop offset="85%" stopColor="#DB5D16" stopOpacity="0.72" />
-              <stop offset="100%" stopColor="#FFE8D0" stopOpacity="0.14" />
-            </linearGradient>
-
-            <linearGradient id={idBridgeS} x1="0%" y1="0%" x2="100%" y2="0%">
-              <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.24" />
-              <stop offset="18%" stopColor="#FFFFFF" stopOpacity="0.88" />
-              <stop offset="82%" stopColor="#FFFFFF" stopOpacity="0.88" />
-              <stop offset="100%" stopColor="#FFFFFF" stopOpacity="0.24" />
-            </linearGradient>
-
-            <clipPath id={idBridgeClip} clipPathUnits="userSpaceOnUse">
-              <path d={bridgePath} />
-            </clipPath>
-
-            <linearGradient id={idGlassWall} x1="15%" y1="0%" x2="82%" y2="100%">
-              <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.96" />
-              <stop offset="28%" stopColor="#D9C4B6" stopOpacity="0.54" />
-              <stop offset="68%" stopColor="#C8B0A0" stopOpacity="0.46" />
-              <stop offset="100%" stopColor="#9A7E6D" stopOpacity="0.60" />
-            </linearGradient>
-
-            <linearGradient id={idGlassBev} x1="12%" y1="4%" x2="88%" y2="96%">
-              <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.98" />
-              <stop offset="24%" stopColor="#FFFFFF" stopOpacity="0.58" />
-              <stop offset="52%" stopColor="#E7D8CC" stopOpacity="0.18" />
-              <stop offset="82%" stopColor="#FFFFFF" stopOpacity="0.72" />
-              <stop offset="100%" stopColor="#FFFFFF" stopOpacity="0.92" />
-            </linearGradient>
-
-            <linearGradient id={idDomeCres} x1="10%" y1="0%" x2="80%" y2="100%">
-              <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.96" />
-              <stop offset="55%" stopColor="#FFFFFF" stopOpacity="0.62" />
-              <stop offset="100%" stopColor="#FFFFFF" stopOpacity="0" />
-            </linearGradient>
-
-            <linearGradient id={idLowerCaust} x1="0%" y1="0%" x2="100%" y2="0%">
-              <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0" />
-              <stop offset="28%" stopColor="#FFFFFF" stopOpacity="0.72" />
-              <stop offset="58%" stopColor="#FFFFFF" stopOpacity="0.92" />
-              <stop offset="86%" stopColor="#FFFFFF" stopOpacity="0.55" />
-              <stop offset="100%" stopColor="#FFFFFF" stopOpacity="0" />
-            </linearGradient>
-
-            <symbol id={idPillInact} viewBox="0 0 204 146">
-              <rect x="0.75" y="0.75" width="202.5" height="144.5" rx="72.25" fill="none" stroke={`url(#${idGlassWall})`} strokeWidth="1.2" />
-              <rect x="2.6" y="2.6" width="198.8" height="140.8" rx="70.4" fill="none" stroke={`url(#${idGlassBev})`} strokeWidth="1.5" />
-              <path d="M 16 64 C 16 26, 46 6.5, 86 6.5 L 118 6.5 C 131 6.5, 134 11.5, 121 13 C 92 15.5, 62 18.5, 43 32 C 28 43, 21 57, 17.5 67 C 16.4 69.8, 16 67.5, 16 64 Z" fill={`url(#${idDomeCres})`} opacity="0.88" />
-              <path d="M 22 48 C 31 24, 54 11, 86 9.5" fill="none" stroke="#FFFFFF" strokeWidth="2" strokeLinecap="round" opacity="0.95" />
-              <path d="M 42 139.6 C 78 143.2, 132 143.2, 166 135.5" fill="none" stroke={`url(#${idLowerCaust})`} strokeWidth="1.8" strokeLinecap="round" />
-            </symbol>
-
-            <linearGradient id={idPillRim} x1="18%" y1="0%" x2="82%" y2="100%">
-              <stop offset="0%" stopColor="#F6B98A" stopOpacity="0.90" />
-              <stop offset="52%" stopColor="#E58344" stopOpacity="0.84" />
-              <stop offset="100%" stopColor="#C85E1E" stopOpacity="0.92" />
-            </linearGradient>
-
-            <linearGradient id={idPillMen} x1="0%" y1="0%" x2="0%" y2="100%">
-              <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.92" />
-              <stop offset="45%" stopColor="#F6B98A" stopOpacity="0.32" />
-              <stop offset="85%" stopColor="#FAD0A4" stopOpacity="0.64" />
-              <stop offset="100%" stopColor="#FFF2DF" stopOpacity="0.94" />
-            </linearGradient>
-
-            <linearGradient id={idPillSpec} x1="0%" y1="100%" x2="85%" y2="0%">
-              <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0" />
-              <stop offset="28%" stopColor="#FFFFFF" stopOpacity="0.98" />
-              <stop offset="68%" stopColor="#FFFFFF" stopOpacity="0.74" />
-              <stop offset="100%" stopColor="#FFFFFF" stopOpacity="0" />
-            </linearGradient>
-
-            <linearGradient id={idPillAmb} x1="0%" y1="50%" x2="100%" y2="50%">
-              <stop offset="0%" stopColor="#E58344" stopOpacity="0" />
-              <stop offset="22%" stopColor="#F6B98A" stopOpacity="0.86" />
-              <stop offset="50%" stopColor="#FFF2DF" stopOpacity="0.98" />
-              <stop offset="78%" stopColor="#F6B98A" stopOpacity="0.86" />
-              <stop offset="100%" stopColor="#E58344" stopOpacity="0" />
-            </linearGradient>
-
-            <symbol id={idPillAct} viewBox="0 0 248 178">
-              <rect x="1.25" y="1.25" width="245.5" height="175.5" rx="87.75" fill="none" stroke={`url(#${idPillRim})`} strokeWidth="2.1" />
-              <rect x="4.5" y="4.5" width="239" height="169" rx="84.5" fill="none" stroke={`url(#${idPillMen})`} strokeWidth="1.8" />
-              <path d="M 18 52 A 80 80 0 0 1 89 9 L 132 9" fill="none" stroke={`url(#${idPillSpec})`} strokeWidth="7" strokeLinecap="round" opacity="0.52" />
-              <path d="M 21 41 A 83.5 83.5 0 0 1 89 5.5 L 122 5.5" fill="none" stroke={`url(#${idPillSpec})`} strokeWidth="2.6" strokeLinecap="round" />
-              <path d="M 168 5.5 A 83.5 83.5 0 0 1 218 30" fill="none" stroke="#FFFFFF" strokeOpacity="0.58" strokeWidth="2" strokeLinecap="round" />
-              <path d="M 42 158 A 82 82 0 0 0 89 172 L 159 172 A 82 82 0 0 0 206 158" fill="none" stroke={`url(#${idPillAmb})`} strokeWidth="5.5" strokeLinecap="round" opacity="0.62" />
-              <path d="M 55 167.5 A 85.5 85.5 0 0 0 89 174.5 L 159 174.5 A 85.5 85.5 0 0 0 193 167.5" fill="none" stroke={`url(#${idPillAmb})`} strokeWidth="2.2" strokeLinecap="round" />
-            </symbol>
-          </defs>
-        </svg>
+        <ProcessSvgDefs uid={uid} />
 
         {/* Four Corner 3D Translucent Glass Orbs */}
-        <div className="pm-orbs" aria-hidden="true">
-          <div className="pm-orb pm-orb--tl">
-            <svg viewBox="0 0 400 400">
-              <circle cx="200" cy="200" r="196" fill={`url(#${idOrbLg})`} stroke={`url(#${idRimTl})`} strokeWidth="1.9" />
-              <path d="M 215 384 A 184 184 0 0 0 384 215" fill="none" stroke="#FFFFFF" strokeWidth="5" strokeLinecap="round" opacity="0.58" />
-              <path d="M 245 376 A 178 178 0 0 0 376 245" fill="none" stroke="#FFFFFF" strokeWidth="2.2" strokeLinecap="round" opacity="0.94" />
-            </svg>
-          </div>
-          <div className="pm-orb pm-orb--tr">
-            <svg viewBox="0 0 100 100">
-              <circle cx="50" cy="50" r="47" fill={`url(#${idOrbBd})`} stroke={`url(#${idRimTl})`} strokeWidth="1.4" />
-              <ellipse cx="33" cy="27" rx="14" ry="8" transform="rotate(-32 33 27)" fill="#FFFFFF" opacity="0.92" />
-              <path d="M 38 88 A 40 40 0 0 0 86 58" fill="none" stroke="#FFF4E6" strokeWidth="3.2" strokeLinecap="round" opacity="0.82" />
-            </svg>
-          </div>
-          <div className="pm-orb pm-orb--bl">
-            <svg viewBox="0 0 100 100">
-              <circle cx="50" cy="50" r="47" fill={`url(#${idOrbBd})`} stroke={`url(#${idRimTl})`} strokeWidth="1.4" />
-              <ellipse cx="33" cy="27" rx="13" ry="7.5" transform="rotate(-32 33 27)" fill="#FFFFFF" opacity="0.92" />
-              <path d="M 38 88 A 40 40 0 0 0 86 58" fill="none" stroke="#FFF4E6" strokeWidth="3.2" strokeLinecap="round" opacity="0.82" />
-            </svg>
-          </div>
-          <div className="pm-orb pm-orb--br">
-            <svg viewBox="0 0 400 400">
-              <circle cx="200" cy="200" r="196" fill={`url(#${idOrbLg})`} stroke={`url(#${idRimBr})`} strokeWidth="1.9" />
-              <path d="M 16 185 A 184 184 0 0 1 185 16" fill="none" stroke="#FFFFFF" strokeWidth="5.5" strokeLinecap="round" opacity="0.62" />
-              <path d="M 24 155 A 178 178 0 0 1 155 24" fill="none" stroke="#FFFFFF" strokeWidth="2.2" strokeLinecap="round" opacity="0.95" />
-            </svg>
-          </div>
-        </div>
+        <ProcessOrbs uid={uid} />
 
         {/* 16:9 Content Stage */}
         <div className="pm-stage">
@@ -394,41 +463,7 @@ export default function ProcessShowcase() {
               const phaseTitle = lang === 'pt' ? phase.titlePt : phase.title;
               return (
                 <Fragment key={phase.id}>
-                  {idx > 0 && (
-                    <svg
-                      className="pm-bridge"
-                      viewBox="0 0 46 24"
-                      preserveAspectRatio="none"
-                      style={{ '--bridge-idx': idx } as CSSProperties}
-                      aria-hidden="true"
-                    >
-                      <path d={bridgePath} fill={`url(#${idBridgeV})`} />
-                      <g clipPath={`url(#${idBridgeClip})`}>
-                        <rect
-                          className="pm-bridge__flow"
-                          x="-46"
-                          y="0"
-                          width="92"
-                          height="24"
-                          fill={`url(#${idBridgeFlow})`}
-                        />
-                      </g>
-                      <path
-                        d="M 1.4 5.2 C 3.4 8.2, 5.8 9.3, 9.5 9.3 L 36.5 9.3 C 40.2 9.3, 42.6 8.2, 44.6 5.2"
-                        fill="none"
-                        stroke={`url(#${idBridgeS})`}
-                        strokeWidth="0.9"
-                        strokeLinecap="round"
-                      />
-                      <path
-                        d="M 1.4 18.8 C 3.4 15.8, 5.8 14.7, 9.5 14.7 L 36.5 14.7 C 40.2 14.7, 42.6 15.8, 44.6 18.8"
-                        fill="none"
-                        stroke="rgba(255, 226, 194, 0.55)"
-                        strokeWidth="0.75"
-                        strokeLinecap="round"
-                      />
-                    </svg>
-                  )}
+                  {idx > 0 && <ProcessBridge uid={uid} idx={idx} />}
                   <button
                     type="button"
                     className={`pm-pill${isAct ? ' is-active' : ''}`}
@@ -443,12 +478,7 @@ export default function ProcessShowcase() {
                       else setActiveIndex(idx);
                     }}
                   >
-                    <svg className="pm-pill__optics pm-pill__optics--inactive" viewBox="0 0 204 146" preserveAspectRatio="none" aria-hidden="true">
-                      <use href={`#${idPillInact}`} />
-                    </svg>
-                    <svg className="pm-pill__optics pm-pill__optics--active" viewBox="0 0 248 178" preserveAspectRatio="none" aria-hidden="true">
-                      <use href={`#${idPillAct}`} />
-                    </svg>
+                    <ProcessPillOptics uid={uid} />
                     <span className="pm-pill__content">
                       <span className="pm-pill__num">{phase.id}</span>
                       <StepIcon id={phase.id} />

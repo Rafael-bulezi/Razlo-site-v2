@@ -52,6 +52,7 @@
   inset: 0;
   z-index: 2;
   overflow: clip;
+  contain: layout style paint;
   pointer-events: none;
   user-select: none;
 }
@@ -84,6 +85,7 @@
   inset: 0;
   z-index: 3;
   overflow: clip;
+  contain: layout style paint;
   pointer-events: none;
   user-select: none;
 }
@@ -405,6 +407,7 @@
   border: 0;
   border-radius: var(--sp-card-radius);
   isolation: isolate;
+  contain: layout style;
   cursor: pointer;
   user-select: none;
   text-align: left;
@@ -416,8 +419,7 @@
     0 0 0 1px rgba(154, 112, 82, 0.24);
   transition:
     transform var(--sp-dur-move) var(--sp-ease-spring),
-    box-shadow var(--sp-dur-move) var(--sp-ease-spring),
-    filter 280ms ease;
+    box-shadow var(--sp-dur-move) var(--sp-ease-spring);
 }
 
 .sp-card::before {
@@ -500,6 +502,7 @@
   height: 100%;
   border-radius: var(--sp-card-media-radius);
   overflow: hidden;
+  contain: layout style paint;
   background: linear-gradient(155deg, #271b13 0%, #16110e 100%);
 }
 
@@ -645,7 +648,7 @@
   text-transform: uppercase;
   white-space: nowrap;
   cursor: pointer;
-  transition: color 200ms ease, background 220ms ease, border-color 200ms ease, box-shadow 220ms ease, transform 200ms var(--sp-ease-spring);
+  transition: color 200ms ease, background-color 220ms ease, border-color 200ms ease, box-shadow 220ms ease, transform 200ms var(--sp-ease-spring);
 }
 
 .sp-set-tab:hover:not(.is-active) {

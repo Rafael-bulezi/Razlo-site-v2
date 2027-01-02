@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState, useCallback } from 'react';
-import { AnimatePresence, motion } from 'motion/react';
+import { AnimatePresence, LazyMotion, domAnimation, m } from 'motion/react';
 import { X, ChevronLeft, ChevronRight } from 'lucide-react';
 import { optimizeCloudinaryUrl } from '../../lib/utils';
+import { lockBodyScroll } from '../../lib/scrollLock';
 import './StudioCoversFan.css';
 
 const COVERS = [
@@ -118,7 +119,7 @@ export default function StudioCoversFan() {
   // Gallery keyboard
   useEffect(() => {
     if (!galleryOpen) return;
-    document.body.style.overflow = 'hidden';
+    const releaseScrollLock = lockBodyScroll('covers-vault-gallery');
     const handleKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') setGalleryOpen(false);
       if (e.key === 'ArrowLeft') setGalleryIdx((p) => (p - 1 + COVERS.length) % COVERS.length);
@@ -126,7 +127,7 @@ export default function StudioCoversFan() {
     };
     window.addEventListener('keydown', handleKey);
     return () => {
-      document.body.style.overflow = '';
+      releaseScrollLock();
       window.removeEventListener('keydown', handleKey);
     };
   }, [galleryOpen]);
@@ -204,9 +205,10 @@ export default function StudioCoversFan() {
       </button>
 
       {/* Fullscreen Gallery Overlay */}
+      <LazyMotion features={domAnimation} strict>
       <AnimatePresence>
         {galleryOpen && (
-          <motion.div
+          <m.div
             className="scv-gallery-overlay"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
@@ -235,7 +237,7 @@ export default function StudioCoversFan() {
               <ChevronLeft size={28} />
             </button>
 
-            <motion.div
+            <m.div
               key={galleryIdx}
               className="scv-gal-stage"
               initial={{ opacity: 0, scale: 0.94 }}
@@ -253,7 +255,7 @@ export default function StudioCoversFan() {
                 <span className="scv-gal-title">{COVERS[galleryIdx].title}</span>
                 <span className="scv-gal-cat">{COVERS[galleryIdx].category}</span>
               </div>
-            </motion.div>
+            </m.div>
 
             <button
               type="button"
@@ -275,9 +277,10 @@ export default function StudioCoversFan() {
                 />
               ))}
             </div>
-          </motion.div>
+          </m.div>
         )}
       </AnimatePresence>
+      </LazyMotion>
 
     </section>
   );

@@ -1051,6 +1051,7 @@
   }
 
   .ab-mobile-node-card {
+    contain: layout style;
     background: linear-gradient(165deg, rgba(255, 253, 250, 0.88) 0%, rgba(252, 241, 230, 0.72) 100%);
     border: 1px solid rgba(255, 255, 255, 0.94);
     border-radius: 20px;
@@ -1338,6 +1339,7 @@
   grid-template-columns: 108px 1fr;
   gap: 1rem;
   align-items: center;
+  contain: layout style;
   padding: 0.7rem;
   border-radius: 14px;
   border: 1px solid rgba(20, 18, 16, 0.1);
@@ -1380,6 +1382,7 @@
 .ab-pillar-card {
   padding: 0.95rem 1.1rem;
   border-radius: 14px;
+  contain: layout style;
   background: rgba(255, 255, 255, 0.68);
   border: 1px solid rgba(223, 88, 18, 0.16);
   text-align: left;
@@ -1444,8 +1447,8 @@ button.ab-pillar-card:hover {
   place-items: center;
   padding: 20px;
   background: rgba(15, 10, 8, 0.64);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
 }
 
 .ab-story-modal {

@@ -127,6 +127,7 @@
   align-items: center;
   text-align: center;
   width: 100%;
+  contain: layout style;
 }
 
 .pm-eyebrow {
@@ -251,6 +252,7 @@
   align-items: center;
   justify-content: center;
   isolation: isolate;
+  contain: layout style;
   z-index: 2;
   padding: 0 10px;
   cursor: pointer;
@@ -488,7 +490,7 @@
   height: 3.5px;
   border-radius: 999px;
   background: rgba(186, 174, 164, 0.56);
-  transition: background 320ms var(--pm-ease), transform 280ms var(--pm-ease);
+  transition: background-color 320ms var(--pm-ease), transform 280ms var(--pm-ease);
 }
 
 .pm-progress__seg:hover::before {

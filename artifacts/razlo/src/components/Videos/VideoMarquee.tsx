@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { memo, useCallback, useEffect, useRef, useState } from 'react';
 import { Play } from 'lucide-react';
 import { Project } from '../../types/project';
 import { useLanguage } from '../../i18n/LanguageContext';
@@ -6,43 +6,111 @@ import { isScrollLocked } from '../../lib/scrollLock';
 import { optimizeCloudinaryUrl } from '../../lib/utils';
 
 /* Keep concurrent video decoders strictly bounded (3 desktop / 2 mobile) so non-GPU laptops stay silky smooth. */
-function getMaxActiveDecoders(): number {
+function readMaxActiveDecoders(): number {
   if (typeof window !== 'undefined' && typeof window.matchMedia === 'function') {
     return window.matchMedia('(max-width: 640px)').matches ? 2 : 3;
   }
   return 3;
 }
 
+function evictVideo(el: HTMLVideoElement): void {
+  if (!el.paused) el.pause();
+  if (el.hasAttribute('src')) {
+    el.removeAttribute('src');
+    el.load();
+  }
+}
+
+interface CardRegistration {
+  el: HTMLVideoElement;
+  src: string;
+  isClone: boolean;
+}
+
 interface DecoderPool {
-  active: Set<string>;
+  maxDecoders: number;
+  active: Map<string, HTMLVideoElement>;
   visible: Map<string, { el: HTMLVideoElement; src: string; score: number }>;
+  registered: Map<string, CardRegistration>;
+  byElement: WeakMap<Element, string>;
+  rafId: number;
+  enabled: boolean;
+  scheduleReconcile: () => void;
+  cancelScheduled: () => void;
   reconcile: () => void;
+  evictAll: () => void;
 }
 
 function createDecoderPool(): DecoderPool {
   const pool: DecoderPool = {
-    active: new Set(),
+    maxDecoders: readMaxActiveDecoders(),
+    active: new Map(),
     visible: new Map(),
+    registered: new Map(),
+    byElement: new WeakMap(),
+    rafId: 0,
+    enabled: false,
+    cancelScheduled() {
+      if (pool.rafId) {
+        window.cancelAnimationFrame(pool.rafId);
+        pool.rafId = 0;
+      }
+    },
+    scheduleReconcile() {
+      if (!pool.enabled || pool.rafId) return;
+      pool.rafId = window.requestAnimationFrame(() => {
+        pool.rafId = 0;
+        pool.reconcile();
+      });
+    },
     reconcile() {
-      const cap = getMaxActiveDecoders();
+      if (!pool.enabled) {
+        pool.evictAll();
+        return;
+      }
+      const cap = pool.maxDecoders;
       const ranked = Array.from(pool.visible.entries()).sort((a, b) => b[1].score - a[1].score);
-      const nextActive = new Set(ranked.slice(0, cap).map(([id]) => id));
-      for (const [id, entry] of pool.visible.entries()) {
-        if (nextActive.has(id)) {
-          if (!entry.el.getAttribute('src')) {
-            entry.el.setAttribute('src', entry.src);
-            entry.el.load();
-          }
-          entry.el.play().catch(() => {});
-        } else {
-          if (!entry.el.paused) entry.el.pause();
-          if (entry.el.getAttribute('src')) {
-            entry.el.removeAttribute('src');
-            entry.el.load();
-          }
+      const nextActive = new Map<string, HTMLVideoElement>();
+      for (let i = 0; i < Math.min(cap, ranked.length); i++) {
+        nextActive.set(ranked[i][0], ranked[i][1].el);
+      }
+
+      /* Evict departing decoders BEFORE activating incoming ones so concurrency never spikes above cap */
+      for (const [id, el] of pool.active.entries()) {
+        if (!nextActive.has(id)) {
+          evictVideo(el);
         }
       }
+
+      for (const [id, el] of nextActive.entries()) {
+        const entry = pool.visible.get(id);
+        if (!entry) continue;
+        if (el.getAttribute('src') !== entry.src) {
+          el.setAttribute('src', entry.src);
+          el.load();
+        }
+        if (el.paused) {
+          el.play().catch(() => {});
+        }
+      }
+
       pool.active = nextActive;
+    },
+    evictAll() {
+      pool.cancelScheduled();
+      const seen = new Set<HTMLVideoElement>();
+      for (const el of pool.active.values()) {
+        seen.add(el);
+        evictVideo(el);
+      }
+      for (const reg of pool.registered.values()) {
+        if (!seen.has(reg.el)) {
+          seen.add(reg.el);
+          evictVideo(reg.el);
+        }
+      }
+      pool.active.clear();
+      pool.visible.clear();
     },
   };
   return pool;
@@ -52,23 +120,26 @@ interface MarqueeCardProps {
   instanceKey: string;
   project: Project;
   isClone: boolean;
-  sectionActive: boolean;
   prefersReducedMotion: boolean;
-  modalOpen: boolean;
-  rowRef: React.RefObject<HTMLDivElement | null>;
-  pool: DecoderPool;
+  registerCard: (
+    instanceKey: string,
+    rowIndex: 0 | 1,
+    btn: HTMLButtonElement | null,
+    vid: HTMLVideoElement | null,
+    src: string | undefined,
+    isClone: boolean
+  ) => void;
+  rowIndex: 0 | 1;
   onSelect: (project: Project) => void;
 }
 
-function MarqueeVideoCard({
+const MarqueeVideoCard = memo(function MarqueeVideoCard({
   instanceKey,
   project,
   isClone,
-  sectionActive,
   prefersReducedMotion,
-  modalOpen,
-  rowRef,
-  pool,
+  registerCard,
+  rowIndex,
   onSelect,
 }: MarqueeCardProps) {
   const { localizeProject, videoCatLabel, t } = useLanguage();
@@ -76,79 +147,12 @@ function MarqueeVideoCard({
   const btnRef = useRef<HTMLButtonElement | null>(null);
   const videoRef = useRef<HTMLVideoElement | null>(null);
 
-  const unregister = useCallback(() => {
-    const vid = videoRef.current;
-    if (vid) {
-      if (!vid.paused) vid.pause();
-      if (vid.getAttribute('src')) {
-        vid.removeAttribute('src');
-        vid.load();
-      }
-    }
-    pool.visible.delete(instanceKey);
-    pool.active.delete(instanceKey);
-  }, [instanceKey, pool]);
-
   useEffect(() => {
-    const canPlay =
-      sectionActive &&
-      !prefersReducedMotion &&
-      !modalOpen &&
-      !isScrollLocked() &&
-      document.visibilityState !== 'hidden' &&
-      Boolean(project.videoUrl);
-
-    if (!canPlay) {
-      unregister();
-      pool.reconcile();
-      return;
-    }
-
-    const btn = btnRef.current;
-    const vid = videoRef.current;
-    const root = rowRef.current;
-    if (!btn || !vid || !root || typeof IntersectionObserver === 'undefined') {
-      return;
-    }
-
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting && entry.intersectionRatio >= 0.25 && project.videoUrl) {
-          pool.visible.set(instanceKey, {
-            el: vid,
-            src: project.videoUrl,
-            score: entry.intersectionRatio + (isClone ? 0 : 0.1),
-          });
-        } else {
-          if (!vid.paused) vid.pause();
-          if (vid.getAttribute('src')) {
-            vid.removeAttribute('src');
-            vid.load();
-          }
-          pool.visible.delete(instanceKey);
-        }
-        pool.reconcile();
-      },
-      { root, rootMargin: '0px', threshold: [0, 0.25, 0.6, 0.95] }
-    );
-    observer.observe(btn);
-
+    registerCard(instanceKey, rowIndex, btnRef.current, videoRef.current, project.videoUrl, isClone);
     return () => {
-      observer.disconnect();
-      unregister();
-      pool.reconcile();
+      registerCard(instanceKey, rowIndex, null, null, undefined, isClone);
     };
-  }, [
-    sectionActive,
-    prefersReducedMotion,
-    modalOpen,
-    project.videoUrl,
-    rowRef,
-    pool,
-    instanceKey,
-    isClone,
-    unregister,
-  ]);
+  }, [instanceKey, rowIndex, project.videoUrl, isClone, registerCard, prefersReducedMotion]);
 
   const tagText = project.videoSubcategory
     ? videoCatLabel(project.videoSubcategory)
@@ -201,7 +205,7 @@ function MarqueeVideoCard({
       </div>
     </button>
   );
-}
+});
 
 interface VideoMarqueeProps {
   row1: Project[];
@@ -211,7 +215,7 @@ interface VideoMarqueeProps {
   onSelect: (project: Project) => void;
 }
 
-export default function VideoMarquee({
+const VideoMarquee = memo(function VideoMarquee({
   row1,
   row2,
   modalOpen,
@@ -222,53 +226,187 @@ export default function VideoMarquee({
   const sectionRef = useRef<HTMLDivElement | null>(null);
   const row1Ref = useRef<HTMLDivElement | null>(null);
   const row2Ref = useRef<HTMLDivElement | null>(null);
+  const observersRef = useRef<[IntersectionObserver | null, IntersectionObserver | null]>([
+    null,
+    null,
+  ]);
+  const elementsRef = useRef<[Map<string, Element>, Map<string, Element>]>([
+    new Map(),
+    new Map(),
+  ]);
   const poolRef = useRef<DecoderPool | null>(null);
   if (!poolRef.current) poolRef.current = createDecoderPool();
   const pool = poolRef.current;
 
   const [sectionActive, setSectionActive] = useState(false);
 
+  const registerCard = useCallback(
+    (
+      instanceKey: string,
+      rowIndex: 0 | 1,
+      btn: HTMLButtonElement | null,
+      vid: HTMLVideoElement | null,
+      src: string | undefined,
+      isClone: boolean
+    ) => {
+      const rowMap = elementsRef.current[rowIndex];
+      const prevEl = rowMap.get(instanceKey);
+      const observer = observersRef.current[rowIndex];
+
+      if (!btn || !vid || !src) {
+        if (prevEl) {
+          observer?.unobserve(prevEl);
+          pool.byElement.delete(prevEl);
+          rowMap.delete(instanceKey);
+        }
+        const prevReg = pool.registered.get(instanceKey);
+        if (prevReg) evictVideo(prevReg.el);
+        pool.registered.delete(instanceKey);
+        pool.visible.delete(instanceKey);
+        pool.active.delete(instanceKey);
+        if (pool.enabled) pool.scheduleReconcile();
+        return;
+      }
+
+      if (prevEl && prevEl !== btn) {
+        observer?.unobserve(prevEl);
+        pool.byElement.delete(prevEl);
+      }
+
+      rowMap.set(instanceKey, btn);
+      pool.byElement.set(btn, instanceKey);
+      pool.registered.set(instanceKey, { el: vid, src, isClone });
+      observer?.observe(btn);
+    },
+    [pool]
+  );
+
   useEffect(() => {
-    const sync = (intersecting: boolean) => {
-      setSectionActive(
-        intersecting && !modalOpen && !isScrollLocked() && document.visibilityState !== 'hidden'
-      );
+    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return;
+    const mq = window.matchMedia('(max-width: 640px)');
+    const syncCap = () => {
+      pool.maxDecoders = mq.matches ? 2 : 3;
+      if (pool.enabled) pool.scheduleReconcile();
+    };
+    syncCap();
+    mq.addEventListener?.('change', syncCap);
+    return () => mq.removeEventListener?.('change', syncCap);
+  }, [pool]);
+
+  useEffect(() => {
+    let isVisible = false;
+    const sync = () => {
+      const bootActive =
+        document.documentElement.classList.contains('rz-boot-active') ||
+        document.getElementById('rz-boot') !== null;
+      const next =
+        isVisible &&
+        !prefersReducedMotion &&
+        !modalOpen &&
+        !bootActive &&
+        !isScrollLocked() &&
+        document.visibilityState !== 'hidden';
+      setSectionActive((prev) => (prev === next ? prev : next));
     };
 
     const el = sectionRef.current;
-    let isVisible = false;
     let observer: IntersectionObserver | null = null;
     if (el && typeof IntersectionObserver !== 'undefined') {
       observer = new IntersectionObserver(
         ([entry]) => {
-          isVisible = entry.isIntersecting;
-          sync(isVisible);
+          const visibleNow = entry.isIntersecting && entry.intersectionRatio >= 0.01;
+          const nextInView = visibleNow ? 'true' : 'false';
+          if (el.dataset.inView !== nextInView) {
+            el.dataset.inView = nextInView;
+          }
+          isVisible = entry.isIntersecting && entry.intersectionRatio >= 0.28;
+          sync();
         },
-        { threshold: 0.28, rootMargin: '0px' }
+        { threshold: [0, 0.01, 0.28], rootMargin: '0px' }
       );
       observer.observe(el);
     } else {
+      if (el) el.dataset.inView = 'true';
       isVisible = true;
-      sync(true);
+      sync();
     }
 
-    const onVisibility = () => sync(isVisible);
-    const onModalLock = () => sync(isVisible);
-    document.addEventListener('visibilitychange', onVisibility);
-    window.addEventListener('razlo:modal-lock', onModalLock);
+    document.addEventListener('visibilitychange', sync);
+    window.addEventListener('razlo:modal-lock', sync);
+    window.addEventListener('razlo:boot-done', sync);
 
     return () => {
       observer?.disconnect();
-      document.removeEventListener('visibilitychange', onVisibility);
-      window.removeEventListener('razlo:modal-lock', onModalLock);
-      pool.visible.clear();
-      pool.active.clear();
+      document.removeEventListener('visibilitychange', sync);
+      window.removeEventListener('razlo:modal-lock', sync);
+      window.removeEventListener('razlo:boot-done', sync);
+      pool.enabled = false;
+      pool.evictAll();
     };
-  }, [modalOpen, pool]);
+  }, [modalOpen, prefersReducedMotion, pool]);
+
+  useEffect(() => {
+    if (!sectionActive || prefersReducedMotion || typeof IntersectionObserver === 'undefined') {
+      pool.enabled = false;
+      observersRef.current[0]?.disconnect();
+      observersRef.current[1]?.disconnect();
+      observersRef.current = [null, null];
+      pool.evictAll();
+      return;
+    }
+
+    pool.enabled = true;
+
+    const createRowObserver = (rootEl: HTMLDivElement | null, rowIndex: 0 | 1) => {
+      if (!rootEl) return null;
+      const obs = new IntersectionObserver(
+        (entries) => {
+          let changed = false;
+          for (let i = 0; i < entries.length; i++) {
+            const entry = entries[i];
+            const key = pool.byElement.get(entry.target);
+            if (!key) continue;
+            const reg = pool.registered.get(key);
+            if (!reg) continue;
+            if (entry.isIntersecting && entry.intersectionRatio >= 0.25) {
+              pool.visible.set(key, {
+                el: reg.el,
+                src: reg.src,
+                score: entry.intersectionRatio + (reg.isClone ? 0 : 0.1),
+              });
+              changed = true;
+            } else if (pool.visible.delete(key)) {
+              changed = true;
+            }
+          }
+          if (changed) pool.scheduleReconcile();
+        },
+        { root: rootEl, rootMargin: '0px', threshold: [0, 0.25, 0.6, 0.95] }
+      );
+      for (const el of elementsRef.current[rowIndex].values()) {
+        obs.observe(el);
+      }
+      return obs;
+    };
+
+    const obs0 = createRowObserver(row1Ref.current, 0);
+    const obs1 = createRowObserver(row2Ref.current, 1);
+    observersRef.current = [obs0, obs1];
+
+    return () => {
+      pool.enabled = false;
+      obs0?.disconnect();
+      obs1?.disconnect();
+      observersRef.current = [null, null];
+      pool.evictAll();
+    };
+  }, [sectionActive, prefersReducedMotion, pool]);
 
   return (
     <div
       ref={sectionRef}
+      data-section="videos-marquee"
+      data-in-view="false"
       className={`vd-marquee-zone${prefersReducedMotion ? ' is-reduced' : ''}`}
       aria-label={t('Video reels marquee', 'Galeria contínua de vídeos')}
     >
@@ -287,11 +425,9 @@ export default function VideoMarquee({
               instanceKey={`r1-a-${project.id}`}
               project={project}
               isClone={false}
-              sectionActive={sectionActive}
               prefersReducedMotion={prefersReducedMotion}
-              modalOpen={modalOpen}
-              rowRef={row1Ref}
-              pool={pool}
+              registerCard={registerCard}
+              rowIndex={0}
               onSelect={onSelect}
             />
           ))}
@@ -302,11 +438,9 @@ export default function VideoMarquee({
                 instanceKey={`r1-b-${project.id}`}
                 project={project}
                 isClone
-                sectionActive={sectionActive}
                 prefersReducedMotion={prefersReducedMotion}
-                modalOpen={modalOpen}
-                rowRef={row1Ref}
-                pool={pool}
+                registerCard={registerCard}
+                rowIndex={0}
                 onSelect={onSelect}
               />
             ))}
@@ -321,11 +455,9 @@ export default function VideoMarquee({
               instanceKey={`r2-a-${project.id}`}
               project={project}
               isClone={false}
-              sectionActive={sectionActive}
               prefersReducedMotion={prefersReducedMotion}
-              modalOpen={modalOpen}
-              rowRef={row2Ref}
-              pool={pool}
+              registerCard={registerCard}
+              rowIndex={1}
               onSelect={onSelect}
             />
           ))}
@@ -336,11 +468,9 @@ export default function VideoMarquee({
                 instanceKey={`r2-b-${project.id}`}
                 project={project}
                 isClone
-                sectionActive={sectionActive}
                 prefersReducedMotion={prefersReducedMotion}
-                modalOpen={modalOpen}
-                rowRef={row2Ref}
-                pool={pool}
+                registerCard={registerCard}
+                rowIndex={1}
                 onSelect={onSelect}
               />
             ))}
@@ -348,4 +478,6 @@ export default function VideoMarquee({
       </div>
     </div>
   );
-}
+});
+
+export default VideoMarquee;

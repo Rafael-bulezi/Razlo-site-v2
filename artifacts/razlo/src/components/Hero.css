@@ -309,11 +309,11 @@
   z-index: 2;
   max-width: 440px;
   margin-inline: auto;
+  contain: layout style;
 }
 
 .ht-wrap {
   transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
-  will-change: transform;
 }
 
 .ht-wrap:hover {
@@ -339,6 +339,7 @@
   padding: 0;
   border-radius: 14px;
   overflow: hidden;
+  contain: layout style;
   border: 1px solid rgba(255, 255, 255, 0.28);
   background: #241D18;
   cursor: pointer;

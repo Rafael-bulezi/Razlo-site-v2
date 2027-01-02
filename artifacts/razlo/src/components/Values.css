@@ -123,6 +123,7 @@
   inset: 0;
   z-index: 3;
   overflow: visible;
+  contain: layout style;
   pointer-events: none;
   user-select: none;
 }
@@ -196,6 +197,7 @@
   align-items: center;
   gap: clamp(1rem, 1.9vw, 1.45rem);
   margin-bottom: clamp(0.85rem, 1.5vw, 1.2rem);
+  contain: layout style;
 }
 
 /* Top 42px Cut-Crystal RAZLO Micro-Badge */
@@ -618,6 +620,7 @@
 .rv-card {
   position: relative;
   isolation: isolate;
+  contain: layout style;
   appearance: none;
   border: 0;
   width: 100%;

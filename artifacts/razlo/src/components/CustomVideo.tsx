@@ -72,7 +72,7 @@ const CustomVideo: React.FC<CustomVideoProps> = ({
     const onTimeUpdate = () => {
       setCurrentTime(vid.currentTime || 0);
       if (vid.duration && Number.isFinite(vid.duration)) {
-        setDuration(vid.duration);
+        setDuration((prev) => (prev === vid.duration ? prev : vid.duration));
       }
     };
     const onPlay = () => setPlaying(true);
@@ -106,6 +106,20 @@ const CustomVideo: React.FC<CustomVideoProps> = ({
       vid.removeEventListener('volumechange', onVolumeChange);
     };
   }, [autoPlay, src]);
+
+  useEffect(() => {
+    const vid = videoRef.current;
+    return () => {
+      if (hideTimerRef.current) window.clearTimeout(hideTimerRef.current);
+      if (vid) {
+        if (!vid.paused) vid.pause();
+        if (vid.hasAttribute('src')) {
+          vid.removeAttribute('src');
+          vid.load();
+        }
+      }
+    };
+  }, []);
 
   useEffect(() => {
     const onFsChange = () => {
@@ -230,19 +244,28 @@ const CustomVideo: React.FC<CustomVideoProps> = ({
       ref={containerRef}
       style={aspectStyle}
       className={cn(
-        'relative group overflow-hidden rounded-2xl bg-[#0b0806] shadow-[0_24px_70px_rgba(0,0,0,0.45)] ring-1 ring-white/15',
+        'group overflow-hidden ring-1 ring-white/15',
         fullViewActive
-          ? 'fixed inset-0 z-[1200] w-screen h-[100dvh] rounded-none flex items-center justify-center bg-black'
-          : dims
-          ? isPortrait
-            ? 'h-full w-auto max-w-full max-h-full'
-            : 'w-full h-auto max-w-full max-h-full'
-          : 'w-full h-full',
-        !fullViewActive && className
+          ? 'fixed inset-0 z-[1200] w-screen h-[100dvh] rounded-none flex items-center justify-center bg-black shadow-[0_24px_70px_rgba(0,0,0,0.45)]'
+          : cn(
+              'relative rounded-2xl bg-[#0b0806] shadow-[0_24px_70px_rgba(0,0,0,0.45)]',
+              dims
+                ? isPortrait
+                  ? 'h-full w-auto max-w-full max-h-full'
+                  : 'w-full h-auto max-w-full max-h-full'
+                : 'w-full h-full',
+              className
+            )
       )}
       onMouseEnter={bumpControls}
       onMouseMove={bumpControls}
-      onMouseLeave={() => playing && setShowControls(false)}
+      onMouseLeave={() => {
+        if (hideTimerRef.current) {
+          window.clearTimeout(hideTimerRef.current);
+          hideTimerRef.current = null;
+        }
+        if (playing) setShowControls(false);
+      }}
       onClick={() => {
         if (!playing) {
           togglePlay();

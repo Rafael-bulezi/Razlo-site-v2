@@ -47,10 +47,17 @@ export default defineConfig({
     emptyOutDir: true,
     rollupOptions: {
       output: {
-        manualChunks: {
-          'vendor-react': ['react', 'react-dom', 'react-router-dom'],
-          'vendor-motion': ['motion'],
-          'vendor-icons': ['lucide-react'],
+        manualChunks(id) {
+          if (!id.includes('node_modules')) return;
+          if (/[/\\]node_modules[/\\](react|react-dom|scheduler|react-router|react-router-dom)[/\\]/.test(id)) {
+            return 'vendor-react';
+          }
+          if (/[/\\]node_modules[/\\](motion|motion-dom|motion-utils|framer-motion)[/\\]/.test(id)) {
+            return 'vendor-motion';
+          }
+          if (/[/\\]node_modules[/\\]lucide-react[/\\]/.test(id)) {
+            return 'vendor-icons';
+          }
         },
       },
     },

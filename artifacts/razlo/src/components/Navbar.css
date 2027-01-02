@@ -31,7 +31,6 @@
     radial-gradient(64% 58% at 24% 26%, rgba(250, 240, 230, 0.96) 0%, rgba(250, 240, 230, 0.50) 50%, transparent 100%),
     radial-gradient(96% 96% at 50% 48%, rgba(247, 232, 219, 0) 48%, rgba(242, 222, 201, 0.56) 84%, rgba(242, 222, 201, 0.92) 100%),
     linear-gradient(135deg, var(--nv-key) 0%, var(--nv-mid) 54%, var(--nv-corner) 100%);
-  will-change: transform, opacity;
   contain: layout style paint;
   opacity: 0;
   visibility: hidden;
@@ -69,8 +68,8 @@
   cursor: pointer;
   background:
     linear-gradient(180deg, rgba(255, 253, 250, 0.62) 0%, rgba(255, 249, 243, 0.24) 52%, rgba(255, 240, 226, 0.36) 100%);
-  backdrop-filter: blur(16px) saturate(165%);
-  -webkit-backdrop-filter: blur(16px) saturate(165%);
+  backdrop-filter: blur(12px) saturate(165%);
+  -webkit-backdrop-filter: blur(12px) saturate(165%);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.94),
     inset 0 -1px 0 rgba(196, 118, 72, 0.20),
@@ -142,7 +141,7 @@
   line-height: 1;
   text-transform: uppercase;
   color: rgba(23, 19, 16, 0.54);
-  transition: color 0.22s ease, background 0.22s ease, box-shadow 0.22s ease, transform 0.22s var(--nv-ease);
+  transition: color 0.22s ease, background-color 0.22s ease, box-shadow 0.22s ease, transform 0.22s var(--nv-ease);
 }
 
 .nav-lang-pill:hover .nav-lang-opt:not(.is-active) {

@@ -1,11 +1,8 @@
-import { useEffect, useState } from 'react';
-import { AnimatePresence } from 'motion/react';
+import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
 import { X } from 'lucide-react';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
-import ProjectDetail from '../components/Works/ProjectDetail';
 import MovingArchiveShowcase from '../components/Works/MovingArchiveShowcase';
-import StudioCoversFan from '../components/Works/StudioCoversFan';
 import SectionCompartment from '../components/SectionCompartment';
 import { WORKS_PROJECTS } from '../data/projects';
 import { Project } from '../types/project';
@@ -13,6 +10,11 @@ import { useDocumentMeta } from '../lib/useDocumentMeta';
 import { lockBodyScroll } from '../lib/scrollLock';
 import { useLanguage } from '../i18n/LanguageContext';
 import './Works.css';
+
+const loadProjectDetail = () => import('../components/Works/ProjectDetail');
+const loadStudioCoversFan = () => import('../components/Works/StudioCoversFan');
+const LazyProjectDetail = lazy(loadProjectDetail);
+const LazyStudioCoversFan = lazy(loadStudioCoversFan);
 
 export default function Works() {
   const { t } = useLanguage();
@@ -30,16 +32,23 @@ export default function Works() {
   );
 
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
+  const [modalMounted, setModalMounted] = useState(false);
   const [vaultOpen, setVaultOpen] = useState(false);
 
   const selectedIndex = selectedProject
     ? WORKS_PROJECTS.findIndex((project) => project.id === selectedProject.id)
     : -1;
 
-  useEffect(() => {
-    if (!selectedProject) return;
-    return lockBodyScroll('project-detail');
-  }, [selectedProject]);
+  const handleSelectProject = useCallback((project: Project) => {
+    void loadProjectDetail();
+    setModalMounted(true);
+    setSelectedProject(project);
+  }, []);
+
+  const handleOpenVault = useCallback(() => {
+    void loadStudioCoversFan();
+    setVaultOpen(true);
+  }, []);
 
   useEffect(() => {
     if (!vaultOpen) return;
@@ -60,8 +69,8 @@ export default function Works() {
 
       <SectionCompartment id="works-showcase" initialInView>
         <MovingArchiveShowcase
-          onSelectProject={setSelectedProject}
-          onOpenVault={() => setVaultOpen(true)}
+          onSelectProject={handleSelectProject}
+          onOpenVault={handleOpenVault}
         />
       </SectionCompartment>
 
@@ -70,9 +79,9 @@ export default function Works() {
       </SectionCompartment>
 
       {/* ============ PROJECT CASE STUDY LIGHTBOX ============ */}
-      <AnimatePresence>
-        {selectedProject && (
-          <ProjectDetail
+      {modalMounted && (
+        <Suspense fallback={null}>
+          <LazyProjectDetail
             project={selectedProject}
             onClose={() => setSelectedProject(null)}
             onPrev={() => selectedIndex > 0 && setSelectedProject(WORKS_PROJECTS[selectedIndex - 1])}
@@ -83,8 +92,8 @@ export default function Works() {
             hasPrev={selectedIndex > 0}
             hasNext={selectedIndex < WORKS_PROJECTS.length - 1}
           />
-        )}
-      </AnimatePresence>
+        </Suspense>
+      )}
 
       {/* ============ EASTER-EGG STUDIO COVERS & POSTERS VAULT LIGHTBOX ============ */}
       {vaultOpen && (
@@ -107,7 +116,9 @@ export default function Works() {
               <X size={18} />
             </button>
             <div className="wk-vault-body">
-              <StudioCoversFan />
+              <Suspense fallback={null}>
+                <LazyStudioCoversFan />
+              </Suspense>
             </div>
           </div>
         </div>

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
+import { memo, useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { ArrowRight, ChevronLeft, ChevronRight, Play } from 'lucide-react';
 import { WORK_CATEGORIES, WORKS_PROJECTS } from '../../data/projects';
@@ -7,6 +7,212 @@ import { Project, WorkCategory } from '../../types/project';
 import { useLanguage } from '../../i18n/LanguageContext';
 import { useCurtain } from '../Curtain';
 import './MovingArchiveShowcase.css';
+
+const ArchLinesBackdrop = memo(function ArchLinesBackdrop({ uid }: { uid: string }) {
+  const lineWarmA = `ma-line-a-${uid}`;
+  const lineWarmB = `ma-line-b-${uid}`;
+  const lineWarmC = `ma-line-c-${uid}`;
+  return (
+    <svg
+      className="ma-arch-lines"
+      viewBox="0 0 1600 960"
+      preserveAspectRatio="none"
+      fill="none"
+      aria-hidden="true"
+    >
+      <defs>
+        <linearGradient id={lineWarmA} x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stopColor="#c45212" stopOpacity="0.44" />
+          <stop offset="55%" stopColor="#de7d42" stopOpacity="0.26" />
+          <stop offset="100%" stopColor="#e89e6c" stopOpacity="0.04" />
+        </linearGradient>
+        <linearGradient id={lineWarmB} x1="100%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stopColor="#b84a10" stopOpacity="0.42" />
+          <stop offset="60%" stopColor="#df8448" stopOpacity="0.22" />
+          <stop offset="100%" stopColor="#f0b68a" stopOpacity="0.04" />
+        </linearGradient>
+        <linearGradient id={lineWarmC} x1="0%" y1="100%" x2="100%" y2="0%">
+          <stop offset="0%" stopColor="#c45212" stopOpacity="0.38" />
+          <stop offset="55%" stopColor="#de7e44" stopOpacity="0.24" />
+          <stop offset="100%" stopColor="#f0b68a" stopOpacity="0.04" />
+        </linearGradient>
+      </defs>
+
+      <path
+        className="ma-arch-stroke"
+        d="M -60 490 C 260 220, 660 120, 1080 185 C 1320 222, 1500 315, 1660 430"
+        stroke={`url(#${lineWarmA})`}
+        strokeWidth="1.25"
+      />
+      <path
+        className="ma-arch-stroke"
+        d="M -60 725 C 340 890, 820 905, 1280 760 C 1440 710, 1560 650, 1660 595"
+        stroke={`url(#${lineWarmC})`}
+        strokeWidth="1.2"
+      />
+      <path
+        className="ma-arch-stroke"
+        d="M -40 310 C 180 510, 210 740, 40 970"
+        stroke={`url(#${lineWarmA})`}
+        strokeWidth="1.05"
+        strokeOpacity="0.72"
+      />
+      <path
+        className="ma-arch-stroke"
+        d="M 1590 120 C 1410 350, 1390 640, 1580 940"
+        stroke={`url(#${lineWarmB})`}
+        strokeWidth="1.05"
+        strokeOpacity="0.72"
+      />
+      <path
+        className="ma-arch-stroke"
+        d="M -20 190 C 145 110, 265 40, 410 -10"
+        stroke={`url(#${lineWarmA})`}
+        strokeWidth="1.3"
+      />
+      <path
+        className="ma-arch-stroke"
+        d="M -20 295 C 110 218, 210 122, 290 -10"
+        stroke={`url(#${lineWarmA})`}
+        strokeWidth="0.95"
+        strokeOpacity="0.75"
+      />
+      <path
+        className="ma-arch-stroke"
+        d="M 1140 -10 C 1275 98, 1435 170, 1620 225"
+        stroke={`url(#${lineWarmB})`}
+        strokeWidth="1.3"
+      />
+      <path
+        className="ma-arch-stroke"
+        d="M 1290 -10 C 1385 68, 1495 118, 1620 145"
+        stroke={`url(#${lineWarmB})`}
+        strokeWidth="0.95"
+        strokeOpacity="0.7"
+      />
+      <path
+        className="ma-arch-stroke"
+        d="M -20 755 C 125 810, 245 875, 365 970"
+        stroke={`url(#${lineWarmC})`}
+        strokeWidth="1.2"
+      />
+      <path
+        className="ma-arch-stroke"
+        d="M 1215 970 C 1335 885, 1465 820, 1620 780"
+        stroke={`url(#${lineWarmC})`}
+        strokeWidth="1.25"
+      />
+      <path
+        className="ma-arch-stroke"
+        d="M 1340 970 C 1430 912, 1525 874, 1620 854"
+        stroke={`url(#${lineWarmC})`}
+        strokeWidth="0.95"
+        strokeOpacity="0.7"
+      />
+    </svg>
+  );
+});
+
+const BentoMarbleMonogram = memo(function BentoMarbleMonogram({ uid }: { uid: string }) {
+  const marbleCopperId = `ma-r-cop-${uid}`;
+  const marbleHiId = `ma-r-hi-${uid}`;
+  const marbleBladeId = `ma-r-bl-${uid}`;
+  const marbleIrisId = `ma-r-ir-${uid}`;
+  const marbleGlowId = `ma-r-gl-${uid}`;
+  const marbleOrbClipId = `ma-r-cl-${uid}`;
+  const marbleSheenId = `ma-r-sh-${uid}`;
+
+  return (
+    <div className="ma-bento-monogram" aria-hidden="true">
+      <svg viewBox="0 0 180 180" className="ma-bento-marble-svg" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <clipPath id={marbleOrbClipId}>
+            <circle cx="90" cy="90" r="82" />
+          </clipPath>
+          <linearGradient id={marbleCopperId} x1="28" y1="20" x2="92" y2="100" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stopColor="#F6B892" />
+            <stop offset="38%" stopColor="#C86D3B" />
+            <stop offset="72%" stopColor="#8A3E18" />
+            <stop offset="100%" stopColor="#EAA176" />
+          </linearGradient>
+          <linearGradient id={marbleHiId} x1="28" y1="22" x2="80" y2="68" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stopColor="#FFD9C0" />
+            <stop offset="50%" stopColor="#D47B49" />
+            <stop offset="100%" stopColor="#9A481E" />
+          </linearGradient>
+          <linearGradient id={marbleBladeId} x1="0" y1="0" x2="14" y2="16" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stopColor="#F5B48D" />
+            <stop offset="55%" stopColor="#C26434" />
+            <stop offset="100%" stopColor="#8C3E18" />
+          </linearGradient>
+          <clipPath id={marbleIrisId}>
+            <circle cx="63" cy="45" r="16.2" />
+          </clipPath>
+          <filter id={marbleGlowId} x="-25%" y="-25%" width="150%" height="150%">
+            <feDropShadow dx="0" dy="3" stdDeviation="4" floodColor="#1c0500" floodOpacity="0.65" />
+            <feDropShadow dx="0" dy="0" stdDeviation="6" floodColor="#ffaa66" floodOpacity="0.35" />
+          </filter>
+          <radialGradient id={marbleSheenId} cx="32%" cy="24%" r="60%">
+            <stop offset="0%" stopColor="#ffffff" stopOpacity="0.28" />
+            <stop offset="38%" stopColor="#ffe0c2" stopOpacity="0.06" />
+            <stop offset="100%" stopColor="#ffffff" stopOpacity="0" />
+          </radialGradient>
+        </defs>
+        <circle cx="90" cy="90" r="82" fill="#2c0b01" />
+        <g clipPath={`url(#${marbleOrbClipId})`}>
+          <image
+            href="/projects/about-orb-amber.webp"
+            x="6"
+            y="6"
+            width="168"
+            height="168"
+            preserveAspectRatio="xMidYMid slice"
+          />
+          <g transform="translate(90, 90) scale(1.12) translate(-60, -60)" filter={`url(#${marbleGlowId})`}>
+            <path d="M28 24 L42 38 L42 74 L28 88 Z" fill={`url(#${marbleCopperId})`} />
+            <path d="M28 91.5 L42 77.5 L42 99 L28 99 Z" fill={`url(#${marbleHiId})`} />
+            <path
+              d="M31 20.5 L63 20.5 C79.5 20.5 91.5 31.2 91.5 45 C91.5 55.4 85 64 75.5 67.6 L70 59.5 C76.8 56.8 81.5 51.4 81.5 45 C81.5 35.8 73.2 29.2 63 29.2 L44.5 29.2 L31 20.5 Z"
+              fill={`url(#${marbleHiId})`}
+            />
+            <path
+              d="M44.5 31.5 C46.8 29.8 54 27 63 27 C73.2 27 81.5 34.8 81.5 45 C81.5 55.2 73.2 63 63 63 C55.6 63 49.4 58.6 46.6 52.4 L51 50.2 C53.1 54.8 57.7 57.8 63 57.8 C70.3 57.8 76.2 52.1 76.2 45 C76.2 37.9 70.3 32.2 63 32.2 C57.2 32.2 52.3 35.8 50.6 41 Z"
+              fill={`url(#${marbleCopperId})`}
+              opacity="0.95"
+            />
+            <path d="M45 64.5 L59 64.5 L92 99 L73.5 99 L45 70 Z" fill={`url(#${marbleCopperId})`} />
+            <g clipPath={`url(#${marbleIrisId})`}>
+              <g className="ma-bento-iris-blades">
+                {[0, 60, 120, 180, 240, 300].map((deg, idx) => (
+                  <path
+                    key={deg}
+                    d="M6.18 0.54 L3.99 4.75 L-0.55 15.79 A15.8 15.8 0 0 0 10.78 11.56 Z"
+                    fill={idx % 2 === 0 ? `url(#${marbleHiId})` : `url(#${marbleBladeId})`}
+                    transform={`translate(63 45) rotate(${deg})`}
+                  />
+                ))}
+              </g>
+            </g>
+          </g>
+          <circle cx="90" cy="90" r="82" fill={`url(#${marbleSheenId})`} />
+        </g>
+        <circle cx="90" cy="90" r="81.5" fill="none" stroke="rgba(255, 224, 190, 0.46)" strokeWidth="1.5" />
+      </svg>
+    </div>
+  );
+});
+
+interface StageMetrics {
+  availW: number;
+  isMobileStage: boolean;
+  P: number;
+  cardW: number;
+  cardH: number;
+  curveLift: number;
+  curveBiasY: number;
+  posX: Record<number, number>;
+  hw: Record<number, number>;
+}
 
 /* Ordered slots inside Panel 1 Bento Grid across the 11 non-video works (9 per set, 2 balanced batches) */
 const BENTO_BATCH_IDS: readonly (readonly [string, string, string, string, string, string, string, string, string])[] = [
@@ -88,6 +294,7 @@ export default function MovingArchiveShowcase({
   const showcaseRef = useRef<HTMLElement | null>(null);
   const stageRef = useRef<HTMLDivElement | null>(null);
   const cardRefs = useRef<(HTMLButtonElement | null)[]>([]);
+  const metricsRef = useRef<StageMetrics | null>(null);
 
   const [activeCategory, setActiveCategory] = useState<WorkCategory>('All');
   const [bentoBatchIdx, setBentoBatchIdx] = useState(0);
@@ -214,82 +421,92 @@ export default function MovingArchiveShowcase({
     [activeIndex, focusProject]
   );
 
-  const layoutCards = useCallback(() => {
+  const layoutCards = useCallback((forceMeasure = false) => {
     const stage = stageRef.current;
     if (!stage || isAllView || count === 0) return;
 
-    const showcase = showcaseRef.current;
-    const rootSt = showcase ? getComputedStyle(showcase) : getComputedStyle(stage);
-    const stageSt = getComputedStyle(stage);
-    const rect = stage.getBoundingClientRect();
-    const isMobileStage = rect.width < 640;
+    /* Batch all DOM reads into metricsRef before any style writes */
+    let metrics = metricsRef.current;
+    if (forceMeasure || !metrics) {
+      const showcase = showcaseRef.current;
+      const rootSt = showcase ? getComputedStyle(showcase) : getComputedStyle(stage);
+      const stageSt = getComputedStyle(stage);
+      const rect = stage.getBoundingClientRect();
+      const isMobileStage = rect.width < 640;
 
-    const availW = Math.max(
-      260,
-      rect.width - (parseFloat(stageSt.paddingLeft) || 12) - (parseFloat(stageSt.paddingRight) || 12)
-    );
-    const availH = Math.max(
-      240,
-      rect.height - (parseFloat(stageSt.paddingTop) || 12) - (parseFloat(stageSt.paddingBottom) || 12)
-    );
-    const P =
-      parseFloat(stageSt.perspective) ||
-      Math.min(2200, Math.max(1560, window.innerWidth * 1.05 + Z_PLANE_LIFT));
-    const baseP = Math.max(800, P - Z_PLANE_LIFT);
-    const aspect = parseFloat(rootSt.getPropertyValue('--ma-aspect')) || 0.75;
-    const baseGap =
-      parseFloat(rootSt.getPropertyValue('--ma-gap')) ||
-      Math.min(12, Math.max(7, window.innerWidth * 0.007));
-    const curveLift = parseFloat(rootSt.getPropertyValue('--ma-curve-lift')) || 0.9;
-    const curveBiasY = parseFloat(rootSt.getPropertyValue('--ma-curve-bias-y')) || 0.025;
+      const availW = Math.max(
+        260,
+        rect.width - (parseFloat(stageSt.paddingLeft) || 12) - (parseFloat(stageSt.paddingRight) || 12)
+      );
+      const availH = Math.max(
+        240,
+        rect.height - (parseFloat(stageSt.paddingTop) || 12) - (parseFloat(stageSt.paddingBottom) || 12)
+      );
+      const P =
+        parseFloat(stageSt.perspective) ||
+        Math.min(2200, Math.max(1560, window.innerWidth * 1.05 + Z_PLANE_LIFT));
+      const baseP = Math.max(800, P - Z_PLANE_LIFT);
+      const aspect = parseFloat(rootSt.getPropertyValue('--ma-aspect')) || 0.75;
+      const baseGap =
+        parseFloat(rootSt.getPropertyValue('--ma-gap')) ||
+        Math.min(12, Math.max(7, window.innerWidth * 0.007));
+      const curveLift = parseFloat(rootSt.getPropertyValue('--ma-curve-lift')) || 0.9;
+      const curveBiasY = parseFloat(rootSt.getPropertyValue('--ma-curve-bias-y')) || 0.025;
 
-    const activeSlots = isMobileStage
-      ? MOBILE_CURVE_OFFSETS.map((k) => SLOT_BY_OFFSET[k])
-      : REFERENCE_CURVE_SLOTS;
+      const activeSlots = isMobileStage
+        ? MOBILE_CURVE_OFFSETS.map((k) => SLOT_BY_OFFSET[k])
+        : REFERENCE_CURVE_SLOTS;
 
-    let totalGapW = 0;
-    for (let i = 0; i < activeSlots.length - 1; i++) {
-      totalGapW += baseGap * 0.5 * (activeSlots[i].scale + activeSlots[i + 1].scale);
+      let totalGapW = 0;
+      for (let i = 0; i < activeSlots.length - 1; i++) {
+        totalGapW += baseGap * 0.5 * (activeSlots[i].scale + activeSlots[i + 1].scale);
+      }
+
+      let unitSum = 0;
+      for (let i = 0; i < activeSlots.length; i++) {
+        unitSum += projectedHalfWidth(1, 1 / aspect, activeSlots[i], baseP) * 2;
+      }
+
+      const maxCardW = isMobileStage ? 276 : 340;
+      const cardW = isMobileStage
+        ? Math.max(216, Math.min(availW * 0.64, (availH / 1.18) * aspect, maxCardW))
+        : Math.max(
+            148,
+            Math.min((availW - totalGapW) / unitSum, (availH / 1.24) * aspect, maxCardW)
+          );
+      const cardH = cardW / aspect;
+
+      const hw: Record<number, number> = {};
+      [-2, -1, 0, 1, 2, 3].forEach((off) => {
+        hw[off] = projectedHalfWidth(cardW, cardH, SLOT_BY_OFFSET[off], baseP);
+      });
+      const gapStep = (a: number, b: number) =>
+        baseGap * 0.5 * (SLOT_BY_OFFSET[a].scale + SLOT_BY_OFFSET[b].scale);
+
+      const posX: Record<number, number> = { 0: 0 };
+      if (isMobileStage) {
+        const mobileSideX = Math.max(cardW * 0.56, availW * 0.34);
+        posX[1] = mobileSideX;
+        posX[-1] = -mobileSideX;
+        posX[2] = mobileSideX * 1.65;
+        posX[-2] = -mobileSideX * 1.65;
+        posX[3] = mobileSideX * 2.1;
+      } else {
+        posX[1] = posX[0] + hw[0] + gapStep(0, 1) + hw[1];
+        posX[2] = posX[1] + hw[1] + gapStep(1, 2) + hw[2];
+        posX[3] = posX[2] + hw[2] + gapStep(2, 3) + hw[3];
+        posX[-1] = posX[0] - (hw[0] + gapStep(-1, 0) + hw[-1]);
+        posX[-2] = posX[-1] - (hw[-1] + gapStep(-2, -1) + hw[-2]);
+      }
+
+      metrics = { availW, isMobileStage, P, cardW, cardH, curveLift, curveBiasY, posX, hw };
+      metricsRef.current = metrics;
+
+      stage.style.setProperty('--ma-card-w', `${cardW.toFixed(2)}px`);
+      stage.style.setProperty('--ma-card-h', `${cardH.toFixed(2)}px`);
     }
 
-    let unitSum = 0;
-    for (let i = 0; i < activeSlots.length; i++) {
-      unitSum += projectedHalfWidth(1, 1 / aspect, activeSlots[i], baseP) * 2;
-    }
-
-    const maxCardW = isMobileStage ? 276 : 340;
-    const cardW = isMobileStage
-      ? Math.max(216, Math.min(availW * 0.64, (availH / 1.18) * aspect, maxCardW))
-      : Math.max(
-          148,
-          Math.min((availW - totalGapW) / unitSum, (availH / 1.24) * aspect, maxCardW)
-        );
-    const cardH = cardW / aspect;
-    stage.style.setProperty('--ma-card-w', `${cardW.toFixed(2)}px`);
-    stage.style.setProperty('--ma-card-h', `${cardH.toFixed(2)}px`);
-
-    const hw: Record<number, number> = {};
-    [-2, -1, 0, 1, 2, 3].forEach((off) => {
-      hw[off] = projectedHalfWidth(cardW, cardH, SLOT_BY_OFFSET[off], baseP);
-    });
-    const gapStep = (a: number, b: number) =>
-      baseGap * 0.5 * (SLOT_BY_OFFSET[a].scale + SLOT_BY_OFFSET[b].scale);
-
-    const posX: Record<number, number> = { 0: 0 };
-    if (isMobileStage) {
-      const mobileSideX = Math.max(cardW * 0.56, availW * 0.34);
-      posX[1] = mobileSideX;
-      posX[-1] = -mobileSideX;
-      posX[2] = mobileSideX * 1.65;
-      posX[-2] = -mobileSideX * 1.65;
-      posX[3] = mobileSideX * 2.1;
-    } else {
-      posX[1] = posX[0] + hw[0] + gapStep(0, 1) + hw[1];
-      posX[2] = posX[1] + hw[1] + gapStep(1, 2) + hw[2];
-      posX[3] = posX[2] + hw[2] + gapStep(2, 3) + hw[3];
-      posX[-1] = posX[0] - (hw[0] + gapStep(-1, 0) + hw[-1]);
-      posX[-2] = posX[-1] - (hw[-1] + gapStep(-2, -1) + hw[-2]);
-    }
+    const { availW, isMobileStage, P, cardH, curveLift, curveBiasY, posX, hw } = metrics;
 
     let centerShiftX = 0;
     if (!isMobileStage && count >= 6) {
@@ -323,7 +540,7 @@ export default function MovingArchiveShowcase({
         continue;
       }
 
-      delete el.dataset.hidden;
+      if (el.dataset.hidden) delete el.dataset.hidden;
       const liftedZ = slot.z + Z_PLANE_LIFT;
       const invP = (P - liftedZ) / P;
       el.style.setProperty('--tx', `${((posX[offset] + centerShiftX) * invP).toFixed(2)}px`);
@@ -340,16 +557,29 @@ export default function MovingArchiveShowcase({
 
   useEffect(() => {
     cardRefs.current.length = featured.length;
-    layoutCards();
+    layoutCards(false);
   }, [featured.length, layoutCards]);
 
   useEffect(() => {
-    if (isAllView) return;
+    if (isAllView) {
+      metricsRef.current = null;
+      return;
+    }
     const stage = stageRef.current;
     if (!stage || typeof ResizeObserver === 'undefined') return;
-    const observer = new ResizeObserver(() => layoutCards());
+    let rafId = 0;
+    const observer = new ResizeObserver(() => {
+      if (rafId) return;
+      rafId = window.requestAnimationFrame(() => {
+        rafId = 0;
+        layoutCards(true);
+      });
+    });
     observer.observe(stage);
-    return () => observer.disconnect();
+    return () => {
+      observer.disconnect();
+      if (rafId) window.cancelAnimationFrame(rafId);
+    };
   }, [isAllView, layoutCards]);
 
   const handleStagePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
@@ -443,22 +673,13 @@ export default function MovingArchiveShowcase({
     }
   };
 
-  const lineWarmA = `ma-line-a-${uid}`;
-  const lineWarmB = `ma-line-b-${uid}`;
-  const lineWarmC = `ma-line-c-${uid}`;
-  const marbleCopperId = `ma-r-cop-${uid}`;
-  const marbleHiId = `ma-r-hi-${uid}`;
-  const marbleBladeId = `ma-r-bl-${uid}`;
-  const marbleIrisId = `ma-r-ir-${uid}`;
-  const marbleGlowId = `ma-r-gl-${uid}`;
-  const marbleOrbClipId = `ma-r-cl-${uid}`;
-  const marbleSheenId = `ma-r-sh-${uid}`;
-
   const renderBentoCard = (rawProject: Project, area: (typeof BENTO_AREAS)[number]) => {
     const project = localizeProject(rawProject);
     const isVideo = Boolean(rawProject.videoUrl);
     const showOverlay = area !== 'accent';
     const isCompactMeta = area === 'audio' || area === 'skyline';
+    const isAboveFold =
+      area === 'fashion' || area === 'accent' || area === 'banking' || area === 'digital';
 
     return (
       <button
@@ -474,7 +695,7 @@ export default function MovingArchiveShowcase({
         <img
           src={optimizeCloudinaryUrl(project.image, area === 'fashion' || area === 'music' ? 1100 : 850)}
           alt={`${project.title} — ${catLabel(rawProject.category)}`}
-          loading="eager"
+          loading={isAboveFold ? 'eager' : 'lazy'}
           decoding="async"
         />
         <div className="ma-bento-vignette" aria-hidden="true" />
@@ -531,103 +752,7 @@ export default function MovingArchiveShowcase({
       )}
     >
       {/* Subtle Architectural Curved Copper & Terracotta Framing Lines */}
-      <svg
-        className="ma-arch-lines"
-        viewBox="0 0 1600 960"
-        preserveAspectRatio="none"
-        fill="none"
-        aria-hidden="true"
-      >
-        <defs>
-          <linearGradient id={lineWarmA} x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor="#c45212" stopOpacity="0.44" />
-            <stop offset="55%" stopColor="#de7d42" stopOpacity="0.26" />
-            <stop offset="100%" stopColor="#e89e6c" stopOpacity="0.04" />
-          </linearGradient>
-          <linearGradient id={lineWarmB} x1="100%" y1="0%" x2="0%" y2="100%">
-            <stop offset="0%" stopColor="#b84a10" stopOpacity="0.42" />
-            <stop offset="60%" stopColor="#df8448" stopOpacity="0.22" />
-            <stop offset="100%" stopColor="#f0b68a" stopOpacity="0.04" />
-          </linearGradient>
-          <linearGradient id={lineWarmC} x1="0%" y1="100%" x2="100%" y2="0%">
-            <stop offset="0%" stopColor="#c45212" stopOpacity="0.38" />
-            <stop offset="55%" stopColor="#de7e44" stopOpacity="0.24" />
-            <stop offset="100%" stopColor="#f0b68a" stopOpacity="0.04" />
-          </linearGradient>
-        </defs>
-
-        <path
-          className="ma-arch-stroke"
-          d="M -60 490 C 260 220, 660 120, 1080 185 C 1320 222, 1500 315, 1660 430"
-          stroke={`url(#${lineWarmA})`}
-          strokeWidth="1.25"
-        />
-        <path
-          className="ma-arch-stroke"
-          d="M -60 725 C 340 890, 820 905, 1280 760 C 1440 710, 1560 650, 1660 595"
-          stroke={`url(#${lineWarmC})`}
-          strokeWidth="1.2"
-        />
-        <path
-          className="ma-arch-stroke"
-          d="M -40 310 C 180 510, 210 740, 40 970"
-          stroke={`url(#${lineWarmA})`}
-          strokeWidth="1.05"
-          strokeOpacity="0.72"
-        />
-        <path
-          className="ma-arch-stroke"
-          d="M 1590 120 C 1410 350, 1390 640, 1580 940"
-          stroke={`url(#${lineWarmB})`}
-          strokeWidth="1.05"
-          strokeOpacity="0.72"
-        />
-        <path
-          className="ma-arch-stroke"
-          d="M -20 190 C 145 110, 265 40, 410 -10"
-          stroke={`url(#${lineWarmA})`}
-          strokeWidth="1.3"
-        />
-        <path
-          className="ma-arch-stroke"
-          d="M -20 295 C 110 218, 210 122, 290 -10"
-          stroke={`url(#${lineWarmA})`}
-          strokeWidth="0.95"
-          strokeOpacity="0.75"
-        />
-        <path
-          className="ma-arch-stroke"
-          d="M 1140 -10 C 1275 98, 1435 170, 1620 225"
-          stroke={`url(#${lineWarmB})`}
-          strokeWidth="1.3"
-        />
-        <path
-          className="ma-arch-stroke"
-          d="M 1290 -10 C 1385 68, 1495 118, 1620 145"
-          stroke={`url(#${lineWarmB})`}
-          strokeWidth="0.95"
-          strokeOpacity="0.7"
-        />
-        <path
-          className="ma-arch-stroke"
-          d="M -20 755 C 125 810, 245 875, 365 970"
-          stroke={`url(#${lineWarmC})`}
-          strokeWidth="1.2"
-        />
-        <path
-          className="ma-arch-stroke"
-          d="M 1215 970 C 1335 885, 1465 820, 1620 780"
-          stroke={`url(#${lineWarmC})`}
-          strokeWidth="1.25"
-        />
-        <path
-          className="ma-arch-stroke"
-          d="M 1340 970 C 1430 912, 1525 874, 1620 854"
-          stroke={`url(#${lineWarmC})`}
-          strokeWidth="0.95"
-          strokeOpacity="0.7"
-        />
-      </svg>
+      <ArchLinesBackdrop uid={uid} />
 
       {/* Centerpiece Hero */}
       <header className="ma-hero">
@@ -718,82 +843,7 @@ export default function MovingArchiveShowcase({
               aria-label={t('Explore Videos & Reels', 'Explorar Vídeos e Reels')}
               onClick={() => navigate(videosPath)}
             >
-              <div className="ma-bento-monogram" aria-hidden="true">
-                <svg viewBox="0 0 180 180" className="ma-bento-marble-svg" xmlns="http://www.w3.org/2000/svg">
-                  <defs>
-                    <clipPath id={marbleOrbClipId}>
-                      <circle cx="90" cy="90" r="82" />
-                    </clipPath>
-                    <linearGradient id={marbleCopperId} x1="28" y1="20" x2="92" y2="100" gradientUnits="userSpaceOnUse">
-                      <stop offset="0%" stopColor="#F6B892" />
-                      <stop offset="38%" stopColor="#C86D3B" />
-                      <stop offset="72%" stopColor="#8A3E18" />
-                      <stop offset="100%" stopColor="#EAA176" />
-                    </linearGradient>
-                    <linearGradient id={marbleHiId} x1="28" y1="22" x2="80" y2="68" gradientUnits="userSpaceOnUse">
-                      <stop offset="0%" stopColor="#FFD9C0" />
-                      <stop offset="50%" stopColor="#D47B49" />
-                      <stop offset="100%" stopColor="#9A481E" />
-                    </linearGradient>
-                    <linearGradient id={marbleBladeId} x1="0" y1="0" x2="14" y2="16" gradientUnits="userSpaceOnUse">
-                      <stop offset="0%" stopColor="#F5B48D" />
-                      <stop offset="55%" stopColor="#C26434" />
-                      <stop offset="100%" stopColor="#8C3E18" />
-                    </linearGradient>
-                    <clipPath id={marbleIrisId}>
-                      <circle cx="63" cy="45" r="16.2" />
-                    </clipPath>
-                    <filter id={marbleGlowId} x="-25%" y="-25%" width="150%" height="150%">
-                      <feDropShadow dx="0" dy="3" stdDeviation="4" floodColor="#1c0500" floodOpacity="0.65" />
-                      <feDropShadow dx="0" dy="0" stdDeviation="6" floodColor="#ffaa66" floodOpacity="0.35" />
-                    </filter>
-                    <radialGradient id={marbleSheenId} cx="32%" cy="24%" r="60%">
-                      <stop offset="0%" stopColor="#ffffff" stopOpacity="0.28" />
-                      <stop offset="38%" stopColor="#ffe0c2" stopOpacity="0.06" />
-                      <stop offset="100%" stopColor="#ffffff" stopOpacity="0" />
-                    </radialGradient>
-                  </defs>
-                  <circle cx="90" cy="90" r="82" fill="#2c0b01" />
-                  <g clipPath={`url(#${marbleOrbClipId})`}>
-                    <image
-                      href="/projects/about-orb-amber.webp"
-                      x="6"
-                      y="6"
-                      width="168"
-                      height="168"
-                      preserveAspectRatio="xMidYMid slice"
-                    />
-                    <g transform="translate(90, 90) scale(1.12) translate(-60, -60)" filter={`url(#${marbleGlowId})`}>
-                      <path d="M28 24 L42 38 L42 74 L28 88 Z" fill={`url(#${marbleCopperId})`} />
-                      <path d="M28 91.5 L42 77.5 L42 99 L28 99 Z" fill={`url(#${marbleHiId})`} />
-                      <path
-                        d="M31 20.5 L63 20.5 C79.5 20.5 91.5 31.2 91.5 45 C91.5 55.4 85 64 75.5 67.6 L70 59.5 C76.8 56.8 81.5 51.4 81.5 45 C81.5 35.8 73.2 29.2 63 29.2 L44.5 29.2 L31 20.5 Z"
-                        fill={`url(#${marbleHiId})`}
-                      />
-                      <path
-                        d="M44.5 31.5 C46.8 29.8 54 27 63 27 C73.2 27 81.5 34.8 81.5 45 C81.5 55.2 73.2 63 63 63 C55.6 63 49.4 58.6 46.6 52.4 L51 50.2 C53.1 54.8 57.7 57.8 63 57.8 C70.3 57.8 76.2 52.1 76.2 45 C76.2 37.9 70.3 32.2 63 32.2 C57.2 32.2 52.3 35.8 50.6 41 Z"
-                        fill={`url(#${marbleCopperId})`}
-                        opacity="0.95"
-                      />
-                      <path d="M45 64.5 L59 64.5 L92 99 L73.5 99 L45 70 Z" fill={`url(#${marbleCopperId})`} />
-                      <g clipPath={`url(#${marbleIrisId})`}>
-                        <g className="ma-bento-iris-blades">
-                          {[0, 60, 120, 180, 240, 300].map((deg, idx) => (
-                            <path
-                              key={deg}
-                              d="M6.18 0.54 L3.99 4.75 L-0.55 15.79 A15.8 15.8 0 0 0 10.78 11.56 Z"
-                              fill={idx % 2 === 0 ? `url(#${marbleHiId})` : `url(#${marbleBladeId})`}
-                              transform={`translate(63 45) rotate(${deg})`}
-                            />
-                          ))}
-                        </g>
-                      </g>
-                    </g>
-                    <circle cx="90" cy="90" r="82" fill={`url(#${marbleSheenId})`} />
-                  </g>
-                  <circle cx="90" cy="90" r="81.5" fill="none" stroke="rgba(255, 224, 190, 0.46)" strokeWidth="1.5" />
-                </svg>
-              </div>
+              <BentoMarbleMonogram uid={uid} />
               <div className="ma-bento-overlay">
                 <div className="ma-bento-meta">
                   <h2>{t('Films & Reels', 'Vídeos & Reels')}</h2>
@@ -813,7 +863,7 @@ export default function MovingArchiveShowcase({
                 src="/projects/covers/rafael-founder.webp"
                 alt="Rafael Bulezi"
                 className="ma-bento-badge-avatar"
-                loading="eager"
+                loading="lazy"
                 decoding="async"
               />
               <span className="ma-bento-badge-arrow" aria-hidden="true">
@@ -893,6 +943,8 @@ export default function MovingArchiveShowcase({
           {featured.map((rawProject, idx) => {
             const project = localizeProject(rawProject);
             const isHero = idx === activeIndex;
+            const signedOffset = getSignedOffset(idx, activeIndex, count);
+            const isVisibleCard = Math.abs(signedOffset) <= (isMobileViewport ? 1 : 2);
             const catShort = shortCatLabel(rawProject.category);
             return (
               <button
@@ -927,7 +979,7 @@ export default function MovingArchiveShowcase({
                       alt=""
                       aria-hidden="true"
                       className="ma-card__bg"
-                      loading="eager"
+                      loading={isVisibleCard ? 'eager' : 'lazy'}
                       decoding="async"
                     />
                     <img
@@ -936,7 +988,7 @@ export default function MovingArchiveShowcase({
                       className="ma-card__fg"
                       width={540}
                       height={720}
-                      loading="eager"
+                      loading={isVisibleCard ? 'eager' : 'lazy'}
                       decoding="async"
                     />
                   </div>

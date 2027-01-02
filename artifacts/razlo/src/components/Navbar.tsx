@@ -1,4 +1,4 @@
-import { useEffect, useId, useState } from 'react';
+import { memo, useEffect, useId, useState } from 'react';
 import { ArrowUpRight, MapPin, Menu, X } from 'lucide-react';
 import { useLocation } from 'react-router-dom';
 import { useCurtain } from './Curtain';
@@ -8,6 +8,85 @@ import { lockBodyScroll } from '../lib/scrollLock';
 import RazloLogo from './RazloLogo';
 import { cn } from '../lib/utils';
 import './Navbar.css';
+
+const NavOverlayDecor = memo(function NavOverlayDecor({ uid }: { uid: string }) {
+  const idOrbLg = `nv-olg-${uid}`;
+  const idOrbBd = `nv-obd-${uid}`;
+  const idRimWarm = `nv-rw-${uid}`;
+  const idRimBr = `nv-rbr-${uid}`;
+
+  return (
+    <>
+      <svg className="nav-svg-defs" aria-hidden="true">
+        <defs>
+          <radialGradient id={idOrbLg} cx="35%" cy="30%" r="72%">
+            <stop offset="0%" stopColor="#FFFBF7" stopOpacity="0.64" />
+            <stop offset="56%" stopColor="#F6DBC4" stopOpacity="0.36" />
+            <stop offset="86%" stopColor="#ECA978" stopOpacity="0.46" />
+            <stop offset="100%" stopColor="#D47634" stopOpacity="0.62" />
+          </radialGradient>
+          <radialGradient id={idOrbBd} cx="32%" cy="28%" r="74%">
+            <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.92" />
+            <stop offset="30%" stopColor="#FCECE0" stopOpacity="0.48" />
+            <stop offset="70%" stopColor="#EFA976" stopOpacity="0.54" />
+            <stop offset="92%" stopColor="#DA7E3E" stopOpacity="0.70" />
+            <stop offset="100%" stopColor="#FFF2E2" stopOpacity="0.88" />
+          </radialGradient>
+          <linearGradient id={idRimWarm} x1="12%" y1="12%" x2="88%" y2="88%">
+            <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.45" />
+            <stop offset="52%" stopColor="#F0A874" stopOpacity="0.76" />
+            <stop offset="100%" stopColor="#C86322" stopOpacity="0.90" />
+          </linearGradient>
+          <linearGradient id={idRimBr} x1="12%" y1="12%" x2="88%" y2="88%">
+            <stop offset="0%" stopColor="#C86322" stopOpacity="0.90" />
+            <stop offset="48%" stopColor="#F0A874" stopOpacity="0.74" />
+            <stop offset="100%" stopColor="#FFFFFF" stopOpacity="0.45" />
+          </linearGradient>
+        </defs>
+      </svg>
+
+      {/* Ambient Waves */}
+      <svg className="nav-waves" viewBox="0 0 1600 900" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M 880 0 C 1020 120, 1260 155, 1600 135" fill="none" stroke="rgba(214, 126, 68, 0.40)" strokeWidth="1.25" />
+        <path d="M 120 885 C 420 845, 820 875, 1480 825" fill="none" stroke="rgba(218, 138, 82, 0.34)" strokeWidth="1.2" />
+      </svg>
+
+      {/* Peripheral Translucent Glass Orbs */}
+      <div className="nav-orbs" aria-hidden="true">
+        <div className="nav-orb nav-orb--tr">
+          <svg viewBox="0 0 400 400">
+            <circle cx="200" cy="200" r="196" fill={`url(#${idOrbLg})`} stroke={`url(#${idRimWarm})`} strokeWidth="2.1" />
+            <path d="M 28 242 A 178 178 0 0 0 245 376" fill="none" stroke="#FFFFFF" strokeWidth="2.2" strokeLinecap="round" opacity="0.88" />
+          </svg>
+        </div>
+        <div className="nav-orb nav-orb--tr-bead">
+          <svg viewBox="0 0 100 100">
+            <circle cx="50" cy="50" r="47" fill={`url(#${idOrbBd})`} stroke={`url(#${idRimWarm})`} strokeWidth="1.5" />
+            <ellipse cx="33" cy="27" rx="14" ry="8" transform="rotate(-32 33 27)" fill="#FFFFFF" opacity="0.94" />
+          </svg>
+        </div>
+        <div className="nav-orb nav-orb--mr-bead">
+          <svg viewBox="0 0 100 100">
+            <circle cx="50" cy="50" r="47" fill={`url(#${idOrbBd})`} stroke={`url(#${idRimWarm})`} strokeWidth="1.5" />
+            <ellipse cx="33" cy="27" rx="13" ry="7.5" transform="rotate(-32 33 27)" fill="#FFFFFF" opacity="0.92" />
+          </svg>
+        </div>
+        <div className="nav-orb nav-orb--bl">
+          <svg viewBox="0 0 400 400">
+            <circle cx="200" cy="200" r="196" fill={`url(#${idOrbLg})`} stroke={`url(#${idRimWarm})`} strokeWidth="2.1" />
+            <path d="M 245 376 A 178 178 0 0 0 376 245" fill="none" stroke="#FFFFFF" strokeWidth="2.2" strokeLinecap="round" opacity="0.92" />
+          </svg>
+        </div>
+        <div className="nav-orb nav-orb--br">
+          <svg viewBox="0 0 400 400">
+            <circle cx="200" cy="200" r="196" fill={`url(#${idOrbLg})`} stroke={`url(#${idRimBr})`} strokeWidth="2.2" />
+            <path d="M 24 155 A 178 178 0 0 1 155 24" fill="none" stroke="#FFFFFF" strokeWidth="2.4" strokeLinecap="round" opacity="0.95" />
+          </svg>
+        </div>
+      </div>
+    </>
+  );
+});
 
 const NAV_LINKS = [
   { num: '01', label: 'Home', labelPt: 'Início', path: '/', note: 'Studio flagship', notePt: 'Página principal' },
@@ -55,27 +134,22 @@ export default function Navbar() {
   }, []);
 
   useEffect(() => {
-    let raf = 0;
-    let darkSections: HTMLElement[] = [];
+    if (expanded) return;
+    let scrollRaf = 0;
+    let measureRaf = 0;
+    let darkRanges: Array<{ el: HTMLElement; top: number; bottom: number }> = [];
 
-    const collectDarkSections = () => {
-      darkSections = Array.from(document.querySelectorAll<HTMLElement>('[data-nav-dark]')).filter(
-        (el) => !el.parentElement?.closest('[data-nav-dark]')
-      );
-    };
-
-    const checkDarkSections = () => {
-      raf = 0;
-      if (darkSections.length === 0) collectDarkSections();
+    const checkCachedRanges = () => {
+      scrollRaf = 0;
+      const probeY = window.scrollY + 36;
       let isDark = false;
-      for (let i = 0; i < darkSections.length; i++) {
-        const el = darkSections[i];
-        if (!el.isConnected) {
-          collectDarkSections();
-          break;
+      for (let i = 0; i < darkRanges.length; i++) {
+        const range = darkRanges[i];
+        if (!range.el.isConnected) {
+          scheduleMeasure();
+          return;
         }
-        const rect = el.getBoundingClientRect();
-        if (rect.top <= 36 && rect.bottom >= 36) {
+        if (probeY >= range.top && probeY <= range.bottom) {
           isDark = true;
           break;
         }
@@ -83,33 +157,48 @@ export default function Navbar() {
       setOverDark((prev) => (prev === isDark ? prev : isDark));
     };
 
+    const measureDarkSections = () => {
+      measureRaf = 0;
+      const scrollY = window.scrollY;
+      const els = Array.from(document.querySelectorAll<HTMLElement>('[data-nav-dark]')).filter(
+        (el) => !el.parentElement?.closest('[data-nav-dark]')
+      );
+      darkRanges = els.map((el) => {
+        const rect = el.getBoundingClientRect();
+        return { el, top: rect.top + scrollY, bottom: rect.bottom + scrollY };
+      });
+      checkCachedRanges();
+    };
+
+    const scheduleMeasure = () => {
+      if (!measureRaf) measureRaf = requestAnimationFrame(measureDarkSections);
+    };
+
     const onScroll = () => {
-      if (!raf) raf = requestAnimationFrame(checkDarkSections);
+      if (!scrollRaf) scrollRaf = requestAnimationFrame(checkCachedRanges);
     };
 
-    const onResize = () => {
-      collectDarkSections();
-      if (!raf) raf = requestAnimationFrame(checkDarkSections);
-    };
+    measureDarkSections();
+    const initialRaf = requestAnimationFrame(measureDarkSections);
+    const settleTimer = window.setTimeout(measureDarkSections, 120);
 
-    collectDarkSections();
-    const initialRaf = requestAnimationFrame(() => {
-      collectDarkSections();
-      checkDarkSections();
-    });
-    const settleTimer = window.setTimeout(() => {
-      collectDarkSections();
-      checkDarkSections();
-    }, 120);
+    let resizeObserver: ResizeObserver | null = null;
+    if (typeof ResizeObserver !== 'undefined') {
+      resizeObserver = new ResizeObserver(scheduleMeasure);
+      const observeTarget = document.querySelector('main') ?? document.body;
+      if (observeTarget) resizeObserver.observe(observeTarget);
+    }
 
     window.addEventListener('scroll', onScroll, { passive: true });
-    window.addEventListener('resize', onResize, { passive: true });
+    window.addEventListener('resize', scheduleMeasure, { passive: true });
     return () => {
       window.removeEventListener('scroll', onScroll);
-      window.removeEventListener('resize', onResize);
+      window.removeEventListener('resize', scheduleMeasure);
+      resizeObserver?.disconnect();
       cancelAnimationFrame(initialRaf);
       window.clearTimeout(settleTimer);
-      if (raf) cancelAnimationFrame(raf);
+      if (scrollRaf) cancelAnimationFrame(scrollRaf);
+      if (measureRaf) cancelAnimationFrame(measureRaf);
     };
   }, [location.pathname, expanded]);
 
@@ -137,10 +226,6 @@ export default function Navbar() {
     };
   }, [expanded]);
 
-  const idOrbLg = `nv-olg-${uid}`;
-  const idOrbBd = `nv-obd-${uid}`;
-  const idRimWarm = `nv-rw-${uid}`;
-  const idRimBr = `nv-rbr-${uid}`;
   const isDarkSurface = overDark && !expanded;
   const isPtRoute = location.pathname === '/pt' || location.pathname.startsWith('/pt/');
   const cleanPathname = location.pathname.replace(/^\/pt(?=\/|$)/, '') || '/';
@@ -261,73 +346,7 @@ export default function Navbar() {
         aria-hidden={!expanded}
         aria-label="Site navigation"
       >
-          <svg className="nav-svg-defs" aria-hidden="true">
-            <defs>
-              <radialGradient id={idOrbLg} cx="35%" cy="30%" r="72%">
-                <stop offset="0%" stopColor="#FFFBF7" stopOpacity="0.64" />
-                <stop offset="56%" stopColor="#F6DBC4" stopOpacity="0.36" />
-                <stop offset="86%" stopColor="#ECA978" stopOpacity="0.46" />
-                <stop offset="100%" stopColor="#D47634" stopOpacity="0.62" />
-              </radialGradient>
-              <radialGradient id={idOrbBd} cx="32%" cy="28%" r="74%">
-                <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.92" />
-                <stop offset="30%" stopColor="#FCECE0" stopOpacity="0.48" />
-                <stop offset="70%" stopColor="#EFA976" stopOpacity="0.54" />
-                <stop offset="92%" stopColor="#DA7E3E" stopOpacity="0.70" />
-                <stop offset="100%" stopColor="#FFF2E2" stopOpacity="0.88" />
-              </radialGradient>
-              <linearGradient id={idRimWarm} x1="12%" y1="12%" x2="88%" y2="88%">
-                <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.45" />
-                <stop offset="52%" stopColor="#F0A874" stopOpacity="0.76" />
-                <stop offset="100%" stopColor="#C86322" stopOpacity="0.90" />
-              </linearGradient>
-              <linearGradient id={idRimBr} x1="12%" y1="12%" x2="88%" y2="88%">
-                <stop offset="0%" stopColor="#C86322" stopOpacity="0.90" />
-                <stop offset="48%" stopColor="#F0A874" stopOpacity="0.74" />
-                <stop offset="100%" stopColor="#FFFFFF" stopOpacity="0.45" />
-              </linearGradient>
-            </defs>
-          </svg>
-
-          {/* Ambient Waves */}
-          <svg className="nav-waves" viewBox="0 0 1600 900" preserveAspectRatio="none" aria-hidden="true">
-            <path d="M 880 0 C 1020 120, 1260 155, 1600 135" fill="none" stroke="rgba(214, 126, 68, 0.40)" strokeWidth="1.25" />
-            <path d="M 120 885 C 420 845, 820 875, 1480 825" fill="none" stroke="rgba(218, 138, 82, 0.34)" strokeWidth="1.2" />
-          </svg>
-
-          {/* Peripheral Translucent Glass Orbs */}
-          <div className="nav-orbs" aria-hidden="true">
-            <div className="nav-orb nav-orb--tr">
-              <svg viewBox="0 0 400 400">
-                <circle cx="200" cy="200" r="196" fill={`url(#${idOrbLg})`} stroke={`url(#${idRimWarm})`} strokeWidth="2.1" />
-                <path d="M 28 242 A 178 178 0 0 0 245 376" fill="none" stroke="#FFFFFF" strokeWidth="2.2" strokeLinecap="round" opacity="0.88" />
-              </svg>
-            </div>
-            <div className="nav-orb nav-orb--tr-bead">
-              <svg viewBox="0 0 100 100">
-                <circle cx="50" cy="50" r="47" fill={`url(#${idOrbBd})`} stroke={`url(#${idRimWarm})`} strokeWidth="1.5" />
-                <ellipse cx="33" cy="27" rx="14" ry="8" transform="rotate(-32 33 27)" fill="#FFFFFF" opacity="0.94" />
-              </svg>
-            </div>
-            <div className="nav-orb nav-orb--mr-bead">
-              <svg viewBox="0 0 100 100">
-                <circle cx="50" cy="50" r="47" fill={`url(#${idOrbBd})`} stroke={`url(#${idRimWarm})`} strokeWidth="1.5" />
-                <ellipse cx="33" cy="27" rx="13" ry="7.5" transform="rotate(-32 33 27)" fill="#FFFFFF" opacity="0.92" />
-              </svg>
-            </div>
-            <div className="nav-orb nav-orb--bl">
-              <svg viewBox="0 0 400 400">
-                <circle cx="200" cy="200" r="196" fill={`url(#${idOrbLg})`} stroke={`url(#${idRimWarm})`} strokeWidth="2.1" />
-                <path d="M 245 376 A 178 178 0 0 0 376 245" fill="none" stroke="#FFFFFF" strokeWidth="2.2" strokeLinecap="round" opacity="0.92" />
-              </svg>
-            </div>
-            <div className="nav-orb nav-orb--br">
-              <svg viewBox="0 0 400 400">
-                <circle cx="200" cy="200" r="196" fill={`url(#${idOrbLg})`} stroke={`url(#${idRimBr})`} strokeWidth="2.2" />
-                <path d="M 24 155 A 178 178 0 0 1 155 24" fill="none" stroke="#FFFFFF" strokeWidth="2.4" strokeLinecap="round" opacity="0.95" />
-              </svg>
-            </div>
-          </div>
+          <NavOverlayDecor uid={uid} />
 
           {/* Overlay Header Bar with our Razlo Logo */}
           <header className="nav-topbar">

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { motion } from 'motion/react';
+import { AnimatePresence, LazyMotion, domAnimation, m } from 'motion/react';
 import {
   ArrowRight,
   Check,
@@ -22,12 +22,16 @@ import { lockBodyScroll } from '../../lib/scrollLock';
 import './ProjectDetail.css';
 
 interface ProjectDetailProps {
-  project: Project;
+  project: Project | null;
   onClose: () => void;
   onPrev: () => void;
   onNext: () => void;
   hasPrev: boolean;
   hasNext: boolean;
+}
+
+interface ProjectDetailInnerProps extends Omit<ProjectDetailProps, 'project'> {
+  project: Project;
 }
 
 const FEATURE_ICONS = [Monitor, Sparkles, Globe, Layers];
@@ -40,7 +44,7 @@ function splitTitleWithAccent(rawTitle: string): { prefix: string; accent: strin
   return { prefix, accent };
 }
 
-const ProjectDetail: React.FC<ProjectDetailProps> = ({
+const ProjectDetailInner: React.FC<ProjectDetailInnerProps> = ({
   project,
   onClose,
   onPrev,
@@ -108,7 +112,7 @@ const ProjectDetail: React.FC<ProjectDetailProps> = ({
   const currentSlide = slides[slideIdx] ?? project.image;
 
   return (
-    <motion.div
+    <m.div
       className="pd-backdrop"
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
@@ -121,7 +125,7 @@ const ProjectDetail: React.FC<ProjectDetailProps> = ({
       aria-modal="true"
       aria-label={localized.title}
     >
-      <motion.div
+      <m.div
         className={`pd-card${hasVideo ? ' pd-card--video' : ''}`}
         initial={{ opacity: 0, y: 18, scale: 0.985 }}
         animate={{ opacity: 1, y: 0, scale: 1 }}
@@ -311,7 +315,7 @@ const ProjectDetail: React.FC<ProjectDetailProps> = ({
             {copied && <span className="pd-share-label">{t('Link copied', 'Ligação copiada')}</span>}
           </div>
         </div>
-      </motion.div>
+      </m.div>
 
       {/* Bottom Unified Razlo Liquid-Glass Control Cluster (< | Close | >) */}
       <div className="razlo-glass-control pd-glass-dock" role="group" aria-label={t('Lightbox navigation', 'Navegação do projeto')}>
@@ -349,8 +353,16 @@ const ProjectDetail: React.FC<ProjectDetailProps> = ({
           <span><ChevronRight size={18} strokeWidth={2} /></span>
         </button>
       </div>
-    </motion.div>
+    </m.div>
   );
 };
+
+const ProjectDetail: React.FC<ProjectDetailProps> = ({ project, ...rest }) => (
+  <LazyMotion features={domAnimation} strict>
+    <AnimatePresence>
+      {project && <ProjectDetailInner key="pd-modal" project={project} {...rest} />}
+    </AnimatePresence>
+  </LazyMotion>
+);
 
 export default ProjectDetail;

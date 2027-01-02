@@ -1,4 +1,4 @@
-import { useId, useRef, useState } from 'react';
+import { memo, useId, useRef, useState } from 'react';
 import { useLanguage } from '../i18n/LanguageContext';
 import './Values.css';
 
@@ -52,7 +52,7 @@ const PILLARS: ValuePillar[] = [
   },
 ];
 
-function PillarIcon({ name }: { name: string }) {
+const PillarIcon = memo(function PillarIcon({ name }: { name: string }) {
   if (name === 'Craft') {
     return (
       <svg
@@ -121,51 +121,31 @@ function PillarIcon({ name }: { name: string }) {
       </g>
     </svg>
   );
-}
+});
 
-export default function Values() {
-  const { lang, t } = useLanguage();
-  const uid = useId().replace(/:/g, '');
-  const [activeIdx, setActiveIdx] = useState<number>(-1);
-  const cardRefs = useRef<(HTMLButtonElement | null)[]>([]);
+const SCROLL_CUE_CHEVRON = (
+  <svg
+    className="rv-scroll-cue__chevron"
+    width="14"
+    height="9"
+    viewBox="0 0 14 9"
+    fill="none"
+    focusable="false"
+    aria-hidden="true"
+  >
+    <path
+      d="M1.5 1.75L7 7.25L12.5 1.75"
+      stroke="currentColor"
+      strokeWidth="1.5"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+  </svg>
+);
 
-  const applySpotlight = (nextIdx: number, moveFocus = false) => {
-    setActiveIdx(nextIdx);
-    if (moveFocus && nextIdx >= 0) {
-      cardRefs.current[nextIdx]?.focus();
-    }
-  };
-
-  const handleKeyDown = (e: React.KeyboardEvent<HTMLElement>) => {
-    if (e.key === 'Escape') {
-      applySpotlight(-1);
-      return;
-    }
-    if (e.key === 'ArrowDown' || e.key === 'ArrowRight') {
-      e.preventDefault();
-      applySpotlight((activeIdx + 1) % PILLARS.length, true);
-    } else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') {
-      e.preventDefault();
-      applySpotlight(activeIdx <= 0 ? PILLARS.length - 1 : activeIdx - 1, true);
-    }
-  };
-
-  const nextCueIdx = activeIdx >= PILLARS.length - 1 ? -1 : activeIdx + 1;
-  const cueAriaLabel =
-    nextCueIdx === -1
-      ? t('Show all values', 'Mostrar todos os valores')
-      : t(`Spotlight ${PILLARS[nextCueIdx].name}`, `Destacar ${PILLARS[nextCueIdx].namePt}`);
-  const liveStatus =
-    activeIdx === -1
-      ? t('Showing all three values', 'A mostrar os três valores')
-      : t(`Highlighting ${PILLARS[activeIdx].name}`, `Em destaque: ${PILLARS[activeIdx].namePt}`);
-
+const ValuesAccents = memo(function ValuesAccents({ uid }: { uid: string }) {
   return (
-    <section
-      className="rv-section"
-      aria-labelledby="rv-hero-heading"
-      onKeyDown={handleKeyDown}
-    >
+    <>
       {/* Orbital Arcs & Dual 4-Point Copper Stars */}
       <svg className="rv-accent rv-star rv-star--tl" viewBox="0 0 46 54" fill="none" aria-hidden="true">
         <defs>
@@ -288,230 +268,282 @@ export default function Values() {
           vectorEffect="non-scaling-stroke"
         />
       </svg>
+    </>
+  );
+});
 
-      {/* 5 Studio-Rendered Peripheral 3D Spheres (pure radial gradients, zero heavy SVG blurs) */}
-      <div className="rv-spheres-layer" aria-hidden="true">
-        {/* 1. Top-Right Crystal-Glass & Molten-Copper Sphere */}
-        <div className="rv-sphere-wrap rv-sphere-wrap--tr">
-          <div className="rv-sphere-inner rv-sphere-tr">
-            <svg viewBox="0 0 560 560" fill="none">
-              <defs>
-                <clipPath id={`rv-tr-clip-${uid}`}><circle cx="280" cy="280" r="232" /></clipPath>
-                <clipPath id={`rv-tr-mc-${uid}`}><path d="M 242 512 C 232 444, 266 376, 336 336 C 394 303, 456 294, 516 304 L 520 520 Z" /></clipPath>
-                <radialGradient id={`rv-tr-cast-${uid}`} cx="46%" cy="54%" r="52%">
-                  <stop offset="0%" stopColor="#9E6A46" stopOpacity="0.18" />
-                  <stop offset="62%" stopColor="#B88662" stopOpacity="0.08" />
-                  <stop offset="100%" stopColor="#F6EAE0" stopOpacity="0" />
-                </radialGradient>
-                <radialGradient id={`rv-tr-body-${uid}`} cx="38%" cy="34%" r="68%" fx="30%" fy="26%">
-                  <stop offset="0%" stopColor="#FFFDFB" stopOpacity="0.92" />
-                  <stop offset="22%" stopColor="#FBF0E7" stopOpacity="0.82" />
-                  <stop offset="48%" stopColor="#F0D8C5" stopOpacity="0.72" />
-                  <stop offset="76%" stopColor="#DFB89B" stopOpacity="0.80" />
-                  <stop offset="100%" stopColor="#BD855E" stopOpacity="0.88" />
-                </radialGradient>
-                <radialGradient id={`rv-tr-sb-${uid}`} cx="50%" cy="46%" r="52%">
-                  <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.90" />
-                  <stop offset="45%" stopColor="#FFFBF7" stopOpacity="0.48" />
-                  <stop offset="100%" stopColor="#FDF0E5" stopOpacity="0" />
-                </radialGradient>
-                <linearGradient id={`rv-tr-molt-${uid}`} x1="22%" y1="14%" x2="72%" y2="96%">
-                  <stop offset="0%" stopColor="#E4A97E" stopOpacity="0.84" />
-                  <stop offset="26%" stopColor="#DF9E70" stopOpacity="0.92" />
-                  <stop offset="56%" stopColor="#B96432" stopOpacity="1" />
-                  <stop offset="88%" stopColor="#7E320D" stopOpacity="1" />
-                  <stop offset="100%" stopColor="#5B1F05" stopOpacity="1" />
-                </linearGradient>
-                <linearGradient id={`rv-tr-tir-${uid}`} x1="8%" y1="18%" x2="72%" y2="94%">
-                  <stop offset="0%" stopColor="#A86B42" stopOpacity="0.88" />
-                  <stop offset="35%" stopColor="#C88B5D" stopOpacity="0.95" />
-                  <stop offset="75%" stopColor="#D4986B" stopOpacity="0.86" />
-                  <stop offset="100%" stopColor="#9A5328" stopOpacity="0.72" />
-                </linearGradient>
-                <linearGradient id={`rv-tr-wf-${uid}`} x1="12%" y1="84%" x2="76%" y2="20%">
-                  <stop offset="0%" stopColor="#FFFFFF" stopOpacity="1" />
-                  <stop offset="52%" stopColor="#FFFFFF" stopOpacity="0.9" />
-                  <stop offset="100%" stopColor="#FFFFFF" stopOpacity="0.04" />
-                </linearGradient>
-                <mask id={`rv-tr-wm-${uid}`}>
-                  <rect width="560" height="560" fill="#000" />
-                  <circle cx="280" cy="280" r="232" fill={`url(#rv-tr-wf-${uid})`} />
-                  <circle cx="281.5" cy="278.5" r="216" fill="#000" />
-                </mask>
-                <linearGradient id={`rv-tr-rim-${uid}`} x1="12%" y1="78%" x2="86%" y2="22%">
-                  <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.98" />
-                  <stop offset="44%" stopColor="#FFFDFB" stopOpacity="0.92" />
-                  <stop offset="82%" stopColor="#F6D4B8" stopOpacity="0.32" />
-                  <stop offset="100%" stopColor="#C88B5D" stopOpacity="0.14" />
-                </linearGradient>
-              </defs>
-              <ellipse cx="256" cy="304" rx="236" ry="230" fill={`url(#rv-tr-cast-${uid})`} />
-              <g clipPath={`url(#rv-tr-clip-${uid})`}>
-                <circle cx="280" cy="280" r="232" fill={`url(#rv-tr-body-${uid})`} />
-                <ellipse cx="168" cy="186" rx="134" ry="158" transform="rotate(-24 168 186)" fill={`url(#rv-tr-sb-${uid})`} />
-                <g clipPath={`url(#rv-tr-mc-${uid})`}>
-                  <rect x="220" y="280" width="310" height="250" fill={`url(#rv-tr-molt-${uid})`} />
-                  <path d="M 248 504 C 314 516, 404 494, 466 436" stroke="#E89A63" strokeWidth="9" strokeLinecap="round" strokeOpacity="0.42" />
-                </g>
-                <path d="M 242 512 C 232 444, 266 376, 336 336 C 394 303, 456 294, 516 304" stroke="#FFEAD8" strokeWidth="2.4" strokeOpacity="0.72" strokeLinecap="round" />
-                <g mask={`url(#rv-tr-wm-${uid})`}><circle cx="280" cy="280" r="232" fill={`url(#rv-tr-tir-${uid})`} /></g>
-                <path d="M 84.5 210.0 A 215 215 0 0 0 248.0 490.8" stroke="#FFFFFF" strokeWidth="2.5" strokeLinecap="round" strokeOpacity="0.94" />
+const ValuesSpheres = memo(function ValuesSpheres({ uid }: { uid: string }) {
+  return (
+    <div className="rv-spheres-layer" aria-hidden="true">
+      {/* 1. Top-Right Crystal-Glass & Molten-Copper Sphere */}
+      <div className="rv-sphere-wrap rv-sphere-wrap--tr">
+        <div className="rv-sphere-inner rv-sphere-tr">
+          <svg viewBox="0 0 560 560" fill="none">
+            <defs>
+              <clipPath id={`rv-tr-clip-${uid}`}><circle cx="280" cy="280" r="232" /></clipPath>
+              <clipPath id={`rv-tr-mc-${uid}`}><path d="M 242 512 C 232 444, 266 376, 336 336 C 394 303, 456 294, 516 304 L 520 520 Z" /></clipPath>
+              <radialGradient id={`rv-tr-cast-${uid}`} cx="46%" cy="54%" r="52%">
+                <stop offset="0%" stopColor="#9E6A46" stopOpacity="0.18" />
+                <stop offset="62%" stopColor="#B88662" stopOpacity="0.08" />
+                <stop offset="100%" stopColor="#F6EAE0" stopOpacity="0" />
+              </radialGradient>
+              <radialGradient id={`rv-tr-body-${uid}`} cx="38%" cy="34%" r="68%" fx="30%" fy="26%">
+                <stop offset="0%" stopColor="#FFFDFB" stopOpacity="0.92" />
+                <stop offset="22%" stopColor="#FBF0E7" stopOpacity="0.82" />
+                <stop offset="48%" stopColor="#F0D8C5" stopOpacity="0.72" />
+                <stop offset="76%" stopColor="#DFB89B" stopOpacity="0.80" />
+                <stop offset="100%" stopColor="#BD855E" stopOpacity="0.88" />
+              </radialGradient>
+              <radialGradient id={`rv-tr-sb-${uid}`} cx="50%" cy="46%" r="52%">
+                <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.90" />
+                <stop offset="45%" stopColor="#FFFBF7" stopOpacity="0.48" />
+                <stop offset="100%" stopColor="#FDF0E5" stopOpacity="0" />
+              </radialGradient>
+              <linearGradient id={`rv-tr-molt-${uid}`} x1="22%" y1="14%" x2="72%" y2="96%">
+                <stop offset="0%" stopColor="#E4A97E" stopOpacity="0.84" />
+                <stop offset="26%" stopColor="#DF9E70" stopOpacity="0.92" />
+                <stop offset="56%" stopColor="#B96432" stopOpacity="1" />
+                <stop offset="88%" stopColor="#7E320D" stopOpacity="1" />
+                <stop offset="100%" stopColor="#5B1F05" stopOpacity="1" />
+              </linearGradient>
+              <linearGradient id={`rv-tr-tir-${uid}`} x1="8%" y1="18%" x2="72%" y2="94%">
+                <stop offset="0%" stopColor="#A86B42" stopOpacity="0.88" />
+                <stop offset="35%" stopColor="#C88B5D" stopOpacity="0.95" />
+                <stop offset="75%" stopColor="#D4986B" stopOpacity="0.86" />
+                <stop offset="100%" stopColor="#9A5328" stopOpacity="0.72" />
+              </linearGradient>
+              <linearGradient id={`rv-tr-wf-${uid}`} x1="12%" y1="84%" x2="76%" y2="20%">
+                <stop offset="0%" stopColor="#FFFFFF" stopOpacity="1" />
+                <stop offset="52%" stopColor="#FFFFFF" stopOpacity="0.9" />
+                <stop offset="100%" stopColor="#FFFFFF" stopOpacity="0.04" />
+              </linearGradient>
+              <mask id={`rv-tr-wm-${uid}`}>
+                <rect width="560" height="560" fill="#000" />
+                <circle cx="280" cy="280" r="232" fill={`url(#rv-tr-wf-${uid})`} />
+                <circle cx="281.5" cy="278.5" r="216" fill="#000" />
+              </mask>
+              <linearGradient id={`rv-tr-rim-${uid}`} x1="12%" y1="78%" x2="86%" y2="22%">
+                <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.98" />
+                <stop offset="44%" stopColor="#FFFDFB" stopOpacity="0.92" />
+                <stop offset="82%" stopColor="#F6D4B8" stopOpacity="0.32" />
+                <stop offset="100%" stopColor="#C88B5D" stopOpacity="0.14" />
+              </linearGradient>
+            </defs>
+            <ellipse cx="256" cy="304" rx="236" ry="230" fill={`url(#rv-tr-cast-${uid})`} />
+            <g clipPath={`url(#rv-tr-clip-${uid})`}>
+              <circle cx="280" cy="280" r="232" fill={`url(#rv-tr-body-${uid})`} />
+              <ellipse cx="168" cy="186" rx="134" ry="158" transform="rotate(-24 168 186)" fill={`url(#rv-tr-sb-${uid})`} />
+              <g clipPath={`url(#rv-tr-mc-${uid})`}>
+                <rect x="220" y="280" width="310" height="250" fill={`url(#rv-tr-molt-${uid})`} />
+                <path d="M 248 504 C 314 516, 404 494, 466 436" stroke="#E89A63" strokeWidth="9" strokeLinecap="round" strokeOpacity="0.42" />
               </g>
-              <circle cx="280" cy="280" r="230.6" stroke={`url(#rv-tr-rim-${uid})`} strokeWidth="3" />
-            </svg>
-          </div>
-        </div>
-
-        {/* 2. Bottom-Left Small Crystal Pearl Orb */}
-        <div className="rv-sphere-wrap rv-sphere-wrap--bl">
-          <div className="rv-sphere-inner rv-sphere-bl">
-            <svg viewBox="0 0 120 120" fill="none">
-              <defs>
-                <clipPath id={`rv-bl-clip-${uid}`}><circle cx="60" cy="56" r="44" /></clipPath>
-                <radialGradient id={`rv-bl-sh-${uid}`} cx="50%" cy="50%" r="50%">
-                  <stop offset="0%" stopColor="#965D38" stopOpacity="0.22" />
-                  <stop offset="100%" stopColor="#B07A54" stopOpacity="0" />
-                </radialGradient>
-                <radialGradient id={`rv-bl-body-${uid}`} cx="38%" cy="32%" r="66%">
-                  <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.48" />
-                  <stop offset="48%" stopColor="#F8EDE4" stopOpacity="0.16" />
-                  <stop offset="100%" stopColor="#C4743A" stopOpacity="0.36" />
-                </radialGradient>
-                <radialGradient id={`rv-bl-amb-${uid}`} cx="74%" cy="62%" r="52%">
-                  <stop offset="0%" stopColor="#CC6C2B" stopOpacity="0.72" />
-                  <stop offset="100%" stopColor="#DE9560" stopOpacity="0" />
-                </radialGradient>
-                <linearGradient id={`rv-bl-rim-${uid}`} x1="20" y1="16" x2="100" y2="96" gradientUnits="userSpaceOnUse">
-                  <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.94" />
-                  <stop offset="68%" stopColor="#BA632A" stopOpacity="0.74" />
-                  <stop offset="100%" stopColor="#FFFDF9" stopOpacity="0.90" />
-                </linearGradient>
-              </defs>
-              <ellipse cx="58" cy="102" rx="30" ry="7" fill={`url(#rv-bl-sh-${uid})`} />
-              <g clipPath={`url(#rv-bl-clip-${uid})`}>
-                <circle cx="60" cy="56" r="44" fill={`url(#rv-bl-body-${uid})`} />
-                <path d="M84 22 C102 38 104 72 84 90 C72 100 56 102 44 97 C66 94 84 78 88 56 C90 42 86 30 80 20 Z" fill={`url(#rv-bl-amb-${uid})`} />
-                <path d="M38 92 C50 100 70 100 82 91" stroke="#FFFDF8" strokeWidth="2.4" strokeLinecap="round" strokeOpacity="0.90" />
-                <ellipse cx="41" cy="33" rx="10" ry="4.8" transform="rotate(-34 41 33)" fill="#FFFFFF" fillOpacity="0.95" />
-              </g>
-              <circle cx="60" cy="56" r="43.2" stroke={`url(#rv-bl-rim-${uid})`} strokeWidth="1.25" />
-            </svg>
-          </div>
-        </div>
-
-        {/* 3. Mid-Left Crystal Bubble */}
-        <div className="rv-sphere-wrap rv-sphere-wrap--ml">
-          <div className="rv-sphere-inner rv-sphere-ml">
-            <svg viewBox="0 0 120 120" fill="none">
-              <defs>
-                <clipPath id={`rv-ml-clip-${uid}`}><circle cx="60" cy="56" r="44" /></clipPath>
-                <radialGradient id={`rv-ml-sh-${uid}`} cx="50%" cy="50%" r="50%">
-                  <stop offset="0%" stopColor="#8F5530" stopOpacity="0.28" />
-                  <stop offset="100%" stopColor="#A86E48" stopOpacity="0" />
-                </radialGradient>
-                <radialGradient id={`rv-ml-body-${uid}`} cx="38%" cy="34%" r="64%">
-                  <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.34" />
-                  <stop offset="45%" stopColor="#F8EDE4" stopOpacity="0.14" />
-                  <stop offset="100%" stopColor="#9A5325" stopOpacity="0.36" />
-                </radialGradient>
-                <radialGradient id={`rv-ml-cop-${uid}`} cx="78%" cy="56%" r="52%">
-                  <stop offset="0%" stopColor="#C86322" stopOpacity="0.88" />
-                  <stop offset="50%" stopColor="#D97E41" stopOpacity="0.54" />
-                  <stop offset="100%" stopColor="#ECC09C" stopOpacity="0" />
-                </radialGradient>
-                <linearGradient id={`rv-ml-rim-${uid}`} x1="16" y1="14" x2="102" y2="96" gradientUnits="userSpaceOnUse">
-                  <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.92" />
-                  <stop offset="68%" stopColor="#B9561C" stopOpacity="0.88" />
-                  <stop offset="100%" stopColor="#FFFDF9" stopOpacity="0.95" />
-                </linearGradient>
-              </defs>
-              <ellipse cx="55" cy="103" rx="34" ry="9" fill={`url(#rv-ml-sh-${uid})`} />
-              <g clipPath={`url(#rv-ml-clip-${uid})`}>
-                <circle cx="60" cy="56" r="44" fill={`url(#rv-ml-body-${uid})`} />
-                <path d="M88 22 C104 38 106 68 88 88 C77 98 63 101 52 99 C72 95 88 80 91 58 C93 43 90 31 84 22 Z" fill={`url(#rv-ml-cop-${uid})`} />
-                <path d="M40 93 C52 99 69 98 79 91" stroke="#FFFDF9" strokeWidth="2.5" strokeLinecap="round" strokeOpacity="0.94" />
-                <ellipse cx="38" cy="28" rx="9.5" ry="4.6" transform="rotate(-34 38 28)" fill="#FFFFFF" fillOpacity="0.95" />
-              </g>
-              <circle cx="60" cy="56" r="43.4" stroke={`url(#rv-ml-rim-${uid})`} strokeWidth="1.25" />
-            </svg>
-          </div>
-        </div>
-
-        {/* 4. Lower-Left Tiny Glass Droplet */}
-        <div className="rv-sphere-wrap rv-sphere-wrap--ll">
-          <div className="rv-sphere-inner rv-sphere-ll">
-            <svg viewBox="0 0 80 80" fill="none">
-              <defs>
-                <clipPath id={`rv-ll-clip-${uid}`}><circle cx="40" cy="37" r="28" /></clipPath>
-                <radialGradient id={`rv-ll-sh-${uid}`} cx="50%" cy="50%" r="50%">
-                  <stop offset="0%" stopColor="#965D38" stopOpacity="0.28" />
-                  <stop offset="100%" stopColor="#B07A54" stopOpacity="0" />
-                </radialGradient>
-                <radialGradient id={`rv-ll-body-${uid}`} cx="36%" cy="32%" r="68%">
-                  <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.44" />
-                  <stop offset="48%" stopColor="#F7ECE2" stopOpacity="0.16" />
-                  <stop offset="100%" stopColor="#A65E2E" stopOpacity="0.42" />
-                </radialGradient>
-                <radialGradient id={`rv-ll-amb-${uid}`} cx="76%" cy="62%" r="52%">
-                  <stop offset="0%" stopColor="#C96D2E" stopOpacity="0.82" />
-                  <stop offset="100%" stopColor="#DE9560" stopOpacity="0" />
-                </radialGradient>
-                <linearGradient id={`rv-ll-rim-${uid}`} x1="14" y1="12" x2="66" y2="62" gradientUnits="userSpaceOnUse">
-                  <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.95" />
-                  <stop offset="72%" stopColor="#BA632A" stopOpacity="0.86" />
-                  <stop offset="100%" stopColor="#FFFDF9" stopOpacity="0.92" />
-                </linearGradient>
-              </defs>
-              <ellipse cx="38" cy="67.5" rx="20" ry="5.5" fill={`url(#rv-ll-sh-${uid})`} />
-              <g clipPath={`url(#rv-ll-clip-${uid})`}>
-                <circle cx="40" cy="37" r="28" fill={`url(#rv-ll-body-${uid})`} />
-                <path d="M56 16 C69 27 70 48 56 59 C48 65 37 66 29 63 C44 61 56 51 58 37 C59 28 57 21 53 15 Z" fill={`url(#rv-ll-amb-${uid})`} />
-                <path d="M26 59 C34 64.5 47 64.5 54 58.5" stroke="#FFFDF8" strokeWidth="2.2" strokeLinecap="round" strokeOpacity="0.92" />
-                <ellipse cx="27" cy="22" rx="6.5" ry="3.2" transform="rotate(-36 27 22)" fill="#FFFFFF" fillOpacity="0.96" />
-              </g>
-              <circle cx="40" cy="37" r="27.4" stroke={`url(#rv-ll-rim-${uid})`} strokeWidth="1.2" />
-            </svg>
-          </div>
-        </div>
-
-        {/* 5. Mid-Right Crystal Bubble */}
-        <div className="rv-sphere-wrap rv-sphere-wrap--mr">
-          <div className="rv-sphere-inner rv-sphere-mr">
-            <svg viewBox="0 0 120 120" fill="none">
-              <defs>
-                <clipPath id={`rv-mr-clip-${uid}`}><circle cx="60" cy="56" r="45" /></clipPath>
-                <radialGradient id={`rv-mr-sh-${uid}`} cx="50%" cy="50%" r="50%">
-                  <stop offset="0%" stopColor="#8C532F" stopOpacity="0.28" />
-                  <stop offset="100%" stopColor="#A8704B" stopOpacity="0" />
-                </radialGradient>
-                <radialGradient id={`rv-mr-body-${uid}`} cx="38%" cy="34%" r="65%">
-                  <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.36" />
-                  <stop offset="45%" stopColor="#F7ECE3" stopOpacity="0.13" />
-                  <stop offset="100%" stopColor="#A15A2C" stopOpacity="0.34" />
-                </radialGradient>
-                <radialGradient id={`rv-mr-cop-${uid}`} cx="84%" cy="44%" r="46%">
-                  <stop offset="0%" stopColor="#BF561A" stopOpacity="0.90" />
-                  <stop offset="48%" stopColor="#DC8345" stopOpacity="0.56" />
-                  <stop offset="100%" stopColor="#F1C39E" stopOpacity="0" />
-                </radialGradient>
-                <linearGradient id={`rv-mr-rim-${uid}`} x1="15" y1="15" x2="104" y2="95" gradientUnits="userSpaceOnUse">
-                  <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.95" />
-                  <stop offset="56%" stopColor="#C15B1E" stopOpacity="0.90" />
-                  <stop offset="100%" stopColor="#FFFDF9" stopOpacity="0.96" />
-                </linearGradient>
-              </defs>
-              <ellipse cx="57" cy="104.5" rx="34" ry="8.8" fill={`url(#rv-mr-sh-${uid})`} />
-              <g clipPath={`url(#rv-mr-clip-${uid})`}>
-                <circle cx="60" cy="56" r="45" fill={`url(#rv-mr-body-${uid})`} />
-                <path d="M78 15 C98 25 108 49 102 72 C97 85 87 94 74 98 C88 89 96 73 95 53 C94 37 86 24 75 16 Z" fill={`url(#rv-mr-cop-${uid})`} />
-                <path d="M39 94 C52 100 70 99 81 91.5" stroke="#FFFFFF" strokeWidth="2.5" strokeLinecap="round" strokeOpacity="0.94" />
-                <ellipse cx="37" cy="27" rx="10" ry="4.5" transform="rotate(-35 37 27)" fill="#FFFFFF" fillOpacity="0.96" />
-              </g>
-              <circle cx="60" cy="56" r="44.4" stroke={`url(#rv-mr-rim-${uid})`} strokeWidth="1.25" />
-            </svg>
-          </div>
+              <path d="M 242 512 C 232 444, 266 376, 336 336 C 394 303, 456 294, 516 304" stroke="#FFEAD8" strokeWidth="2.4" strokeOpacity="0.72" strokeLinecap="round" />
+              <g mask={`url(#rv-tr-wm-${uid})`}><circle cx="280" cy="280" r="232" fill={`url(#rv-tr-tir-${uid})`} /></g>
+              <path d="M 84.5 210.0 A 215 215 0 0 0 248.0 490.8" stroke="#FFFFFF" strokeWidth="2.5" strokeLinecap="round" strokeOpacity="0.94" />
+            </g>
+            <circle cx="280" cy="280" r="230.6" stroke={`url(#rv-tr-rim-${uid})`} strokeWidth="3" />
+          </svg>
         </div>
       </div>
+
+      {/* 2. Bottom-Left Small Crystal Pearl Orb */}
+      <div className="rv-sphere-wrap rv-sphere-wrap--bl">
+        <div className="rv-sphere-inner rv-sphere-bl">
+          <svg viewBox="0 0 120 120" fill="none">
+            <defs>
+              <clipPath id={`rv-bl-clip-${uid}`}><circle cx="60" cy="56" r="44" /></clipPath>
+              <radialGradient id={`rv-bl-sh-${uid}`} cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stopColor="#965D38" stopOpacity="0.22" />
+                <stop offset="100%" stopColor="#B07A54" stopOpacity="0" />
+              </radialGradient>
+              <radialGradient id={`rv-bl-body-${uid}`} cx="38%" cy="32%" r="66%">
+                <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.48" />
+                <stop offset="48%" stopColor="#F8EDE4" stopOpacity="0.16" />
+                <stop offset="100%" stopColor="#C4743A" stopOpacity="0.36" />
+              </radialGradient>
+              <radialGradient id={`rv-bl-amb-${uid}`} cx="74%" cy="62%" r="52%">
+                <stop offset="0%" stopColor="#CC6C2B" stopOpacity="0.72" />
+                <stop offset="100%" stopColor="#DE9560" stopOpacity="0" />
+              </radialGradient>
+              <linearGradient id={`rv-bl-rim-${uid}`} x1="20" y1="16" x2="100" y2="96" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.94" />
+                <stop offset="68%" stopColor="#BA632A" stopOpacity="0.74" />
+                <stop offset="100%" stopColor="#FFFDF9" stopOpacity="0.90" />
+              </linearGradient>
+            </defs>
+            <ellipse cx="58" cy="102" rx="30" ry="7" fill={`url(#rv-bl-sh-${uid})`} />
+            <g clipPath={`url(#rv-bl-clip-${uid})`}>
+              <circle cx="60" cy="56" r="44" fill={`url(#rv-bl-body-${uid})`} />
+              <path d="M84 22 C102 38 104 72 84 90 C72 100 56 102 44 97 C66 94 84 78 88 56 C90 42 86 30 80 20 Z" fill={`url(#rv-bl-amb-${uid})`} />
+              <path d="M38 92 C50 100 70 100 82 91" stroke="#FFFDF8" strokeWidth="2.4" strokeLinecap="round" strokeOpacity="0.90" />
+              <ellipse cx="41" cy="33" rx="10" ry="4.8" transform="rotate(-34 41 33)" fill="#FFFFFF" fillOpacity="0.95" />
+            </g>
+            <circle cx="60" cy="56" r="43.2" stroke={`url(#rv-bl-rim-${uid})`} strokeWidth="1.25" />
+          </svg>
+        </div>
+      </div>
+
+      {/* 3. Mid-Left Crystal Bubble */}
+      <div className="rv-sphere-wrap rv-sphere-wrap--ml">
+        <div className="rv-sphere-inner rv-sphere-ml">
+          <svg viewBox="0 0 120 120" fill="none">
+            <defs>
+              <clipPath id={`rv-ml-clip-${uid}`}><circle cx="60" cy="56" r="44" /></clipPath>
+              <radialGradient id={`rv-ml-sh-${uid}`} cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stopColor="#8F5530" stopOpacity="0.28" />
+                <stop offset="100%" stopColor="#A86E48" stopOpacity="0" />
+              </radialGradient>
+              <radialGradient id={`rv-ml-body-${uid}`} cx="38%" cy="34%" r="64%">
+                <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.34" />
+                <stop offset="45%" stopColor="#F8EDE4" stopOpacity="0.14" />
+                <stop offset="100%" stopColor="#9A5325" stopOpacity="0.36" />
+              </radialGradient>
+              <radialGradient id={`rv-ml-cop-${uid}`} cx="78%" cy="56%" r="52%">
+                <stop offset="0%" stopColor="#C86322" stopOpacity="0.88" />
+                <stop offset="50%" stopColor="#D97E41" stopOpacity="0.54" />
+                <stop offset="100%" stopColor="#ECC09C" stopOpacity="0" />
+              </radialGradient>
+              <linearGradient id={`rv-ml-rim-${uid}`} x1="16" y1="14" x2="102" y2="96" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.92" />
+                <stop offset="68%" stopColor="#B9561C" stopOpacity="0.88" />
+                <stop offset="100%" stopColor="#FFFDF9" stopOpacity="0.95" />
+              </linearGradient>
+            </defs>
+            <ellipse cx="55" cy="103" rx="34" ry="9" fill={`url(#rv-ml-sh-${uid})`} />
+            <g clipPath={`url(#rv-ml-clip-${uid})`}>
+              <circle cx="60" cy="56" r="44" fill={`url(#rv-ml-body-${uid})`} />
+              <path d="M88 22 C104 38 106 68 88 88 C77 98 63 101 52 99 C72 95 88 80 91 58 C93 43 90 31 84 22 Z" fill={`url(#rv-ml-cop-${uid})`} />
+              <path d="M40 93 C52 99 69 98 79 91" stroke="#FFFDF9" strokeWidth="2.5" strokeLinecap="round" strokeOpacity="0.94" />
+              <ellipse cx="38" cy="28" rx="9.5" ry="4.6" transform="rotate(-34 38 28)" fill="#FFFFFF" fillOpacity="0.95" />
+            </g>
+            <circle cx="60" cy="56" r="43.4" stroke={`url(#rv-ml-rim-${uid})`} strokeWidth="1.25" />
+          </svg>
+        </div>
+      </div>
+
+      {/* 4. Lower-Left Tiny Glass Droplet */}
+      <div className="rv-sphere-wrap rv-sphere-wrap--ll">
+        <div className="rv-sphere-inner rv-sphere-ll">
+          <svg viewBox="0 0 80 80" fill="none">
+            <defs>
+              <clipPath id={`rv-ll-clip-${uid}`}><circle cx="40" cy="37" r="28" /></clipPath>
+              <radialGradient id={`rv-ll-sh-${uid}`} cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stopColor="#965D38" stopOpacity="0.28" />
+                <stop offset="100%" stopColor="#B07A54" stopOpacity="0" />
+              </radialGradient>
+              <radialGradient id={`rv-ll-body-${uid}`} cx="36%" cy="32%" r="68%">
+                <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.44" />
+                <stop offset="48%" stopColor="#F7ECE2" stopOpacity="0.16" />
+                <stop offset="100%" stopColor="#A65E2E" stopOpacity="0.42" />
+              </radialGradient>
+              <radialGradient id={`rv-ll-amb-${uid}`} cx="76%" cy="62%" r="52%">
+                <stop offset="0%" stopColor="#C96D2E" stopOpacity="0.82" />
+                <stop offset="100%" stopColor="#DE9560" stopOpacity="0" />
+              </radialGradient>
+              <linearGradient id={`rv-ll-rim-${uid}`} x1="14" y1="12" x2="66" y2="62" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.95" />
+                <stop offset="72%" stopColor="#BA632A" stopOpacity="0.86" />
+                <stop offset="100%" stopColor="#FFFDF9" stopOpacity="0.92" />
+              </linearGradient>
+            </defs>
+            <ellipse cx="38" cy="67.5" rx="20" ry="5.5" fill={`url(#rv-ll-sh-${uid})`} />
+            <g clipPath={`url(#rv-ll-clip-${uid})`}>
+              <circle cx="40" cy="37" r="28" fill={`url(#rv-ll-body-${uid})`} />
+              <path d="M56 16 C69 27 70 48 56 59 C48 65 37 66 29 63 C44 61 56 51 58 37 C59 28 57 21 53 15 Z" fill={`url(#rv-ll-amb-${uid})`} />
+              <path d="M26 59 C34 64.5 47 64.5 54 58.5" stroke="#FFFDF8" strokeWidth="2.2" strokeLinecap="round" strokeOpacity="0.92" />
+              <ellipse cx="27" cy="22" rx="6.5" ry="3.2" transform="rotate(-36 27 22)" fill="#FFFFFF" fillOpacity="0.96" />
+            </g>
+            <circle cx="40" cy="37" r="27.4" stroke={`url(#rv-ll-rim-${uid})`} strokeWidth="1.2" />
+          </svg>
+        </div>
+      </div>
+
+      {/* 5. Mid-Right Crystal Bubble */}
+      <div className="rv-sphere-wrap rv-sphere-wrap--mr">
+        <div className="rv-sphere-inner rv-sphere-mr">
+          <svg viewBox="0 0 120 120" fill="none">
+            <defs>
+              <clipPath id={`rv-mr-clip-${uid}`}><circle cx="60" cy="56" r="45" /></clipPath>
+              <radialGradient id={`rv-mr-sh-${uid}`} cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stopColor="#8C532F" stopOpacity="0.28" />
+                <stop offset="100%" stopColor="#A8704B" stopOpacity="0" />
+              </radialGradient>
+              <radialGradient id={`rv-mr-body-${uid}`} cx="38%" cy="34%" r="65%">
+                <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.36" />
+                <stop offset="45%" stopColor="#F7ECE3" stopOpacity="0.13" />
+                <stop offset="100%" stopColor="#A15A2C" stopOpacity="0.34" />
+              </radialGradient>
+              <radialGradient id={`rv-mr-cop-${uid}`} cx="84%" cy="44%" r="46%">
+                <stop offset="0%" stopColor="#BF561A" stopOpacity="0.90" />
+                <stop offset="48%" stopColor="#DC8345" stopOpacity="0.56" />
+                <stop offset="100%" stopColor="#F1C39E" stopOpacity="0" />
+              </radialGradient>
+              <linearGradient id={`rv-mr-rim-${uid}`} x1="15" y1="15" x2="104" y2="95" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.95" />
+                <stop offset="56%" stopColor="#C15B1E" stopOpacity="0.90" />
+                <stop offset="100%" stopColor="#FFFDF9" stopOpacity="0.96" />
+              </linearGradient>
+            </defs>
+            <ellipse cx="57" cy="104.5" rx="34" ry="8.8" fill={`url(#rv-mr-sh-${uid})`} />
+            <g clipPath={`url(#rv-mr-clip-${uid})`}>
+              <circle cx="60" cy="56" r="45" fill={`url(#rv-mr-body-${uid})`} />
+              <path d="M78 15 C98 25 108 49 102 72 C97 85 87 94 74 98 C88 89 96 73 95 53 C94 37 86 24 75 16 Z" fill={`url(#rv-mr-cop-${uid})`} />
+              <path d="M39 94 C52 100 70 99 81 91.5" stroke="#FFFFFF" strokeWidth="2.5" strokeLinecap="round" strokeOpacity="0.94" />
+              <ellipse cx="37" cy="27" rx="10" ry="4.5" transform="rotate(-35 37 27)" fill="#FFFFFF" fillOpacity="0.96" />
+            </g>
+            <circle cx="60" cy="56" r="44.4" stroke={`url(#rv-mr-rim-${uid})`} strokeWidth="1.25" />
+          </svg>
+        </div>
+      </div>
+    </div>
+  );
+});
+
+export default function Values() {
+  const { lang, t } = useLanguage();
+  const uid = useId().replace(/:/g, '');
+  const [activeIdx, setActiveIdx] = useState<number>(-1);
+  const cardRefs = useRef<(HTMLButtonElement | null)[]>([]);
+
+  const applySpotlight = (nextIdx: number, moveFocus = false) => {
+    setActiveIdx(nextIdx);
+    if (moveFocus && nextIdx >= 0) {
+      cardRefs.current[nextIdx]?.focus();
+    }
+  };
+
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLElement>) => {
+    if (e.key === 'Escape') {
+      applySpotlight(-1);
+      return;
+    }
+    if (e.key === 'ArrowDown' || e.key === 'ArrowRight') {
+      e.preventDefault();
+      applySpotlight((activeIdx + 1) % PILLARS.length, true);
+    } else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') {
+      e.preventDefault();
+      applySpotlight(activeIdx <= 0 ? PILLARS.length - 1 : activeIdx - 1, true);
+    }
+  };
+
+  const nextCueIdx = activeIdx >= PILLARS.length - 1 ? -1 : activeIdx + 1;
+  const cueAriaLabel =
+    nextCueIdx === -1
+      ? t('Show all values', 'Mostrar todos os valores')
+      : t(`Spotlight ${PILLARS[nextCueIdx].name}`, `Destacar ${PILLARS[nextCueIdx].namePt}`);
+  const liveStatus =
+    activeIdx === -1
+      ? t('Showing all three values', 'A mostrar os três valores')
+      : t(`Highlighting ${PILLARS[activeIdx].name}`, `Em destaque: ${PILLARS[activeIdx].namePt}`);
+
+  return (
+    <section
+      className="rv-section"
+      aria-labelledby="rv-hero-heading"
+      onKeyDown={handleKeyDown}
+    >
+      <ValuesAccents uid={uid} />
+      <ValuesSpheres uid={uid} />
 
       {/* Foreground Content */}
       <div className="rv-container">
@@ -634,23 +666,7 @@ export default function Values() {
           >
             <span className="rv-scroll-cue__halo" aria-hidden="true">
               <span className="rv-scroll-cue__nudge">
-                <svg
-                  className="rv-scroll-cue__chevron"
-                  width="14"
-                  height="9"
-                  viewBox="0 0 14 9"
-                  fill="none"
-                  focusable="false"
-                  aria-hidden="true"
-                >
-                  <path
-                    d="M1.5 1.75L7 7.25L12.5 1.75"
-                    stroke="currentColor"
-                    strokeWidth="1.5"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                </svg>
+                {SCROLL_CUE_CHEVRON}
               </span>
             </span>
           </button>

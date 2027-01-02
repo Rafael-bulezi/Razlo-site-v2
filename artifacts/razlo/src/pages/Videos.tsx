@@ -1,10 +1,8 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { AnimatePresence } from 'motion/react';
+import { lazy, memo, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowUpRight, ChevronLeft, ChevronRight, Film, Pause, Play, Volume2, VolumeX } from 'lucide-react';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
 import SectionCompartment from '../components/SectionCompartment';
-import ProjectDetail from '../components/Works/ProjectDetail';
 import VideoMarquee from '../components/Videos/VideoMarquee';
 import { useCurtain } from '../components/Curtain';
 import {
@@ -18,17 +16,34 @@ import {
 import { Project, VideoCategory } from '../types/project';
 import { blurCloudinaryUrl, optimizeCloudinaryUrl } from '../lib/utils';
 import { useDocumentMeta } from '../lib/useDocumentMeta';
-import { isScrollLocked, lockBodyScroll } from '../lib/scrollLock';
+import { isScrollLocked } from '../lib/scrollLock';
 import { useLanguage } from '../i18n/LanguageContext';
 import './Videos.css';
+
+const loadProjectDetail = () => import('../components/Works/ProjectDetail');
+const LazyProjectDetail = lazy(loadProjectDetail);
+
+function formatVideoTime(sec: number) {
+  if (!Number.isFinite(sec) || sec < 0) return '0:00';
+  const whole = Math.floor(sec);
+  const m = Math.floor(whole / 60);
+  const s = whole % 60;
+  return `${m}:${String(s).padStart(2, '0')}`;
+}
 
 interface ArchiveCardProps {
   project: Project;
   prefersReducedMotion: boolean;
   onSelect: (project: Project) => void;
+  onWarm: () => void;
 }
 
-function VideoArchiveCard({ project, prefersReducedMotion, onSelect }: ArchiveCardProps) {
+const VideoArchiveCard = memo(function VideoArchiveCard({
+  project,
+  prefersReducedMotion,
+  onSelect,
+  onWarm,
+}: ArchiveCardProps) {
   const { localizeProject, videoCatLabel, t } = useLanguage();
   const localized = localizeProject(project);
   const videoRef = useRef<HTMLVideoElement | null>(null);
@@ -41,19 +56,32 @@ function VideoArchiveCard({ project, prefersReducedMotion, onSelect }: ArchiveCa
     const vid = videoRef.current;
     if (!vid || !isDirect) return;
     if (hovered && !prefersReducedMotion && !isScrollLocked()) {
-      if (!vid.getAttribute('src') && project.videoUrl) {
+      if (vid.getAttribute('src') !== project.videoUrl && project.videoUrl) {
         vid.setAttribute('src', project.videoUrl);
         vid.load();
       }
-      vid.play().catch(() => {});
+      if (vid.paused) vid.play().catch(() => {});
     } else {
       if (!vid.paused) vid.pause();
-      if (vid.getAttribute('src')) {
+      if (vid.hasAttribute('src')) {
         vid.removeAttribute('src');
         vid.load();
       }
     }
   }, [hovered, isDirect, prefersReducedMotion, project.videoUrl]);
+
+  useEffect(() => {
+    const vid = videoRef.current;
+    return () => {
+      if (vid) {
+        if (!vid.paused) vid.pause();
+        if (vid.hasAttribute('src')) {
+          vid.removeAttribute('src');
+          vid.load();
+        }
+      }
+    };
+  }, []);
 
   const badgeText = isDirect
     ? project.videoSubcategory
@@ -68,9 +96,15 @@ function VideoArchiveCard({ project, prefersReducedMotion, onSelect }: ArchiveCa
       type="button"
       className={`vd-arch-card${isDirect ? ' is-direct' : ' is-external'}`}
       aria-label={t(`Open ${localized.title}`, `Abrir ${localized.title}`)}
-      onPointerEnter={() => setHovered(true)}
+      onPointerEnter={() => {
+        onWarm();
+        setHovered(true);
+      }}
       onPointerLeave={() => setHovered(false)}
-      onFocus={() => setHovered(true)}
+      onFocus={() => {
+        onWarm();
+        setHovered(true);
+      }}
       onBlur={() => setHovered(false)}
       onClick={() => onSelect(project)}
     >
@@ -128,7 +162,7 @@ function VideoArchiveCard({ project, prefersReducedMotion, onSelect }: ArchiveCa
       </div>
     </button>
   );
-}
+});
 
 export default function Videos() {
   const { lang, t, videoCatLabel, localizeProject } = useLanguage();
@@ -151,9 +185,8 @@ export default function Videos() {
   const [heroDir, setHeroDir] = useState<1 | -1>(1);
   const [heroPaused, setHeroPaused] = useState(false);
   const [heroMuted, setHeroMuted] = useState(true);
-  const [heroTime, setHeroTime] = useState(0);
-  const [heroDuration, setHeroDuration] = useState(0);
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
+  const [modalMounted, setModalMounted] = useState(false);
   const [modalScope, setModalScope] = useState<Project[]>(VIDEO_PROJECTS);
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(() =>
     typeof window !== 'undefined' &&
@@ -163,16 +196,50 @@ export default function Videos() {
 
   const stageRef = useRef<HTMLDivElement | null>(null);
   const centerVideoRef = useRef<HTMLVideoElement | null>(null);
+  const scrubInputRef = useRef<HTMLInputElement | null>(null);
+  const timeLabelRef = useRef<HTMLSpanElement | null>(null);
+  const heroDurationRef = useRef(0);
   const centerInViewRef = useRef(true);
-  const trioDragRef = useRef({ active: false, startX: 0, moved: false, suppressClick: false });
+  const heroPausedRef = useRef(false);
+  const heroMutedRef = useRef(true);
+  const modalOpenRef = useRef(false);
+  const bootDoneRef = useRef(false);
+  const syncCenterVideoRef = useRef<() => void>(() => {});
+  const trioDragRef = useRef({ active: false, startX: 0, moved: false, suppressClick: false, clickTimer: 0 });
+  heroPausedRef.current = heroPaused;
+  heroMutedRef.current = heroMuted;
+  modalOpenRef.current = Boolean(selectedProject);
+
+  const paintHeroProgress = useCallback((time: number, duration: number) => {
+    const safeDur = duration > 0 && Number.isFinite(duration) ? duration : 0;
+    const safeTime = Math.min(Math.max(0, time), safeDur > 0 ? safeDur : 1);
+    const scrub = scrubInputRef.current;
+    if (scrub) {
+      scrub.max = String(safeDur > 0 ? safeDur : 1);
+      scrub.value = String(safeTime);
+      scrub.style.setProperty('--vd-progress', `${safeDur > 0 ? (safeTime / safeDur) * 100 : 0}%`);
+    }
+    const label = timeLabelRef.current;
+    if (label) {
+      label.textContent = formatVideoTime(time);
+    }
+  }, []);
 
   useEffect(() => {
     if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return;
     const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
     const onChange = () => setPrefersReducedMotion(mq.matches);
-    onChange();
     mq.addEventListener?.('change', onChange);
     return () => mq.removeEventListener?.('change', onChange);
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      if (trioDragRef.current.clickTimer) {
+        window.clearTimeout(trioDragRef.current.clickTimer);
+        trioDragRef.current.clickTimer = 0;
+      }
+    };
   }, []);
 
   const byId = useMemo(() => new Map(VIDEO_PROJECTS.map((p) => [p.id, p])), []);
@@ -199,8 +266,8 @@ export default function Videos() {
     setHeroDir(delta > 0 ? 1 : -1);
     setHeroIdx((prev) => ((prev + delta) % trioLen + trioLen) % trioLen);
     setHeroPaused(false);
-    setHeroTime(0);
-    setHeroDuration(0);
+    heroDurationRef.current = 0;
+    paintHeroProgress(0, 0);
   };
 
   const selectHeroIdx = (idx: number) => {
@@ -209,16 +276,8 @@ export default function Videos() {
     setHeroDir(forward <= trioLen - forward ? 1 : -1);
     setHeroIdx(idx);
     setHeroPaused(false);
-    setHeroTime(0);
-    setHeroDuration(0);
-  };
-
-  const formatTime = (sec: number) => {
-    if (!Number.isFinite(sec) || sec < 0) return '0:00';
-    const whole = Math.floor(sec);
-    const m = Math.floor(whole / 60);
-    const s = whole % 60;
-    return `${m}:${String(s).padStart(2, '0')}`;
+    heroDurationRef.current = 0;
+    paintHeroProgress(0, 0);
   };
 
   const marqueeRow1 = useMemo(
@@ -259,31 +318,40 @@ export default function Videos() {
   }, [activeCategory, orderedVideos]);
 
   useEffect(() => {
-    if (!selectedProject) return;
-    return lockBodyScroll('project-detail');
-  }, [selectedProject]);
-
-  useEffect(() => {
     if (prefersReducedMotion) return;
+
+    const isBootActive = () => {
+      if (bootDoneRef.current) return false;
+      const active =
+        document.documentElement.classList.contains('rz-boot-active') ||
+        document.getElementById('rz-boot') !== null;
+      if (!active) bootDoneRef.current = true;
+      return active;
+    };
+
     const syncCenterVideo = () => {
       const vid = centerVideoRef.current;
       if (!vid) return;
-      vid.muted = heroMuted;
-      const bootActive =
-        document.documentElement.classList.contains('rz-boot-active') ||
-        document.getElementById('rz-boot') !== null;
+      vid.muted = heroMutedRef.current;
       const shouldPlay =
         centerInViewRef.current &&
-        !heroPaused &&
-        !selectedProject &&
-        !bootActive &&
+        !heroPausedRef.current &&
+        !modalOpenRef.current &&
+        !isBootActive() &&
         !isScrollLocked() &&
         document.visibilityState !== 'hidden';
       if (shouldPlay) {
-        vid.play().catch(() => {});
+        if (vid.paused) vid.play().catch(() => {});
       } else if (!vid.paused) {
         vid.pause();
       }
+    };
+
+    syncCenterVideoRef.current = syncCenterVideo;
+
+    const onBootDone = () => {
+      bootDoneRef.current = true;
+      syncCenterVideo();
     };
 
     const el = stageRef.current;
@@ -300,17 +368,22 @@ export default function Videos() {
     }
 
     window.addEventListener('razlo:modal-lock', syncCenterVideo);
-    window.addEventListener('razlo:boot-done', syncCenterVideo);
+    window.addEventListener('razlo:boot-done', onBootDone);
     document.addEventListener('visibilitychange', syncCenterVideo);
     syncCenterVideo();
 
     return () => {
+      syncCenterVideoRef.current = () => {};
       observer?.disconnect();
       window.removeEventListener('razlo:modal-lock', syncCenterVideo);
-      window.removeEventListener('razlo:boot-done', syncCenterVideo);
+      window.removeEventListener('razlo:boot-done', onBootDone);
       document.removeEventListener('visibilitychange', syncCenterVideo);
     };
-  }, [prefersReducedMotion, selectedProject, heroPaused, heroMuted, heroCenter.id]);
+  }, [prefersReducedMotion]);
+
+  useEffect(() => {
+    syncCenterVideoRef.current();
+  }, [selectedProject, heroPaused, heroMuted, heroCenter.id]);
 
   const toggleHeroPlay = () => {
     const vid = centerVideoRef.current;
@@ -338,17 +411,36 @@ export default function Videos() {
   };
 
   const handleHeroSeek = (value: number) => {
-    setHeroTime(value);
+    paintHeroProgress(value, heroDurationRef.current);
     const vid = centerVideoRef.current;
     if (vid && Number.isFinite(value)) {
       vid.currentTime = value;
     }
   };
 
-  const openFromList = (project: Project, scope: Project[]) => {
+  const warmProjectModal = useCallback(() => {
+    void loadProjectDetail();
+  }, []);
+
+  const openFromList = useCallback((project: Project, scope: Project[]) => {
+    setModalMounted(true);
     setModalScope(scope);
     setSelectedProject(project);
-  };
+  }, []);
+
+  const handleMarqueeSelect = useCallback(
+    (project: Project) => {
+      openFromList(project, VIDEO_PROJECTS);
+    },
+    [openFromList]
+  );
+
+  const handleArchiveSelect = useCallback(
+    (project: Project) => {
+      openFromList(project, filteredVideos);
+    },
+    [openFromList, filteredVideos]
+  );
 
   const selectedIndex = selectedProject
     ? modalScope.findIndex((p) => p.id === selectedProject.id)
@@ -434,7 +526,10 @@ export default function Videos() {
                   }}
                   onPointerDown={(e) => {
                     if ((e.target as HTMLElement).closest('.vd-player-bar')) return;
-                    trioDragRef.current = { active: true, startX: e.clientX, moved: false, suppressClick: false };
+                    trioDragRef.current.active = true;
+                    trioDragRef.current.startX = e.clientX;
+                    trioDragRef.current.moved = false;
+                    trioDragRef.current.suppressClick = false;
                   }}
                   onPointerMove={(e) => {
                     if (!trioDragRef.current.active) return;
@@ -449,8 +544,12 @@ export default function Videos() {
                     trioDragRef.current.active = false;
                     if (moved && Math.abs(dx) >= 42) {
                       trioDragRef.current.suppressClick = true;
-                      window.setTimeout(() => {
+                      if (trioDragRef.current.clickTimer) {
+                        window.clearTimeout(trioDragRef.current.clickTimer);
+                      }
+                      trioDragRef.current.clickTimer = window.setTimeout(() => {
                         trioDragRef.current.suppressClick = false;
+                        trioDragRef.current.clickTimer = 0;
                       }, 80);
                       stepHero(dx < 0 ? 1 : -1);
                     }
@@ -495,8 +594,17 @@ export default function Videos() {
                           loop
                           playsInline
                           preload="none"
-                          onLoadedMetadata={(e) => setHeroDuration(e.currentTarget.duration || 0)}
-                          onTimeUpdate={(e) => setHeroTime(e.currentTarget.currentTime || 0)}
+                          onLoadedMetadata={(e) => {
+                            const dur = e.currentTarget.duration || 0;
+                            heroDurationRef.current = dur;
+                            paintHeroProgress(e.currentTarget.currentTime || 0, dur);
+                          }}
+                          onTimeUpdate={(e) => {
+                            paintHeroProgress(
+                              e.currentTarget.currentTime || 0,
+                              heroDurationRef.current || e.currentTarget.duration || 0
+                            );
+                          }}
                           onPlay={() => setHeroPaused(false)}
                           onPause={() => {
                             if (centerInViewRef.current && !selectedProject && !isScrollLocked() && document.visibilityState !== 'hidden') {
@@ -512,6 +620,8 @@ export default function Videos() {
                         type="button"
                         className="vd-screen-hit"
                         aria-label={t(`Open ${heroCenterLoc.title} fullscreen`, `Abrir ${heroCenterLoc.title} em ecrã inteiro`)}
+                        onPointerEnter={warmProjectModal}
+                        onFocus={warmProjectModal}
                         onClick={() => {
                           if (trioDragRef.current.suppressClick) return;
                           openFromList(heroCenter, heroBestThree);
@@ -534,21 +644,20 @@ export default function Videos() {
                           </button>
 
                           <input
+                            ref={scrubInputRef}
                             type="range"
                             min={0}
-                            max={heroDuration > 0 ? heroDuration : 1}
+                            max={1}
                             step={0.1}
-                            value={Math.min(heroTime, heroDuration > 0 ? heroDuration : 1)}
+                            defaultValue={0}
                             aria-label={t('Seek video timeline', 'Avançar ou recuar no vídeo')}
                             className="vd-pb-scrub"
-                            style={{
-                              ['--vd-progress' as string]: `${heroDuration > 0 ? (heroTime / heroDuration) * 100 : 0}%`,
-                            }}
+                            style={{ ['--vd-progress' as string]: '0%' }}
                             onChange={(e) => handleHeroSeek(parseFloat(e.target.value))}
                           />
 
-                          <span className="vd-pb-time" aria-hidden="true">
-                            {formatTime(heroTime)}
+                          <span ref={timeLabelRef} className="vd-pb-time" aria-hidden="true">
+                            0:00
                           </span>
 
                           <button
@@ -619,13 +728,13 @@ export default function Videos() {
             </div>
           </div>
 
-          {/* Dual-Row Infinite Marquee (strictly capped to 4 concurrent video decoders) */}
+          {/* Dual-Row Infinite Marquee (strictly capped to 3 desktop / 2 mobile video decoders) */}
           <VideoMarquee
             row1={marqueeRow1}
             row2={marqueeRow2}
             modalOpen={Boolean(selectedProject)}
             prefersReducedMotion={prefersReducedMotion}
-            onSelect={(project) => openFromList(project, VIDEO_PROJECTS)}
+            onSelect={handleMarqueeSelect}
           />
 
           {/* Curated Full Archive of All Videos */}
@@ -670,7 +779,8 @@ export default function Videos() {
                   key={`${activeCategory}-${project.id}`}
                   project={project}
                   prefersReducedMotion={prefersReducedMotion}
-                  onSelect={(p) => openFromList(p, filteredVideos)}
+                  onSelect={handleArchiveSelect}
+                  onWarm={warmProjectModal}
                 />
               ))}
             </div>
@@ -716,9 +826,9 @@ export default function Videos() {
         <Footer />
       </SectionCompartment>
 
-      <AnimatePresence>
-        {selectedProject && (
-          <ProjectDetail
+      {modalMounted && (
+        <Suspense fallback={null}>
+          <LazyProjectDetail
             project={selectedProject}
             onClose={() => setSelectedProject(null)}
             onPrev={() =>
@@ -731,8 +841,8 @@ export default function Videos() {
             hasPrev={selectedIndex > 0}
             hasNext={selectedIndex < modalScope.length - 1}
           />
-        )}
-      </AnimatePresence>
+        </Suspense>
+      )}
     </div>
   );
 }

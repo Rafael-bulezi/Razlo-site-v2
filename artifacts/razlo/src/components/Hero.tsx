@@ -1,17 +1,62 @@
-import { useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { useLocation } from 'react-router-dom';
-import { AnimatePresence } from 'motion/react';
 import { ArrowUpRight, Play } from 'lucide-react';
-import { PROJECTS } from '../data/projects';
 import { Project } from '../types/project';
 import { useCurtain } from './Curtain';
 import { useLanguage } from '../i18n/LanguageContext';
 import { preloadRoute } from '../lib/routePrefetch';
 import { isScrollLocked } from '../lib/scrollLock';
-import ProjectDetail from './Works/ProjectDetail';
 import './Hero.css';
 
+const loadProjectDetail = () => import('./Works/ProjectDetail');
+const loadProjectsData = () => import('../data/projects');
+const LazyProjectDetail = lazy(loadProjectDetail);
+
 const FEATURED_MODAL_IDS = ['27', '29', '23', '18', '24', '05', '19', '17'];
+
+const HERO_CURVES_SVG = (
+  <svg
+    className="hero-curves"
+    viewBox="0 0 1440 900"
+    fill="none"
+    preserveAspectRatio="xMidYMid slice"
+    aria-hidden="true"
+  >
+    <path
+      d="M520 -40 C690 120, 990 185, 1320 40"
+      stroke="#E8CEB8"
+      strokeWidth="1.2"
+      opacity="0.65"
+    />
+    <path
+      d="M290 0 C430 220, 390 420, 270 610"
+      stroke="#ECD7C5"
+      strokeWidth="1.1"
+      opacity="0.5"
+    />
+    <ellipse
+      cx="955"
+      cy="705"
+      rx="345"
+      ry="128"
+      transform="rotate(-17 955 705)"
+      stroke="#DF7D4C"
+      strokeWidth="1.35"
+      opacity="0.72"
+    />
+    <path
+      d="M520 890 C680 790, 940 740, 1420 510"
+      stroke="#E5B997"
+      strokeWidth="1"
+      opacity="0.55"
+    />
+  </svg>
+);
+
+interface ModalState {
+  projects: Project[];
+  index: number;
+}
 
 export default function Hero() {
   const { navigate } = useCurtain();
@@ -19,11 +64,19 @@ export default function Hero() {
   const location = useLocation();
   const isPtRoute = location.pathname === '/pt' || location.pathname.startsWith('/pt/');
   const videosPath = isPtRoute ? '/pt/videos' : '/videos';
-  const [selectedProject, setSelectedProject] = useState<Project | null>(null);
+  const [modalState, setModalState] = useState<ModalState | null>(null);
+  const [modalMounted, setModalMounted] = useState(false);
   const heroSecRef = useRef<HTMLElement | null>(null);
   const leftVideoRef = useRef<HTMLVideoElement | null>(null);
   const rightVideoRef = useRef<HTMLVideoElement | null>(null);
   const inViewRef = useRef(true);
+  const modalOpenRef = useRef(false);
+  const bootDoneRef = useRef(false);
+  const mountedRef = useRef(true);
+  const projectsCacheRef = useRef<Project[] | null>(null);
+  const syncPlaybackRef = useRef<() => void>(() => {});
+  modalOpenRef.current = Boolean(modalState);
+
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(() =>
     typeof window !== 'undefined' &&
     typeof window.matchMedia === 'function' &&
@@ -31,34 +84,56 @@ export default function Hero() {
   );
 
   useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+    };
+  }, []);
+
+  useEffect(() => {
     if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return;
     const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
     const onChange = () => setPrefersReducedMotion(mq.matches);
-    onChange();
     mq.addEventListener?.('change', onChange);
     return () => mq.removeEventListener?.('change', onChange);
   }, []);
 
   useEffect(() => {
     if (prefersReducedMotion) return;
-    const syncPlayback = () => {
-      const bootActive =
+
+    const isBootActive = () => {
+      if (bootDoneRef.current) return false;
+      const active =
         document.documentElement.classList.contains('rz-boot-active') ||
         document.getElementById('rz-boot') !== null;
+      if (!active) bootDoneRef.current = true;
+      return active;
+    };
+
+    const syncPlayback = () => {
       const shouldPlay =
         inViewRef.current &&
         !isScrollLocked() &&
-        !selectedProject &&
-        !bootActive &&
+        !modalOpenRef.current &&
+        !isBootActive() &&
         document.visibilityState !== 'hidden';
-      [leftVideoRef.current, rightVideoRef.current].forEach((vid) => {
-        if (!vid) return;
+      const vids = [leftVideoRef.current, rightVideoRef.current];
+      for (let i = 0; i < vids.length; i++) {
+        const vid = vids[i];
+        if (!vid) continue;
         if (shouldPlay) {
-          vid.play().catch(() => {});
+          if (vid.paused) vid.play().catch(() => {});
         } else if (!vid.paused) {
           vid.pause();
         }
-      });
+      }
+    };
+
+    syncPlaybackRef.current = syncPlayback;
+
+    const onBootDone = () => {
+      bootDoneRef.current = true;
+      syncPlayback();
     };
 
     const el = heroSecRef.current;
@@ -75,70 +150,73 @@ export default function Hero() {
     }
 
     window.addEventListener('razlo:modal-lock', syncPlayback);
-    window.addEventListener('razlo:boot-done', syncPlayback);
+    window.addEventListener('razlo:boot-done', onBootDone);
     document.addEventListener('visibilitychange', syncPlayback);
     syncPlayback();
 
     return () => {
+      syncPlaybackRef.current = () => {};
       observer?.disconnect();
       window.removeEventListener('razlo:modal-lock', syncPlayback);
-      window.removeEventListener('razlo:boot-done', syncPlayback);
+      window.removeEventListener('razlo:boot-done', onBootDone);
       document.removeEventListener('visibilitychange', syncPlayback);
     };
-  }, [prefersReducedMotion, selectedProject]);
+  }, [prefersReducedMotion]);
 
-  const modalProjects = FEATURED_MODAL_IDS
-    .map((id) => PROJECTS.find((p) => p.id === id))
-    .filter(Boolean) as Project[];
-  const selectedIndex = selectedProject
-    ? modalProjects.findIndex((p) => p.id === selectedProject.id)
-    : -1;
+  useEffect(() => {
+    syncPlaybackRef.current();
+  }, [modalState]);
 
-  const openProjectById = (id: string) => {
-    const proj = PROJECTS.find((p) => p.id === id);
-    if (proj) setSelectedProject(proj);
-  };
+  const warmProjectModal = useCallback(() => {
+    void loadProjectDetail();
+    if (!projectsCacheRef.current) {
+      void loadProjectsData().then(({ PROJECTS }) => {
+        projectsCacheRef.current = FEATURED_MODAL_IDS
+          .map((id) => PROJECTS.find((p) => p.id === id))
+          .filter(Boolean) as Project[];
+      });
+    }
+  }, []);
+
+  const openProjectById = useCallback(async (id: string) => {
+    setModalMounted(true);
+    let list = projectsCacheRef.current;
+    if (!list) {
+      void loadProjectDetail();
+      const { PROJECTS } = await loadProjectsData();
+      list = FEATURED_MODAL_IDS
+        .map((fid) => PROJECTS.find((p) => p.id === fid))
+        .filter(Boolean) as Project[];
+      projectsCacheRef.current = list;
+    }
+    if (!mountedRef.current) return;
+    const idx = list.findIndex((p) => p.id === id);
+    if (idx >= 0) {
+      setModalState({ projects: list, index: idx });
+    }
+  }, []);
+
+  const handleCloseModal = useCallback(() => setModalState(null), []);
+  const handleNextModal = useCallback(() => {
+    setModalState((prev) =>
+      prev && prev.projects.length > 1
+        ? { ...prev, index: (prev.index + 1) % prev.projects.length }
+        : prev
+    );
+  }, []);
+  const handlePrevModal = useCallback(() => {
+    setModalState((prev) =>
+      prev && prev.projects.length > 1
+        ? { ...prev, index: (prev.index - 1 + prev.projects.length) % prev.projects.length }
+        : prev
+    );
+  }, []);
 
   return (
     <>
       <section ref={heroSecRef} className="hero-bento-sec">
         {/* Subtle Decorative Curves & Terracotta Orbit Behind Hero Triptych */}
-        <svg
-          className="hero-curves"
-          viewBox="0 0 1440 900"
-          fill="none"
-          preserveAspectRatio="xMidYMid slice"
-          aria-hidden="true"
-        >
-          <path
-            d="M520 -40 C690 120, 990 185, 1320 40"
-            stroke="#E8CEB8"
-            strokeWidth="1.2"
-            opacity="0.65"
-          />
-          <path
-            d="M290 0 C430 220, 390 420, 270 610"
-            stroke="#ECD7C5"
-            strokeWidth="1.1"
-            opacity="0.5"
-          />
-          <ellipse
-            cx="955"
-            cy="705"
-            rx="345"
-            ry="128"
-            transform="rotate(-17 955 705)"
-            stroke="#DF7D4C"
-            strokeWidth="1.35"
-            opacity="0.72"
-          />
-          <path
-            d="M520 890 C680 790, 940 740, 1420 510"
-            stroke="#E5B997"
-            strokeWidth="1"
-            opacity="0.55"
-          />
-        </svg>
+        {HERO_CURVES_SVG}
 
         <div className="hero-bento-inner">
           {/* Left Editorial Copy Column — Split into Top/Bottom for Mobile Sandwich Layout */}
@@ -216,7 +294,9 @@ export default function Hero() {
                 <button
                   type="button"
                   className="ht-card ht-card--left ht-card--video"
-                  onClick={() => openProjectById('27')}
+                  onPointerEnter={warmProjectModal}
+                  onFocus={warmProjectModal}
+                  onClick={() => void openProjectById('27')}
                   aria-label="Rule of Thumb — Joseph Green: Emerald Edit"
                 >
                   <div className="ht-card-inner">
@@ -280,7 +360,9 @@ export default function Hero() {
                 <button
                   type="button"
                   className="ht-card ht-card--right ht-card--shortform ht-card--video"
-                  onClick={() => openProjectById('29')}
+                  onPointerEnter={warmProjectModal}
+                  onFocus={warmProjectModal}
+                  onClick={() => void openProjectById('29')}
                   aria-label="Leila Hormozi: 10 to 30 Systems — short-form edit"
                 >
                   <div className="ht-card-inner">
@@ -317,26 +399,18 @@ export default function Hero() {
         </div>
       </section>
 
-      <AnimatePresence>
-        {selectedProject && (
-          <ProjectDetail
-            project={selectedProject}
-            onClose={() => setSelectedProject(null)}
-            hasPrev={modalProjects.length > 1}
-            hasNext={modalProjects.length > 1}
-            onNext={() => {
-              const base = selectedIndex >= 0 ? selectedIndex : 0;
-              setSelectedProject(modalProjects[(base + 1) % modalProjects.length]);
-            }}
-            onPrev={() => {
-              const base = selectedIndex >= 0 ? selectedIndex : 0;
-              setSelectedProject(
-                modalProjects[(base - 1 + modalProjects.length) % modalProjects.length]
-              );
-            }}
+      {modalMounted && (
+        <Suspense fallback={null}>
+          <LazyProjectDetail
+            project={modalState ? modalState.projects[modalState.index] : null}
+            onClose={handleCloseModal}
+            hasPrev={Boolean(modalState && modalState.projects.length > 1)}
+            hasNext={Boolean(modalState && modalState.projects.length > 1)}
+            onNext={handleNextModal}
+            onPrev={handlePrevModal}
           />
-        )}
-      </AnimatePresence>
+        </Suspense>
+      )}
     </>
   );
 }

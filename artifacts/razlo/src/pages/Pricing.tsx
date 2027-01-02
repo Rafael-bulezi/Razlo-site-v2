@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
-import { AnimatePresence, motion } from 'motion/react';
+import { memo, useCallback, useEffect, useId, useRef, useState } from 'react';
+import { AnimatePresence, LazyMotion, domAnimation, m } from 'motion/react';
 import { ArrowUpRight, Check, ChevronLeft, ChevronRight } from 'lucide-react';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
@@ -10,6 +10,90 @@ import { useDocumentMeta } from '../lib/useDocumentMeta';
 import { useLanguage } from '../i18n/LanguageContext';
 import { cn } from '../lib/utils';
 import './Pricing.css';
+
+const PricingDecor = memo(function PricingDecor({ uid }: { uid: string }) {
+  const orbGradId = `pr-orb-${uid}`;
+  const orbRimId = `pr-rim-${uid}`;
+  return (
+    <>
+      <svg className="pr-svg-defs" aria-hidden="true">
+        <defs>
+          <radialGradient id={orbGradId} cx="32%" cy="28%" r="74%">
+            <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.96" />
+            <stop offset="46%" stopColor="#FCEAE0" stopOpacity="0.72" />
+            <stop offset="82%" stopColor="#EDC3A6" stopOpacity="0.58" />
+            <stop offset="100%" stopColor="#D69468" stopOpacity="0.62" />
+          </radialGradient>
+          <linearGradient id={orbRimId} x1="12" y1="10" x2="88" y2="88" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.95" />
+            <stop offset="100%" stopColor="#D48452" stopOpacity="0.45" />
+          </linearGradient>
+        </defs>
+      </svg>
+
+      {/* Architectural Decorative Copper Lines across the Pricing canvas */}
+      <svg className="pr-waves" viewBox="0 0 1600 1200" preserveAspectRatio="none" aria-hidden="true">
+        <path
+          d="M -60 210 C 260 110, 560 40, 880 120 C 1180 195, 1410 130, 1660 45"
+          fill="none"
+          stroke="rgba(196, 90, 26, 0.24)"
+          strokeWidth="1.25"
+        />
+        <path
+          d="M -80 340 C 180 280, 420 390, 740 310 C 1060 230, 1340 285, 1660 210"
+          fill="none"
+          stroke="rgba(214, 126, 68, 0.18)"
+          strokeWidth="1.1"
+        />
+        <path
+          d="M -60 660 C 280 560, 620 710, 980 615 C 1270 538, 1470 580, 1660 650"
+          fill="none"
+          stroke="rgba(196, 90, 26, 0.2)"
+          strokeWidth="1.2"
+        />
+        <path
+          d="M -60 980 C 310 890, 690 1050, 1080 945 C 1320 880, 1500 915, 1660 985"
+          fill="none"
+          stroke="rgba(214, 126, 68, 0.22)"
+          strokeWidth="1.25"
+        />
+        <path
+          d="M 1180 -20 C 1340 180, 1490 420, 1420 820 C 1380 1010, 1290 1120, 1210 1220"
+          fill="none"
+          stroke="rgba(196, 90, 26, 0.16)"
+          strokeWidth="1.1"
+        />
+        <path
+          d="M 190 -20 C 80 240, 60 560, 155 920 C 190 1050, 240 1140, 290 1220"
+          fill="none"
+          stroke="rgba(214, 126, 68, 0.15)"
+          strokeWidth="1.1"
+        />
+      </svg>
+    </>
+  );
+});
+
+const PricingOrbs = memo(function PricingOrbs({ uid }: { uid: string }) {
+  const orbGradId = `pr-orb-${uid}`;
+  const orbRimId = `pr-rim-${uid}`;
+  return (
+    <>
+      <div className="pr-orb pr-orb--hero" aria-hidden="true">
+        <svg viewBox="0 0 100 100">
+          <circle cx="50" cy="50" r="46" fill={`url(#${orbGradId})`} stroke={`url(#${orbRimId})`} strokeWidth="1.5" />
+          <ellipse cx="33" cy="27" rx="13" ry="7.5" transform="rotate(-32 33 27)" fill="#FFFFFF" opacity="0.92" />
+        </svg>
+      </div>
+      <div className="pr-orb pr-orb--left" aria-hidden="true">
+        <svg viewBox="0 0 100 100">
+          <circle cx="50" cy="50" r="46" fill={`url(#${orbGradId})`} stroke={`url(#${orbRimId})`} strokeWidth="1.5" />
+          <ellipse cx="33" cy="27" rx="13" ry="7.5" transform="rotate(-32 33 27)" fill="#FFFFFF" opacity="0.92" />
+        </svg>
+      </div>
+    </>
+  );
+});
 
 type Currency = 'USD' | 'AOA';
 type PricingCategory = 'Web' | 'AI Media' | 'Video' | 'Graphic Design' | 'Partnership';
@@ -225,6 +309,8 @@ export default function Pricing() {
   );
 
   const uid = useId().replace(/:/g, '');
+  const orbGradId = `pr-orb-${uid}`;
+  const orbRimId = `pr-rim-${uid}`;
   const [currency, setCurrency] = useState<Currency>('USD');
   const [category, setCategory] = useState<PricingCategory>('Web');
   const [isMobileViewport, setIsMobileViewport] = useState(() =>
@@ -234,9 +320,22 @@ export default function Pricing() {
 
   const trackRef = useRef<HTMLDivElement | null>(null);
   const slideRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const slideCentersRef = useRef<number[]>([]);
   const scrollRafRef = useRef<number>(0);
 
   const { navigate } = useCurtain();
+
+  const measureSlideCenters = useCallback(() => {
+    const track = trackRef.current;
+    if (!track) {
+      slideCentersRef.current = [];
+      return;
+    }
+    const trackLeft = track.offsetLeft;
+    slideCentersRef.current = slideRefs.current.map((slide) =>
+      slide ? slide.offsetLeft - trackLeft + slide.offsetWidth * 0.5 : NaN
+    );
+  }, []);
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
@@ -252,7 +351,19 @@ export default function Pricing() {
     if (trackRef.current) {
       trackRef.current.scrollTo({ left: 0, behavior: 'auto' });
     }
-  }, [category]);
+    if (isMobileViewport) {
+      const raf = window.requestAnimationFrame(measureSlideCenters);
+      return () => window.cancelAnimationFrame(raf);
+    }
+    return undefined;
+  }, [category, isMobileViewport, measureSlideCenters]);
+
+  useEffect(() => {
+    if (!isMobileViewport) return;
+    const onResize = () => measureSlideCenters();
+    window.addEventListener('resize', onResize, { passive: true });
+    return () => window.removeEventListener('resize', onResize);
+  }, [isMobileViewport, measureSlideCenters]);
 
   useEffect(() => {
     return () => {
@@ -279,104 +390,40 @@ export default function Pricing() {
   );
 
   const handleTrackScroll = useCallback(() => {
-    if (scrollRafRef.current) window.cancelAnimationFrame(scrollRafRef.current);
+    if (scrollRafRef.current) return;
     scrollRafRef.current = window.requestAnimationFrame(() => {
+      scrollRafRef.current = 0;
       const track = trackRef.current;
       if (!track) return;
-      const trackRect = track.getBoundingClientRect();
-      const targetX = trackRect.left + trackRect.width * 0.36;
+      if (slideCentersRef.current.length !== slideRefs.current.length) {
+        measureSlideCenters();
+      }
+      const targetX = track.scrollLeft + track.clientWidth * 0.36;
+      const centers = slideCentersRef.current;
       let bestIdx = 0;
       let bestDist = Infinity;
-      slideRefs.current.forEach((slide, idx) => {
-        if (!slide) return;
-        const r = slide.getBoundingClientRect();
-        const center = r.left + r.width * 0.5;
+      for (let idx = 0; idx < centers.length; idx++) {
+        const center = centers[idx];
+        if (!Number.isFinite(center)) continue;
         const d = Math.abs(center - targetX);
         if (d < bestDist) {
           bestDist = d;
           bestIdx = idx;
         }
-      });
-      setMobileSlideIdx(bestIdx);
+      }
+      setMobileSlideIdx((prev) => (prev === bestIdx ? prev : bestIdx));
     });
-  }, []);
-
-  const orbGradId = `pr-orb-${uid}`;
-  const orbRimId = `pr-rim-${uid}`;
+  }, [measureSlideCenters]);
 
   return (
     <div className="pr">
       <Navbar />
 
-      <svg className="pr-svg-defs" aria-hidden="true">
-        <defs>
-          <radialGradient id={orbGradId} cx="32%" cy="28%" r="74%">
-            <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.96" />
-            <stop offset="46%" stopColor="#FCEAE0" stopOpacity="0.72" />
-            <stop offset="82%" stopColor="#EDC3A6" stopOpacity="0.58" />
-            <stop offset="100%" stopColor="#D69468" stopOpacity="0.62" />
-          </radialGradient>
-          <linearGradient id={orbRimId} x1="12" y1="10" x2="88" y2="88" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.95" />
-            <stop offset="100%" stopColor="#D48452" stopOpacity="0.45" />
-          </linearGradient>
-        </defs>
-      </svg>
-
-      {/* Architectural Decorative Copper Lines across the Pricing canvas */}
-      <svg className="pr-waves" viewBox="0 0 1600 1200" preserveAspectRatio="none" aria-hidden="true">
-        <path
-          d="M -60 210 C 260 110, 560 40, 880 120 C 1180 195, 1410 130, 1660 45"
-          fill="none"
-          stroke="rgba(196, 90, 26, 0.24)"
-          strokeWidth="1.25"
-        />
-        <path
-          d="M -80 340 C 180 280, 420 390, 740 310 C 1060 230, 1340 285, 1660 210"
-          fill="none"
-          stroke="rgba(214, 126, 68, 0.18)"
-          strokeWidth="1.1"
-        />
-        <path
-          d="M -60 660 C 280 560, 620 710, 980 615 C 1270 538, 1470 580, 1660 650"
-          fill="none"
-          stroke="rgba(196, 90, 26, 0.2)"
-          strokeWidth="1.2"
-        />
-        <path
-          d="M -60 980 C 310 890, 690 1050, 1080 945 C 1320 880, 1500 915, 1660 985"
-          fill="none"
-          stroke="rgba(214, 126, 68, 0.22)"
-          strokeWidth="1.25"
-        />
-        <path
-          d="M 1180 -20 C 1340 180, 1490 420, 1420 820 C 1380 1010, 1290 1120, 1210 1220"
-          fill="none"
-          stroke="rgba(196, 90, 26, 0.16)"
-          strokeWidth="1.1"
-        />
-        <path
-          d="M 190 -20 C 80 240, 60 560, 155 920 C 190 1050, 240 1140, 290 1220"
-          fill="none"
-          stroke="rgba(214, 126, 68, 0.15)"
-          strokeWidth="1.1"
-        />
-      </svg>
+      <PricingDecor uid={uid} />
 
       <main className="pr-main">
         {/* Soft Floating Porcelain Orbs */}
-        <div className="pr-orb pr-orb--hero" aria-hidden="true">
-          <svg viewBox="0 0 100 100">
-            <circle cx="50" cy="50" r="46" fill={`url(#${orbGradId})`} stroke={`url(#${orbRimId})`} strokeWidth="1.5" />
-            <ellipse cx="33" cy="27" rx="13" ry="7.5" transform="rotate(-32 33 27)" fill="#FFFFFF" opacity="0.92" />
-          </svg>
-        </div>
-        <div className="pr-orb pr-orb--left" aria-hidden="true">
-          <svg viewBox="0 0 100 100">
-            <circle cx="50" cy="50" r="46" fill={`url(#${orbGradId})`} stroke={`url(#${orbRimId})`} strokeWidth="1.5" />
-            <ellipse cx="33" cy="27" rx="13" ry="7.5" transform="rotate(-32 33 27)" fill="#FFFFFF" opacity="0.92" />
-          </svg>
-        </div>
+        <PricingOrbs uid={uid} />
 
         {/* ============ CENTERED EDITORIAL OPENING ============ */}
         <header className="pr-header">
@@ -651,9 +698,10 @@ export default function Pricing() {
             </div>
           </section>
         ) : (
+          <LazyMotion features={domAnimation} strict>
           <AnimatePresence mode="wait" initial={false}>
             {category === 'Partnership' ? (
-            <motion.section
+            <m.section
               key="partnership"
               initial={{ opacity: 0, y: 18 }}
               animate={{ opacity: 1, y: 0 }}
@@ -726,9 +774,9 @@ export default function Pricing() {
                   </ul>
                 </div>
               </div>
-            </motion.section>
+            </m.section>
           ) : (
-            <motion.section
+            <m.section
               key={category}
               initial={{ opacity: 0, y: 18 }}
               animate={{ opacity: 1, y: 0 }}
@@ -790,9 +838,10 @@ export default function Pricing() {
                   </article>
                 );
               })}
-            </motion.section>
+            </m.section>
           )}
           </AnimatePresence>
+          </LazyMotion>
         )}
 
         {/* ============ BOTTOM CONSULTATION BAND ============ */}

@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState } from 'react';
+import { memo, useEffect, useId, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { ArrowUpRight, Check, ChevronDown, Clock, Mail, MapPin, MessageCircle } from 'lucide-react';
 import Navbar from '../components/Navbar';
@@ -7,6 +7,98 @@ import SectionCompartment from '../components/SectionCompartment';
 import { useDocumentMeta } from '../lib/useDocumentMeta';
 import { useLanguage, type Language } from '../i18n/LanguageContext';
 import './Contact.css';
+
+const ContactDefs = memo(function ContactDefs({ uid }: { uid: string }) {
+  const idOrbLg = `ct-olg-${uid}`;
+  const idOrbBd = `ct-obd-${uid}`;
+  const idRimWarm = `ct-rw-${uid}`;
+  const idRimBr = `ct-rbr-${uid}`;
+  return (
+    <svg className="ct-svg-defs" aria-hidden="true">
+      <defs>
+        <radialGradient id={idOrbLg} cx="35%" cy="30%" r="72%">
+          <stop offset="0%" stopColor="#FFFBF7" stopOpacity="0.64" />
+          <stop offset="56%" stopColor="#F6DBC4" stopOpacity="0.36" />
+          <stop offset="86%" stopColor="#ECA978" stopOpacity="0.46" />
+          <stop offset="100%" stopColor="#D47634" stopOpacity="0.62" />
+        </radialGradient>
+        <radialGradient id={idOrbBd} cx="32%" cy="28%" r="74%">
+          <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.92" />
+          <stop offset="30%" stopColor="#FCECE0" stopOpacity="0.48" />
+          <stop offset="70%" stopColor="#EFA976" stopOpacity="0.54" />
+          <stop offset="92%" stopColor="#DA7E3E" stopOpacity="0.70" />
+          <stop offset="100%" stopColor="#FFF2E2" stopOpacity="0.88" />
+        </radialGradient>
+        <linearGradient id={idRimWarm} x1="12%" y1="12%" x2="88%" y2="88%">
+          <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.45" />
+          <stop offset="52%" stopColor="#F0A874" stopOpacity="0.76" />
+          <stop offset="100%" stopColor="#C86322" stopOpacity="0.90" />
+        </linearGradient>
+        <linearGradient id={idRimBr} x1="12%" y1="12%" x2="88%" y2="88%">
+          <stop offset="0%" stopColor="#C86322" stopOpacity="0.90" />
+          <stop offset="48%" stopColor="#F0A874" stopOpacity="0.74" />
+          <stop offset="100%" stopColor="#FFFFFF" stopOpacity="0.45" />
+        </linearGradient>
+      </defs>
+    </svg>
+  );
+});
+
+const ContactBackdrop = memo(function ContactBackdrop({ uid }: { uid: string }) {
+  const idOrbLg = `ct-olg-${uid}`;
+  const idOrbBd = `ct-obd-${uid}`;
+  const idRimWarm = `ct-rw-${uid}`;
+  const idRimBr = `ct-rbr-${uid}`;
+  return (
+    <>
+      {/* Ambient Waves */}
+      <svg className="ct-waves" viewBox="0 0 1600 900" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M 920 0 C 1060 110, 1260 155, 1600 140" fill="none" stroke="rgba(214, 126, 68, 0.42)" strokeWidth="1.25" />
+        <path d="M 0 760 C 260 800, 480 875, 760 885 C 1060 895, 1280 790, 1600 810" fill="none" stroke="rgba(218, 138, 82, 0.34)" strokeWidth="1.2" />
+      </svg>
+
+      {/* Peripheral Translucent 3D Glass Orbs */}
+      <div className="ct-orbs" aria-hidden="true">
+        <div className="ct-orb ct-orb--tr">
+          <svg viewBox="0 0 400 400">
+            <circle cx="200" cy="200" r="196" fill={`url(#${idOrbLg})`} stroke={`url(#${idRimWarm})`} strokeWidth="2.1" />
+            <path d="M 28 242 A 178 178 0 0 0 245 376" fill="none" stroke="#FFFFFF" strokeWidth="2.2" strokeLinecap="round" opacity="0.88" />
+          </svg>
+        </div>
+        <div className="ct-orb ct-orb--tr-bead">
+          <svg viewBox="0 0 100 100">
+            <circle cx="50" cy="50" r="47" fill={`url(#${idOrbBd})`} stroke={`url(#${idRimWarm})`} strokeWidth="1.5" />
+            <ellipse cx="33" cy="27" rx="14" ry="8" transform="rotate(-32 33 27)" fill="#FFFFFF" opacity="0.94" />
+          </svg>
+        </div>
+        <div className="ct-orb ct-orb--ml">
+          <svg viewBox="0 0 260 260">
+            <circle cx="130" cy="130" r="126" fill={`url(#${idOrbLg})`} stroke={`url(#${idRimWarm})`} strokeWidth="2" />
+            <path d="M 164 236 A 112 112 0 0 0 236 164" fill="none" stroke="#FFFFFF" strokeWidth="2.2" strokeLinecap="round" opacity="0.94" />
+          </svg>
+        </div>
+        <div className="ct-orb ct-orb--mid-bead">
+          <svg viewBox="0 0 100 100">
+            <circle cx="50" cy="50" r="46" fill={`url(#${idOrbBd})`} stroke={`url(#${idRimWarm})`} strokeWidth="1.5" />
+            <ellipse cx="33" cy="27" rx="13" ry="7.5" transform="rotate(-32 33 27)" fill="#FFFFFF" opacity="0.92" />
+          </svg>
+        </div>
+        <div className="ct-orb ct-orb--bl-bead">
+          <svg viewBox="0 0 100 100">
+            <circle cx="50" cy="50" r="46" fill={`url(#${idOrbBd})`} stroke={`url(#${idRimWarm})`} strokeWidth="1.5" />
+            <ellipse cx="33" cy="27" rx="13" ry="7.5" transform="rotate(-32 33 27)" fill="#FFFFFF" opacity="0.92" />
+          </svg>
+        </div>
+        <div className="ct-orb ct-orb--br">
+          <svg viewBox="0 0 400 400">
+            <circle cx="200" cy="200" r="196" fill={`url(#${idOrbLg})`} stroke={`url(#${idRimBr})`} strokeWidth="2.2" />
+            <path d="M 24 155 A 178 178 0 0 1 155 24" fill="none" stroke="#FFFFFF" strokeWidth="2.4" strokeLinecap="round" opacity="0.95" />
+          </svg>
+        </div>
+      </div>
+    </>
+  );
+});
 
 interface SelectOption {
   value: string;
@@ -292,89 +384,14 @@ export default function Contact() {
     setWebsite('');
   };
 
-  const idOrbLg = `ct-olg-${uid}`;
-  const idOrbBd = `ct-obd-${uid}`;
-  const idRimWarm = `ct-rw-${uid}`;
-  const idRimBr = `ct-rbr-${uid}`;
-
   return (
     <div className="ct-page">
       <Navbar />
 
-      <svg className="ct-svg-defs" aria-hidden="true">
-        <defs>
-          <radialGradient id={idOrbLg} cx="35%" cy="30%" r="72%">
-            <stop offset="0%" stopColor="#FFFBF7" stopOpacity="0.64" />
-            <stop offset="56%" stopColor="#F6DBC4" stopOpacity="0.36" />
-            <stop offset="86%" stopColor="#ECA978" stopOpacity="0.46" />
-            <stop offset="100%" stopColor="#D47634" stopOpacity="0.62" />
-          </radialGradient>
-          <radialGradient id={idOrbBd} cx="32%" cy="28%" r="74%">
-            <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.92" />
-            <stop offset="30%" stopColor="#FCECE0" stopOpacity="0.48" />
-            <stop offset="70%" stopColor="#EFA976" stopOpacity="0.54" />
-            <stop offset="92%" stopColor="#DA7E3E" stopOpacity="0.70" />
-            <stop offset="100%" stopColor="#FFF2E2" stopOpacity="0.88" />
-          </radialGradient>
-          <linearGradient id={idRimWarm} x1="12%" y1="12%" x2="88%" y2="88%">
-            <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.45" />
-            <stop offset="52%" stopColor="#F0A874" stopOpacity="0.76" />
-            <stop offset="100%" stopColor="#C86322" stopOpacity="0.90" />
-          </linearGradient>
-          <linearGradient id={idRimBr} x1="12%" y1="12%" x2="88%" y2="88%">
-            <stop offset="0%" stopColor="#C86322" stopOpacity="0.90" />
-            <stop offset="48%" stopColor="#F0A874" stopOpacity="0.74" />
-            <stop offset="100%" stopColor="#FFFFFF" stopOpacity="0.45" />
-          </linearGradient>
-        </defs>
-      </svg>
+      <ContactDefs uid={uid} />
 
       <SectionCompartment id="contact" initialInView>
-        {/* Ambient Waves */}
-      <svg className="ct-waves" viewBox="0 0 1600 900" preserveAspectRatio="none" aria-hidden="true">
-        <path d="M 920 0 C 1060 110, 1260 155, 1600 140" fill="none" stroke="rgba(214, 126, 68, 0.42)" strokeWidth="1.25" />
-        <path d="M 0 760 C 260 800, 480 875, 760 885 C 1060 895, 1280 790, 1600 810" fill="none" stroke="rgba(218, 138, 82, 0.34)" strokeWidth="1.2" />
-      </svg>
-
-      {/* Peripheral Translucent 3D Glass Orbs */}
-      <div className="ct-orbs" aria-hidden="true">
-        <div className="ct-orb ct-orb--tr">
-          <svg viewBox="0 0 400 400">
-            <circle cx="200" cy="200" r="196" fill={`url(#${idOrbLg})`} stroke={`url(#${idRimWarm})`} strokeWidth="2.1" />
-            <path d="M 28 242 A 178 178 0 0 0 245 376" fill="none" stroke="#FFFFFF" strokeWidth="2.2" strokeLinecap="round" opacity="0.88" />
-          </svg>
-        </div>
-        <div className="ct-orb ct-orb--tr-bead">
-          <svg viewBox="0 0 100 100">
-            <circle cx="50" cy="50" r="47" fill={`url(#${idOrbBd})`} stroke={`url(#${idRimWarm})`} strokeWidth="1.5" />
-            <ellipse cx="33" cy="27" rx="14" ry="8" transform="rotate(-32 33 27)" fill="#FFFFFF" opacity="0.94" />
-          </svg>
-        </div>
-        <div className="ct-orb ct-orb--ml">
-          <svg viewBox="0 0 260 260">
-            <circle cx="130" cy="130" r="126" fill={`url(#${idOrbLg})`} stroke={`url(#${idRimWarm})`} strokeWidth="2" />
-            <path d="M 164 236 A 112 112 0 0 0 236 164" fill="none" stroke="#FFFFFF" strokeWidth="2.2" strokeLinecap="round" opacity="0.94" />
-          </svg>
-        </div>
-        <div className="ct-orb ct-orb--mid-bead">
-          <svg viewBox="0 0 100 100">
-            <circle cx="50" cy="50" r="46" fill={`url(#${idOrbBd})`} stroke={`url(#${idRimWarm})`} strokeWidth="1.5" />
-            <ellipse cx="33" cy="27" rx="13" ry="7.5" transform="rotate(-32 33 27)" fill="#FFFFFF" opacity="0.92" />
-          </svg>
-        </div>
-        <div className="ct-orb ct-orb--bl-bead">
-          <svg viewBox="0 0 100 100">
-            <circle cx="50" cy="50" r="46" fill={`url(#${idOrbBd})`} stroke={`url(#${idRimWarm})`} strokeWidth="1.5" />
-            <ellipse cx="33" cy="27" rx="13" ry="7.5" transform="rotate(-32 33 27)" fill="#FFFFFF" opacity="0.92" />
-          </svg>
-        </div>
-        <div className="ct-orb ct-orb--br">
-          <svg viewBox="0 0 400 400">
-            <circle cx="200" cy="200" r="196" fill={`url(#${idOrbLg})`} stroke={`url(#${idRimBr})`} strokeWidth="2.2" />
-            <path d="M 24 155 A 178 178 0 0 1 155 24" fill="none" stroke="#FFFFFF" strokeWidth="2.4" strokeLinecap="round" opacity="0.95" />
-          </svg>
-        </div>
-      </div>
+        <ContactBackdrop uid={uid} />
 
       <main className="ct-main">
         <div className="ct-grid">

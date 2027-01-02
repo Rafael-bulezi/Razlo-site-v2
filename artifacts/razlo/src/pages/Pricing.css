@@ -451,6 +451,7 @@
   gap: 1.75rem;
   padding: 1.55rem 1.4rem 1.45rem;
   border-radius: 26px;
+  contain: layout style;
   background:
     radial-gradient(84% 72% at 18% 12%, rgba(255, 255, 255, 0.94) 0%, rgba(255, 252, 248, 0.72) 55%, rgba(250, 239, 229, 0.56) 100%);
   border: 1px solid rgba(255, 255, 255, 0.92);
@@ -689,6 +690,7 @@
 
 .pr-partner-card {
   border-radius: 22px;
+  contain: layout style;
   border: 1px solid rgba(255, 255, 255, 0.9);
   background: rgba(255, 252, 248, 0.72);
   padding: 1.5rem;
