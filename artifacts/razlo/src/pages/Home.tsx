@@ -1,12 +1,14 @@
+import { lazy, Suspense } from 'react';
 import Navbar from '../components/Navbar';
 import Hero from '../components/Hero';
-import Values from '../components/Values';
-import Projects from '../components/Projects';
-import ProcessShowcase from '../components/ProcessShowcase';
-import Footer from '../components/Footer';
 import SectionCompartment from '../components/SectionCompartment';
 import { useDocumentMeta } from '../lib/useDocumentMeta';
 import { useLanguage } from '../i18n/LanguageContext';
+
+const Values = lazy(() => import('../components/Values'));
+const Projects = lazy(() => import('../components/Projects'));
+const ProcessShowcase = lazy(() => import('../components/ProcessShowcase'));
+const Footer = lazy(() => import('../components/Footer'));
 
 const Home = () => {
   const { t } = useLanguage();
@@ -30,16 +32,24 @@ const Home = () => {
         <Hero />
       </SectionCompartment>
       <SectionCompartment id="values">
-        <Values />
+        <Suspense fallback={<div style={{ minHeight: '85vh' }} aria-hidden="true" />}>
+          <Values />
+        </Suspense>
       </SectionCompartment>
       <SectionCompartment id="projects">
-        <Projects />
+        <Suspense fallback={<div style={{ minHeight: '85vh' }} aria-hidden="true" />}>
+          <Projects />
+        </Suspense>
       </SectionCompartment>
       <SectionCompartment id="process">
-        <ProcessShowcase />
+        <Suspense fallback={<div style={{ minHeight: '80vh' }} aria-hidden="true" />}>
+          <ProcessShowcase />
+        </Suspense>
       </SectionCompartment>
       <SectionCompartment id="footer">
-        <Footer />
+        <Suspense fallback={<div style={{ minHeight: '360px' }} aria-hidden="true" />}>
+          <Footer />
+        </Suspense>
       </SectionCompartment>
     </div>
   );

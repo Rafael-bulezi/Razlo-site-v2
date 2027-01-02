@@ -392,7 +392,7 @@
 }
 
 .ht-card--video .ht-card-inner > img {
-  filter: blur(24px) saturate(1.18) brightness(0.92);
+  filter: saturate(1.18) brightness(0.92);
   transform: scale(1.12);
 }
 

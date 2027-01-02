@@ -31,7 +31,7 @@ const PRIVACY_EN: LegalSection[] = [
   {
     title: '3. Local Storage & Language Preference',
     body: [
-      'Our website stores your selected interface language ("en" or "pt") in browser localStorage under the key razlo_lang so your preference persists between visits. No third-party advertising cookies are placed by Razlo Digital Studio.',
+      'Our website stores your selected interface language ("en" or "pt") under the key razlo_lang and whether you dismissed the first-visit language tip under razlo_lang_hint_seen in browser localStorage. No third-party advertising cookies are placed by Razlo Digital Studio.',
     ],
   },
   {
@@ -65,7 +65,7 @@ const PRIVACY_PT: LegalSection[] = [
   {
     title: '3. Armazenamento Local e Idioma',
     body: [
-      'O nosso website guarda a sua preferência de idioma ("en" ou "pt") no localStorage do navegador (chave razlo_lang) para manter a experiência consistente entre visitas. Não colocamos cookies de publicidade de terceiros.',
+      'O nosso website guarda a sua preferência de idioma ("en" ou "pt") na chave razlo_lang e se já fechou o aviso inicial de idioma na chave razlo_lang_hint_seen do localStorage do navegador. Não colocamos cookies de publicidade de terceiros.',
     ],
   },
   {

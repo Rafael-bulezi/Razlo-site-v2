@@ -273,9 +273,7 @@
   line-height: 1.25;
   padding: 8px 9px;
   border-radius: 14px;
-  background: rgba(255, 250, 244, 0.72);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
+  background: rgba(255, 250, 244, 0.92);
   border: 1px solid rgba(255, 255, 255, 0.85);
 }
 
@@ -304,9 +302,7 @@
   display: grid;
   place-items: center;
   border: 1px solid rgba(196, 136, 94, 0.42);
-  background: rgba(255, 250, 244, 0.78);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
+  background: rgba(255, 250, 244, 0.92);
   color: var(--ab-ink);
   cursor: pointer;
   transition: border-color 0.2s ease, background-color 0.2s ease, transform 0.2s var(--ab-ease), opacity 0.2s ease;

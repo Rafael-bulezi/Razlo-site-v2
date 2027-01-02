@@ -469,9 +469,7 @@
   list-style: none;
   border-radius: 18px;
   background:
-    radial-gradient(90% 80% at 15% 10%, rgba(255, 255, 255, 0.96) 0%, rgba(252, 243, 234, 0.92) 55%, rgba(247, 230, 214, 0.94) 100%);
-  backdrop-filter: blur(20px) saturate(150%);
-  -webkit-backdrop-filter: blur(20px) saturate(150%);
+    radial-gradient(90% 80% at 15% 10%, rgba(255, 255, 255, 0.98) 0%, rgba(252, 243, 234, 0.96) 55%, rgba(247, 230, 214, 0.97) 100%);
   border: 1px solid rgba(255, 255, 255, 0.92);
   box-shadow:
     0 22px 46px -12px rgba(96, 52, 24, 0.26),

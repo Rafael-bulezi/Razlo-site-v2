@@ -20,7 +20,7 @@ import { cn } from '../lib/utils';
 import './About.css';
 
 const HERO_IMMERSIVE_IMAGE = '/projects/covers/rafael-founder.webp';
-const ORB_AMBER_IMAGE = '/projects/about-orb-amber.png';
+const ORB_AMBER_IMAGE = '/projects/about-orb-amber.webp';
 
 type DisciplineKey = 'web' | 'brand' | 'cinema' | 'ai';
 type PillarKey = 'clarity' | 'hands' | 'direction' | 'craft';
@@ -363,11 +363,14 @@ export default function About() {
   const glassFrontSheenId = `ab-gfs-${uid}`;
 
   useEffect(() => {
-    const onScroll = () => {
+    let raf = 0;
+    const sectionEls = SECTION_IDS.map((secId) => document.getElementById(secId));
+
+    const measure = () => {
+      raf = 0;
       const mid = window.scrollY + window.innerHeight * 0.42;
       let current = 0;
-      SECTION_IDS.forEach((secId, index) => {
-        const el = document.getElementById(secId);
+      sectionEls.forEach((el, index) => {
         if (el) {
           const top = el.getBoundingClientRect().top + window.scrollY;
           if (top <= mid) {
@@ -375,11 +378,19 @@ export default function About() {
           }
         }
       });
-      setActiveChapter(current);
+      setActiveChapter((prev) => (prev === current ? prev : current));
     };
+
+    const onScroll = () => {
+      if (!raf) raf = window.requestAnimationFrame(measure);
+    };
+
     window.addEventListener('scroll', onScroll, { passive: true });
-    onScroll();
-    return () => window.removeEventListener('scroll', onScroll);
+    measure();
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      if (raf) window.cancelAnimationFrame(raf);
+    };
   }, []);
 
   useEffect(() => {
@@ -1782,7 +1793,7 @@ export default function About() {
               <div className="ab-story-player">
                 <CustomVideo
                   src="/videos/razlo-before-after-reel.mp4"
-                  poster="/videos/razlo-before-after-poster.jpg"
+                  poster="/videos/razlo-before-after-poster.webp"
                   className="h-full w-full"
                   autoPlay
                   loop

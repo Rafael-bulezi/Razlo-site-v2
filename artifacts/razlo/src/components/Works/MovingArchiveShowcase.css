@@ -468,7 +468,7 @@
   display: grid;
   place-items: center;
   color: var(--ma-ink-primary);
-  transition: all 0.24s var(--ma-ease);
+  transition: background-color 0.24s var(--ma-ease), border-color 0.24s var(--ma-ease), color 0.24s var(--ma-ease), transform 0.24s var(--ma-ease);
   flex-shrink: 0;
 }
 
@@ -489,7 +489,7 @@
   display: grid;
   place-items: center;
   flex-shrink: 0;
-  transition: all 0.26s var(--ma-ease);
+  transition: background-color 0.26s var(--ma-ease), border-color 0.26s var(--ma-ease), color 0.26s var(--ma-ease), transform 0.26s var(--ma-ease);
 }
 
 .ma-bento-circle--lg {

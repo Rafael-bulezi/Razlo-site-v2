@@ -221,12 +221,12 @@ export default function Hero() {
                 >
                   <div className="ht-card-inner">
                     <img
-                      src="/projects/covers/three-things-sage.webp"
+                      src="/projects/covers/three-things-sage-blur.webp"
                       alt="Rule of Thumb emerald short-form edit by Joseph Green"
                       width={540}
                       height={720}
                       loading="eager"
-                      decoding="sync"
+                      decoding="async"
                     />
                     {!prefersReducedMotion && (
                       <video
@@ -285,12 +285,12 @@ export default function Hero() {
                 >
                   <div className="ht-card-inner">
                     <img
-                      src="/projects/covers/leila-hormozi.webp"
+                      src="/projects/covers/leila-hormozi-blur.webp"
                       alt="Leila Hormozi 10 to 30 systems editorial short-form edit"
                       width={540}
                       height={720}
                       loading="eager"
-                      decoding="sync"
+                      decoding="async"
                     />
                     {!prefersReducedMotion && (
                       <video

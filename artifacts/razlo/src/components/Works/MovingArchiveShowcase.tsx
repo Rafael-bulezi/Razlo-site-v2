@@ -756,7 +756,7 @@ export default function MovingArchiveShowcase({
                   <circle cx="90" cy="90" r="82" fill="#2c0b01" />
                   <g clipPath={`url(#${marbleOrbClipId})`}>
                     <image
-                      href="/projects/about-orb-amber.png"
+                      href="/projects/about-orb-amber.webp"
                       x="6"
                       y="6"
                       width="168"

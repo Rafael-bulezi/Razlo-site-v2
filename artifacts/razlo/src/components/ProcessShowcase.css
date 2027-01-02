@@ -304,7 +304,7 @@
   z-index: -1;
   pointer-events: none;
   background: radial-gradient(ellipse at 50% 35%, rgba(196, 164, 140, 0.30) 0%, rgba(220, 195, 176, 0.12) 56%, transparent 100%);
-  transition: all 460ms var(--pm-ease);
+  transition: opacity 460ms var(--pm-ease), transform 460ms var(--pm-ease);
 }
 
 /* Sequential warm copper aura ripple synced as the water current passes 01 -> 05 */
@@ -537,9 +537,7 @@
   z-index: 1051;
   height: 100%;
   width: min(540px, 92vw);
-  background: linear-gradient(160deg, rgba(252, 247, 241, 0.96) 0%, rgba(246, 236, 226, 0.95) 100%);
-  backdrop-filter: blur(22px) saturate(145%);
-  -webkit-backdrop-filter: blur(22px) saturate(145%);
+  background: linear-gradient(160deg, rgba(252, 247, 241, 0.98) 0%, rgba(246, 236, 226, 0.97) 100%);
   color: #171310;
   border-left: 1px solid rgba(196, 82, 18, 0.18);
   box-shadow:

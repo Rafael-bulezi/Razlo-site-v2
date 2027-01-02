@@ -269,10 +269,14 @@ export default function Videos() {
       const vid = centerVideoRef.current;
       if (!vid) return;
       vid.muted = heroMuted;
+      const bootActive =
+        document.documentElement.classList.contains('rz-boot-active') ||
+        document.getElementById('rz-boot') !== null;
       const shouldPlay =
         centerInViewRef.current &&
         !heroPaused &&
         !selectedProject &&
+        !bootActive &&
         !isScrollLocked() &&
         document.visibilityState !== 'hidden';
       if (shouldPlay) {
@@ -296,12 +300,14 @@ export default function Videos() {
     }
 
     window.addEventListener('razlo:modal-lock', syncCenterVideo);
+    window.addEventListener('razlo:boot-done', syncCenterVideo);
     document.addEventListener('visibilitychange', syncCenterVideo);
     syncCenterVideo();
 
     return () => {
       observer?.disconnect();
       window.removeEventListener('razlo:modal-lock', syncCenterVideo);
+      window.removeEventListener('razlo:boot-done', syncCenterVideo);
       document.removeEventListener('visibilitychange', syncCenterVideo);
     };
   }, [prefersReducedMotion, selectedProject, heroPaused, heroMuted, heroCenter.id]);
@@ -485,11 +491,10 @@ export default function Videos() {
                           ref={centerVideoRef}
                           src={heroCenter.videoUrl}
                           poster={heroCenter.image}
-                          autoPlay={!heroPaused}
                           muted={heroMuted}
                           loop
                           playsInline
-                          preload="metadata"
+                          preload="none"
                           onLoadedMetadata={(e) => setHeroDuration(e.currentTarget.duration || 0)}
                           onTimeUpdate={(e) => setHeroTime(e.currentTarget.currentTime || 0)}
                           onPlay={() => setHeroPaused(false)}
